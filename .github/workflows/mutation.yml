@@ -46,16 +46,12 @@ jobs:
 
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
-      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
-        with:
-          working-directory: tools/infection
-
       - name: Run Infection on changed lines
         if: ${{ github.event_name == 'pull_request' }}
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: tools/infection/vendor/bin/infection --threads=max --git-diff-lines --git-diff-base="origin/$BASE_REF" --logger-github --ignore-msi-with-no-mutations
+        run: vendor/bin/infection --threads=max --git-diff-lines --git-diff-base="origin/$BASE_REF" --logger-github --ignore-msi-with-no-mutations
 
       - name: Run Infection on all code
         if: ${{ github.event_name != 'pull_request' }}
-        run: tools/infection/vendor/bin/infection --threads=max --logger-github
+        run: vendor/bin/infection --threads=max --logger-github

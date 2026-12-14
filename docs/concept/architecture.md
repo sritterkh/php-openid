@@ -525,7 +525,7 @@ WP-Einstellungsseite) unzulässige Optionen ausgrauen und begründen, statt erst
     RP. Ziel ist eine offizielle OpenID-RP-Zertifizierung.
 - **BC-Zusage:** SemVer. Alles ohne `@internal` ist öffentliche API. `ErrorCode`-Werte und das Array-Schema sind
   versioniert.
-- **Plattform:** PHP ≥ 8.2, getestet gegen alle unterstützten Minor-Versionen.
+- **Plattform:** PHP ≥ 8.4, getestet gegen alle unterstützten Minor-Versionen.
 
 ## 11. Framework-Integrationen
 
@@ -634,7 +634,7 @@ Nach dem Split muss jedes Paket für sich bestehen. Jedes Paket enthält daher:
 | Workflow | Inhalt |
 |---|---|
 | `ci.yml` | Coding Style, PHPStan, Tests mit Coverage (Codecov), Composer-Validierung, Monorepo-Konsistenz |
-| `ci.yml` → Job `packages` | Matrix je Paket × PHP-Version (8.2 bis aktuell) × Abhängigkeiten (`lowest`/`highest`). Jedes Paket wird **isoliert** in seinem Verzeichnis installiert und getestet, genau wie nach dem Split |
+| `ci.yml` → Job `packages` | Matrix je Paket × PHP-Version (8.4 bis aktuell) × Abhängigkeiten (`lowest`/`highest`). Jedes Paket wird **isoliert** in seinem Verzeichnis installiert und getestet, genau wie nach dem Split |
 | `mutation.yml` | Infection auf Pull Requests (nur geänderte Dateien) und vollständig auf `main` |
 | `security.yml` | `composer audit` (täglich und bei Änderungen an Abhängigkeiten), Workflow-Analyse mit `zizmor` |
 | `split.yml` | Subtree-Split in die Paket-Repos bei Push auf `main` und bei Tags |
@@ -721,7 +721,7 @@ bevor diese mit 1.0 stabil wird.
 |---|---|
 | Projektname | Authwerk, Composer-Vendor `authwerk`, Namespace `Authwerk\` |
 | Lizenz | MIT |
-| PHP | ≥ 8.2 |
+| PHP | ≥ 8.4 (zunächst 8.2; angehoben, um aktuelle Sprach- und ext-openssl-Funktionen wie Ed25519 nutzen zu können) |
 | Repository | Monorepo mit Subtree-Split. Der lokale Ordnername bleibt unverändert; das Ziel der Split-Repos wird vor dem ersten Release festgelegt |
 | JOSE | Eigene Interfaces (`authwerk/jose`), Standard-Adapter auf web-token/jwt-framework |
 | Zusätzliche Spezifikationen | RFC 7636, 9449, 9101, 9207, 8705 (als Modul) |

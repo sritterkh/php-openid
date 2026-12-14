@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-$finder = (new PhpCsFixer\Finder())
+$finder = new PhpCsFixer\Finder()
     ->in([__DIR__ . '/packages'])
     ->exclude(['vendor'])
     ->append([__FILE__, __DIR__ . '/monorepo-builder.php']);
 
-return (new PhpCsFixer\Config())
+return new PhpCsFixer\Config()
     ->setRiskyAllowed(true)
     ->setParallelConfig(PhpCsFixer\Runner\Parallel\ParallelConfigFactory::detect())
     ->setRules([
         '@PER-CS2.0' => true,
         '@PER-CS2.0:risky' => true,
-        '@PHP82Migration' => true,
+        '@PHP84Migration' => true,
         'declare_strict_types' => true,
         'final_class' => true,
         'global_namespace_import' => ['import_classes' => true, 'import_constants' => false, 'import_functions' => false],

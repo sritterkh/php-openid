@@ -2,9 +2,7 @@ version: 2
 
 updates:
   - package-ecosystem: composer
-    directories:
-      - /
-      - /tools/infection
+    directory: /
     schedule:
       interval: weekly
     cooldown:

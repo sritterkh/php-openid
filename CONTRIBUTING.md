@@ -13,8 +13,8 @@ monorepository.
 
 ## Setup
 
-Requirements: PHP ≥ 8.2 with `openssl`, `gmp` and `sodium`, Composer 2. For coverage and mutation testing, install
-[pcov](https://github.com/krakjoe/pcov) or Xdebug; mutation testing requires PHP ≥ 8.3.
+Requirements: PHP ≥ 8.4 with `openssl`, `gmp` and `sodium`, Composer 2. For coverage and mutation testing, install
+[pcov](https://github.com/krakjoe/pcov) or Xdebug.
 
 ```bash
 composer install
@@ -41,7 +41,6 @@ packages/<name>/   one Composer package each, split into its own read-only repos
   src/             production code (PSR-4)
   tests/           PHPUnit tests, runnable inside the package directory
 docs/              documentation and the architecture concept
-tools/             isolated installations of tools with diverging requirements
 ```
 
 Each package must work on its own: it has its own `composer.json`, `phpunit.xml.dist`, `README.md`, `CHANGELOG.md`

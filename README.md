@@ -7,7 +7,7 @@
 [![Security](https://github.com/authwerk/authwerk/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/authwerk/authwerk/actions/workflows/security.yml)
 [![Coverage](https://codecov.io/gh/authwerk/authwerk/graph/badge.svg)](https://codecov.io/gh/authwerk/authwerk)
 [![PHPStan](https://img.shields.io/badge/PHPStan-level%20max-brightgreen.svg)](phpstan.neon.dist)
-[![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%208.2-777bb4.svg?logo=php&logoColor=white)](composer.json)
+[![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%208.4-777bb4.svg?logo=php&logoColor=white)](composer.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > [!IMPORTANT]
@@ -61,14 +61,14 @@ The architecture is described in the [concept document](docs/concept/architectur
 
 ## Development
 
-Requirements: PHP ≥ 8.2 with the `openssl`, `gmp` and `sodium` extensions, Composer 2.
+Requirements: PHP ≥ 8.4 with the `openssl`, `gmp` and `sodium` extensions, Composer 2.
 
 ```bash
 composer install
 composer check          # coding style, static analysis, tests, monorepo consistency
 composer test           # all test suites
 composer test:coverage  # requires pcov or Xdebug
-composer mutation       # mutation testing (requires PHP ≥ 8.3 and a coverage driver)
+composer mutation       # mutation testing (requires a coverage driver)
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions and the pull request process.
