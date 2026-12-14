@@ -7,6 +7,10 @@ parameters:
         - packages/jose-web-token/tests
         - packages/oauth-client/src
         - packages/oauth-client/tests
+        - packages/openid-connect/src
+        - packages/openid-connect/tests
+        - packages/test-kit/src
+        - packages/test-kit/tests
     tmpDir: build/phpstan
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true

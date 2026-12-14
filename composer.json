@@ -43,7 +43,9 @@
     "replace": {
         "authwerk/jose": "self.version",
         "authwerk/jose-web-token": "self.version",
-        "authwerk/oauth-client": "self.version"
+        "authwerk/oauth-client": "self.version",
+        "authwerk/openid-connect": "self.version",
+        "authwerk/test-kit": "self.version"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
@@ -51,14 +53,18 @@
         "psr-4": {
             "Authwerk\\Jose\\": "packages/jose/src/",
             "Authwerk\\Jose\\WebToken\\": "packages/jose-web-token/src/",
-            "Authwerk\\OAuth\\": "packages/oauth-client/src/"
+            "Authwerk\\OAuth\\": "packages/oauth-client/src/",
+            "Authwerk\\OpenIdConnect\\": "packages/openid-connect/src/",
+            "Authwerk\\TestKit\\": "packages/test-kit/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
             "Authwerk\\Jose\\Tests\\": "packages/jose/tests/",
             "Authwerk\\Jose\\WebToken\\Tests\\": "packages/jose-web-token/tests/",
-            "Authwerk\\OAuth\\Tests\\": "packages/oauth-client/tests/"
+            "Authwerk\\OAuth\\Tests\\": "packages/oauth-client/tests/",
+            "Authwerk\\OpenIdConnect\\Tests\\": "packages/openid-connect/tests/",
+            "Authwerk\\TestKit\\Tests\\": "packages/test-kit/tests/"
         }
     },
     "config": {

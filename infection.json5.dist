@@ -4,7 +4,8 @@
         "directories": [
             "packages/jose/src",
             "packages/jose-web-token/src",
-            "packages/oauth-client/src"
+            "packages/oauth-client/src",
+            "packages/openid-connect/src"
         ]
     },
     "phpUnit": {
