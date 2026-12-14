@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest support for a specification, profile, integration or improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to achieve? Which identity provider or framework is involved?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Link the relevant specification (RFC, OpenID specification, profile) if applicable.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

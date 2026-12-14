@@ -1,0 +1,47 @@
+name: Bug report
+description: Something does not work as specified or documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. **Security issues must be reported privately** – see SECURITY.md.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - authwerk/jose
+        - authwerk/jose-web-token
+        - other / not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: e.g. 1.2.0 or a commit SHA
+    validations:
+      required: true
+  - type: input
+    id: php
+    attributes:
+      label: PHP version and relevant extensions
+      placeholder: e.g. PHP 8.4.3 with openssl, gmp, sodium
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened, and what did you expect?
+      description: If the behaviour contradicts a specification, please name the section.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: A minimal code example is ideal. Remove all secrets, tokens and private keys.
+      render: php
+    validations:
+      required: true

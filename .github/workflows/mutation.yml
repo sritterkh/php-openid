@@ -1,0 +1,61 @@
+name: Mutation testing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/*/src/**'
+      - 'packages/*/tests/**'
+      - 'infection.json5.dist'
+      - '.github/workflows/mutation.yml'
+  pull_request:
+    paths:
+      - 'packages/*/src/**'
+      - 'packages/*/tests/**'
+      - 'infection.json5.dist'
+      - '.github/workflows/mutation.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  COMPOSER_ROOT_VERSION: dev-main
+
+jobs:
+  infection:
+    name: Infection
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # needed to compute the diff against the base branch
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: gmp, openssl, sodium
+          coverage: pcov
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          working-directory: tools/infection
+
+      - name: Run Infection on changed lines
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: tools/infection/vendor/bin/infection --threads=max --git-diff-lines --git-diff-base="origin/$BASE_REF" --logger-github --ignore-msi-with-no-mutations
+
+      - name: Run Infection on all code
+        if: ${{ github.event_name != 'pull_request' }}
+        run: tools/infection/vendor/bin/infection --threads=max --logger-github

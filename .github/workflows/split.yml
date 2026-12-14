@@ -1,0 +1,49 @@
+name: Split packages
+
+# Publishes every package under packages/ to its own read-only repository, from which Packagist reads it.
+#
+# Required configuration (repository settings):
+#   - variable SPLIT_ORGANIZATION: GitHub organization or user owning the split repositories
+#   - secret SPLIT_ACCESS_TOKEN:   fine-grained token with "contents: write" on those repositories only
+# Until SPLIT_ORGANIZATION is set, the workflow is skipped.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  split:
+    name: Split ${{ matrix.package }}
+    if: ${{ vars.SPLIT_ORGANIZATION != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [jose, jose-web-token]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893 # v2.4.5
+        env:
+          GITHUB_TOKEN: ${{ secrets.SPLIT_ACCESS_TOKEN }}
+        with:
+          package_directory: packages/${{ matrix.package }}
+          repository_organization: ${{ vars.SPLIT_ORGANIZATION }}
+          repository_name: ${{ matrix.package }}
+          branch: main
+          tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com

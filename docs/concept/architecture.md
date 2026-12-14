@@ -643,7 +643,9 @@ Nach dem Split muss jedes Paket für sich bestehen. Jedes Paket enthält daher:
 Grundsätze für alle Workflows:
 
 - Actions auf **Commit-SHA gepinnt** (mit Versionskommentar), aktualisiert durch Dependabot
-- `permissions: {}` als Default, pro Job nur die minimal nötigen Rechte; kein `pull_request_target`
+- `permissions: {}` als Default, pro Job nur die minimal nötigen Rechte; kein `pull_request_target` (einzige
+  Ausnahme: der Close-Workflow der Split-Repos, der keinen Code auscheckt)
+- Ein aggregierender Job „CI passed“ als einziger Pflicht-Check für die Branch-Protection, unabhängig von Matrix-Änderungen
 - `persist-credentials: false` beim Checkout, `concurrency` mit Abbruch veralteter Läufe, `timeout-minutes` pro Job
 - Composer-Cache, `fail-fast: false` in Matrizen
 - Dependabot für `composer` und `github-actions`

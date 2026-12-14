@@ -1,0 +1,169 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Lets Composer resolve "self.version" constraints between the packages of the monorepo.
+  COMPOSER_ROOT_VERSION: dev-main
+  PHP_EXTENSIONS: gmp, openssl, sodium
+
+jobs:
+  coding-style:
+    name: Coding style
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      - name: Check coding style
+        run: composer cs:check
+
+  static-analysis:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      - name: Validate composer.json files
+        run: |
+          composer validate --strict
+          for manifest in packages/*/composer.json; do
+            composer validate --strict --no-check-lock "$manifest"
+          done
+
+      - name: Validate monorepo consistency
+        run: composer monorepo:validate
+
+      - name: Run PHPStan
+        run: composer phpstan -- --no-progress --error-format=github
+
+  coverage:
+    name: Tests with coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # Codecov upload via OpenID Connect, no long-lived token needed
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [jose, jose-web-token]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: pcov
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      - name: Run tests
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: vendor/bin/phpunit --testsuite "$PACKAGE" --coverage-clover "build/logs/$PACKAGE.xml" --log-junit "build/logs/$PACKAGE.junit.xml"
+
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        if: ${{ !cancelled() }}
+        with:
+          use_oidc: true
+          files: build/logs/${{ matrix.package }}.xml
+          flags: ${{ matrix.package }}
+          fail_ci_if_error: false
+
+  packages:
+    # Every package is installed and tested in isolation, exactly as it is after the split.
+    name: ${{ matrix.package }} · PHP ${{ matrix.php }} · ${{ matrix.dependencies }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [jose, jose-web-token]
+        php: ['8.2', '8.3', '8.4', '8.5', '8.6']
+        dependencies: [lowest, highest]
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - name: Resolve sibling packages from the monorepo
+        run: |
+          composer config repositories.authwerk '{"type": "path", "url": "../*", "options": {"symlink": false}}'
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          working-directory: packages/${{ matrix.package }}
+          dependency-versions: ${{ matrix.dependencies }}
+
+      - name: Run tests
+        run: vendor/bin/phpunit
+
+  ci-passed:
+    # Single required status check for branch protection, independent of matrix changes.
+    name: CI passed
+    if: ${{ always() }}
+    needs: [coding-style, static-analysis, coverage, packages]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "At least one required job did not succeed: $RESULTS"
+              exit 1
+            fi
+          done

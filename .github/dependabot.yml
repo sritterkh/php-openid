@@ -1,0 +1,30 @@
+version: 2
+
+updates:
+  - package-ecosystem: composer
+    directories:
+      - /
+      - /tools/infection
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # do not adopt releases younger than a week (supply chain hardening)
+    versioning-strategy: increase-if-necessary
+    groups:
+      dev-tooling:
+        dependency-type: development
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

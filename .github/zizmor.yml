@@ -1,0 +1,5 @@
+rules:
+  dangerous-triggers:
+    ignore:
+      # Split repositories close pull requests from forks; the workflow never checks out code. See its header comment.
+      - close-pull-request.yml
