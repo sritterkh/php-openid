@@ -497,6 +497,23 @@ final class AcmeBankProfile implements SecurityProfile
 `$policy->describe()` liefert eine maschinenlesbare Beschreibung aller Regeln. Damit können Framework-UIs (TYPO3-Backend,
 WP-Einstellungsseite) unzulässige Optionen ausgrauen und begründen, statt erst beim Speichern zu scheitern.
 
+### 8.5 Aushandlung der sichersten Kombination
+
+Nach der Discovery wählt der `SecurityNegotiator` aus den Schnittmengen von Konfiguration, Profilen, vorhandenen
+Zugangsdaten und Server-Metadaten jeweils die stärkste Option: Client-Authentifizierung (z. B. `private_key_jwt` vor
+`client_secret_jwt` vor `client_secret_basic`), Assertion-Algorithmus, PKCE-Methode und RFC-9207-Pflicht. Grundlage ist
+ein zentrales `SecurityRanking` (0–100 je Option). Mit `AutomaticClientAuthentication` (Array-Methode `auto`) hinterlegen
+Administratoren nur Zugangsdaten; die Methode wird ausgehandelt. Erweiterungen (PAR, DPoP, …) tragen ihre
+Entscheidungen in `NegotiatedSecurity::$extensions` ein.
+
+### 8.6 Security-Scorer
+
+Der `SecurityScorer` bewertet Konfiguration, Server und ausgehandeltes Ergebnis und liefert einen `SecurityReport`
+(Score 0–100, Rating, Note A–F) mit Findings. Jedes Finding hat eine stabile ID (Übersetzungsschlüssel), ein Rating,
+ein Subjekt (Einstellung oder Server-Eigenschaft, damit UIs es neben dem Formularfeld zeigen können), eine Empfehlung
+und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloptionen für Formulare. Weitere Checks
+(z. B. aus OpenID Connect oder eigene Unternehmensrichtlinien) werden per `withCheck()` ergänzt.
+
 ## 9. Ausgewählte Sicherheitsdetails
 
 - **Mix-Up-Schutz:** Die Transaktion speichert den Issuer. Der Callback prüft `iss` (RFC 9207) bzw. den ID-Token-Issuer
