@@ -20,7 +20,6 @@ return (new PhpCsFixer\Config())
         'native_function_invocation' => ['include' => ['@compiler_optimized'], 'scope' => 'namespaced', 'strict' => true],
         'no_unused_imports' => true,
         'ordered_imports' => ['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'alpha'],
-        'php_unit_strict' => true,
         'php_unit_test_case_static_method_calls' => ['call_type' => 'self'],
         'strict_comparison' => true,
         'strict_param' => true,
