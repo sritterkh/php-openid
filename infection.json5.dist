@@ -3,7 +3,8 @@
     "source": {
         "directories": [
             "packages/jose/src",
-            "packages/jose-web-token/src"
+            "packages/jose-web-token/src",
+            "packages/oauth-client/src"
         ]
     },
     "phpUnit": {

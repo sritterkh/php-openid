@@ -5,6 +5,8 @@ parameters:
         - packages/jose/tests
         - packages/jose-web-token/src
         - packages/jose-web-token/tests
+        - packages/oauth-client/src
+        - packages/oauth-client/tests
     tmpDir: build/phpstan
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true

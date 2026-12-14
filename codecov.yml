@@ -18,6 +18,9 @@ flag_management:
     - name: jose-web-token
       paths:
         - packages/jose-web-token/src/
+    - name: oauth-client
+      paths:
+        - packages/oauth-client/src/
 
 comment:
   layout: "condensed_header, diff, flags, files"

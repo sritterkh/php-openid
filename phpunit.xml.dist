@@ -19,6 +19,9 @@
         <testsuite name="jose-web-token">
             <directory>packages/jose-web-token/tests</directory>
         </testsuite>
+        <testsuite name="oauth-client">
+            <directory>packages/oauth-client/tests</directory>
+        </testsuite>
     </testsuites>
 
     <source>
