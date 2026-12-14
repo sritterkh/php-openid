@@ -11,8 +11,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > [!IMPORTANT]
-> Authwerk is in early development (milestone M0: repository foundation and JOSE layer). APIs are not stable yet and
-> nothing has been released. See the [roadmap](#roadmap).
+> Authwerk is in early development (milestone M1 completed: OAuth client core). APIs are not stable yet and nothing
+> has been released. See the [roadmap](#roadmap).
 
 ## Why Authwerk?
 
@@ -36,7 +36,7 @@ to change that:
 |---|---|---|
 | [`authwerk/jose`](packages/jose) | Backend-independent JOSE contracts: JWK, JWS, JWE, algorithm policies, key selection | [![Packagist](https://img.shields.io/packagist/v/authwerk/jose.svg)](https://packagist.org/packages/authwerk/jose) |
 | [`authwerk/jose-web-token`](packages/jose-web-token) | JOSE backend based on [web-token/jwt-library](https://github.com/web-token/jwt-framework) | [![Packagist](https://img.shields.io/packagist/v/authwerk/jose-web-token.svg)](https://packagist.org/packages/authwerk/jose-web-token) |
-| `authwerk/oauth-client` | OAuth 2.x client | planned (M1) |
+| [`authwerk/oauth-client`](packages/oauth-client) | OAuth 2.x client: authorization code + PKCE, metadata, `private_key_jwt`, RFC 9207, revocation, introspection, security profiles | [![Packagist](https://img.shields.io/packagist/v/authwerk/oauth-client.svg)](https://packagist.org/packages/authwerk/oauth-client) |
 | `authwerk/openid-connect` | OpenID Connect relying party | planned (M2) |
 | `authwerk/typo3` | TYPO3 extension for frontend and backend login | planned (I1) |
 | `authwerk/symfony-bundle` | Symfony bundle | planned (I2) |
@@ -48,8 +48,8 @@ All packages are developed in this monorepository and published as read-only spl
 
 | Milestone | Scope |
 |---|---|
-| **M0** | Monorepo, CI, quality tooling, JOSE layer |
-| M1 | OAuth core: metadata (RFC 8414), authorization code + PKCE, client authentication incl. `private_key_jwt`, refresh, RFC 9207, revocation, introspection, security profiles |
+| M0 ✓ | Monorepo, CI, quality tooling, JOSE layer |
+| M1 ✓ | OAuth core: metadata (RFC 8414), authorization code + PKCE, client authentication incl. `private_key_jwt`, refresh, RFC 9207, revocation, introspection, security profiles |
 | M2 | OpenID Connect Core, Discovery, ID token, UserInfo, framework-free example |
 | M3 | PAR, JAR, DPoP, mTLS, FAPI 2.0 |
 | M4 | Device flow, client credentials, token exchange, JWT bearer, RAR, step-up |
