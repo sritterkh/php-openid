@@ -1,0 +1,24 @@
+coverage:
+  status:
+    project:
+      default:
+        target: 90%
+        threshold: 1%
+    patch:
+      default:
+        target: 90%
+
+flag_management:
+  default_rules:
+    carryforward: true
+  individual_flags:
+    - name: jose
+      paths:
+        - packages/jose/src/
+    - name: jose-web-token
+      paths:
+        - packages/jose-web-token/src/
+
+comment:
+  layout: "condensed_header, diff, flags, files"
+  require_changes: true

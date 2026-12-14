@@ -1,0 +1,25 @@
+{
+    "$schema": "https://raw.githubusercontent.com/infection/infection/0.35.x/resources/schema.json",
+    "source": {
+        "directories": [
+            "packages/jose/src",
+            "packages/jose-web-token/src"
+        ]
+    },
+    "phpUnit": {
+        "configDir": ".",
+        "customPath": "vendor/bin/phpunit"
+    },
+    "tmpDir": "build/infection/tmp",
+    "logs": {
+        "text": "build/infection/infection.log",
+        "summary": "build/infection/summary.log",
+        "html": "build/infection/infection.html"
+    },
+    // Initial thresholds; to be raised once the first CI runs establish a baseline.
+    "minMsi": 80,
+    "minCoveredMsi": 90,
+    "mutators": {
+        "@default": true
+    }
+}

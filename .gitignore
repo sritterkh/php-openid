@@ -1,0 +1,16 @@
+/.idea
+/*.iml
+~*
+# Composer
+/vendor/
+/composer.lock
+/packages/*/vendor/
+/packages/*/composer.lock
+/tools/*/vendor/
+/tools/*/composer.lock
+
+# Tooling caches and reports
+/.phpunit.cache/
+/packages/*/.phpunit.cache/
+/.php-cs-fixer.cache
+/build/

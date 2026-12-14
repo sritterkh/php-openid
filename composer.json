@@ -1,0 +1,90 @@
+{
+    "name": "authwerk/authwerk",
+    "description": "Monorepo of Authwerk: standards-compliant OAuth 2.x and OpenID Connect client libraries and framework integrations for PHP.",
+    "license": "MIT",
+    "type": "project",
+    "keywords": [
+        "oauth2",
+        "openid-connect",
+        "oidc",
+        "jose",
+        "jwt",
+        "fapi"
+    ],
+    "authors": [
+        {
+            "name": "Authwerk contributors",
+            "homepage": "https://github.com/authwerk/authwerk/graphs/contributors"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "ext-json": "*",
+        "spomky-labs/aes-key-wrap": "^7.0",
+        "web-token/jwt-library": "^4.3"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^11.5 || ^12.5 || ^13.5",
+        "symplify/monorepo-builder": "^12.7"
+    },
+    "replace": {
+        "authwerk/jose": "self.version",
+        "authwerk/jose-web-token": "self.version"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Authwerk\\Jose\\": "packages/jose/src/",
+            "Authwerk\\Jose\\WebToken\\": "packages/jose-web-token/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Authwerk\\Jose\\Tests\\": "packages/jose/tests/",
+            "Authwerk\\Jose\\WebToken\\Tests\\": "packages/jose-web-token/tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "check": [
+            "@cs:check",
+            "@phpstan",
+            "@test",
+            "@monorepo:validate"
+        ],
+        "cs:check": [
+            "@putenv PHP_CS_FIXER_IGNORE_ENV=1",
+            "php-cs-fixer check --diff"
+        ],
+        "cs:fix": [
+            "@putenv PHP_CS_FIXER_IGNORE_ENV=1",
+            "php-cs-fixer fix"
+        ],
+        "monorepo:validate": "monorepo-builder validate",
+        "mutation": "@composer --working-dir=tools/infection install --no-interaction && tools/infection/vendor/bin/infection --threads=max",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "test": "phpunit",
+        "test:coverage": "XDEBUG_MODE=coverage phpunit --coverage-html=build/coverage --coverage-clover=build/logs/clover.xml"
+    },
+    "scripts-descriptions": {
+        "check": "Runs all quality checks (coding style, static analysis, tests, monorepo consistency).",
+        "cs:check": "Checks the coding style (PER-CS 2.0 plus project rules).",
+        "cs:fix": "Fixes the coding style.",
+        "monorepo:validate": "Validates that all packages use consistent dependency versions.",
+        "mutation": "Runs mutation testing with Infection.",
+        "phpstan": "Runs static analysis.",
+        "test": "Runs the test suites of all packages.",
+        "test:coverage": "Runs all tests and writes HTML and Clover coverage reports to build/."
+    }
+}

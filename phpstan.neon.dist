@@ -1,0 +1,22 @@
+parameters:
+    level: max
+    paths:
+        - packages/jose/src
+        - packages/jose/tests
+        - packages/jose-web-token/src
+        - packages/jose-web-token/tests
+    tmpDir: build/phpstan
+    checkUninitializedProperties: true
+    checkBenevolentUnionTypes: true
+    reportPossiblyNonexistentGeneralArrayOffset: true
+    reportPossiblyNonexistentConstantArrayOffset: true
+    reportAnyTypeWideningInVarTag: true
+    checkMissingCallableSignature: true
+    treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        # Tests access offsets of fixtures and RFC examples whose structure is known. Production code is checked
+        # without this exception.
+        -
+            identifier: offsetAccess.notFound
+            paths:
+                - packages/*/tests/*
