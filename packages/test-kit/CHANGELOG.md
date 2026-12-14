@@ -9,3 +9,6 @@ All notable changes to `authwerk/test-kit` are documented in this file. The form
 ### Added
 
 - `TestEnvironment`, `MockHttpClient`, `RoutingHttpClient`, `ArrayCache`, `FrozenClock` and `TokenFactory`.
+- `FakeOpenIdProvider`: in-process OpenID Provider with discovery, JWKS, authorization (as user agent and login page),
+  token (authorization code with PKCE, refresh), UserInfo, revocation and introspection endpoints; strict checks of
+  redirect URI, PKCE verifier, single-use codes and client authentication incl. JWT assertions.
