@@ -1,0 +1,31 @@
+# Starts Keycloak with a preconfigured realm and the example application.
+#
+# Both services share one network namespace, so the browser and the application reach Keycloak under the same
+# issuer URL (http://localhost:8081/realms/authwerk) — the issuer must match exactly.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm", "--http-port=8081", "--hostname=http://localhost:8081"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8081:8081" # Keycloak
+      - "8080:8080" # example application
+
+  app:
+    build: .
+    network_mode: "service:keycloak"
+    depends_on:
+      - keycloak
+    volumes:
+      - ../..:/app
+    environment:
+      COMPOSER_ROOT_VERSION: dev-main
+      OIDC_ISSUER: http://localhost:8081/realms/authwerk
+      OIDC_CLIENT_ID: authwerk-example
+      OIDC_CLIENT_SECRET: authwerk-example-secret-0123456789abcdefgh
+      OIDC_REDIRECT_URI: http://localhost:8080/callback
+    command: ["sh", "-c", "composer install --no-interaction --no-progress && php -S 0.0.0.0:8080 -t public"]

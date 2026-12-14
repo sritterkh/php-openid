@@ -1,0 +1,29 @@
+{
+    "name": "authwerk/example-plain-php",
+    "description": "Framework-free example application for authwerk/openid-connect.",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": ">=8.4",
+        "authwerk/jose-web-token": "dev-main",
+        "authwerk/openid-connect": "dev-main",
+        "nyholm/psr7": "^1.8.2",
+        "nyholm/psr7-server": "^1.1",
+        "symfony/cache": "^7.4 || ^8.0",
+        "symfony/http-client": "^7.4 || ^8.0"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../../packages/*",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}

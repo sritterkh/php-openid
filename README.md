@@ -11,8 +11,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > [!IMPORTANT]
-> Authwerk is in early development (milestone M1 completed: OAuth client core). APIs are not stable yet and nothing
-> has been released. See the [roadmap](#roadmap).
+> Authwerk is in early development (milestone M2 completed: OpenID Connect relying party). APIs are not stable yet and
+> nothing has been released. See the [roadmap](#roadmap).
 
 ## Why Authwerk?
 
@@ -30,6 +30,27 @@ to change that:
 - **Verified** — every validation rule is traceable to its specification section and tested, with conformance testing
   against the OpenID Foundation suite as a goal.
 
+## A first look
+
+```php
+$rp = RelyingParty::create(
+    RelyingPartyConfiguration::builder('website')
+        ->issuer('https://id.example.com/realms/main')
+        ->clientId('website')
+        ->clientAuthentication(new AutomaticClientAuthentication(secret: SecretReference::environment('OIDC_CLIENT_SECRET')))
+        ->redirectUri('https://www.example.com/auth/callback')
+        ->build(),
+    $environment,
+);
+
+$redirect = $rp->authorize();                                   // login route
+$result = $rp->handleCallback($request, $transactionStore);     // callback route
+$result->claims()->email();
+$rp->assessSecurity()->grade();                                 // "A" … "F"
+```
+
+A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](examples/plain-php).
+
 ## Packages
 
 | Package | Description | Version |
@@ -37,7 +58,8 @@ to change that:
 | [`authwerk/jose`](packages/jose) | Backend-independent JOSE contracts: JWK, JWS, JWE, algorithm policies, key selection | [![Packagist](https://img.shields.io/packagist/v/authwerk/jose.svg)](https://packagist.org/packages/authwerk/jose) |
 | [`authwerk/jose-web-token`](packages/jose-web-token) | JOSE backend based on [web-token/jwt-library](https://github.com/web-token/jwt-framework) | [![Packagist](https://img.shields.io/packagist/v/authwerk/jose-web-token.svg)](https://packagist.org/packages/authwerk/jose-web-token) |
 | [`authwerk/oauth-client`](packages/oauth-client) | OAuth 2.x client: authorization code + PKCE, metadata, `private_key_jwt`, RFC 9207, revocation, introspection, security profiles | [![Packagist](https://img.shields.io/packagist/v/authwerk/oauth-client.svg)](https://packagist.org/packages/authwerk/oauth-client) |
-| `authwerk/openid-connect` | OpenID Connect relying party | planned (M2) |
+| [`authwerk/openid-connect`](packages/openid-connect) | OpenID Connect relying party: complete ID token validation, UserInfo, claims, `prompt=create`, EAP ACR | [![Packagist](https://img.shields.io/packagist/v/authwerk/openid-connect.svg)](https://packagist.org/packages/authwerk/openid-connect) |
+| [`authwerk/test-kit`](packages/test-kit) | In-process OpenID Provider and test doubles for end-to-end tests | [![Packagist](https://img.shields.io/packagist/v/authwerk/test-kit.svg)](https://packagist.org/packages/authwerk/test-kit) |
 | `authwerk/typo3` | TYPO3 extension for frontend and backend login | planned (I1) |
 | `authwerk/symfony-bundle` | Symfony bundle | planned (I2) |
 | `authwerk/wordpress` | WordPress plugin | planned (I3) |
@@ -50,7 +72,7 @@ All packages are developed in this monorepository and published as read-only spl
 |---|---|
 | M0 ✓ | Monorepo, CI, quality tooling, JOSE layer |
 | M1 ✓ | OAuth core: metadata (RFC 8414), authorization code + PKCE, client authentication incl. `private_key_jwt`, refresh, RFC 9207, revocation, introspection, security profiles |
-| M2 | OpenID Connect Core, Discovery, ID token, UserInfo, framework-free example |
+| M2 ✓ | OpenID Connect Core, Discovery, ID token, UserInfo, PEM keys, negotiation, security scorer, test kit, framework-free example |
 | M3 | PAR, JAR, DPoP, mTLS, FAPI 2.0 |
 | M4 | Device flow, client credentials, token exchange, JWT bearer, RAR, step-up |
 | M5 | Dynamic registration, RP-initiated / front-channel / back-channel logout, session management, `prompt=create`, EAP ACR values |

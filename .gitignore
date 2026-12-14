@@ -12,3 +12,8 @@
 /packages/*/.phpunit.cache/
 /.php-cs-fixer.cache
 /build/
+
+# Examples
+/examples/*/vendor/
+/examples/*/composer.lock
+/examples/*/var/
