@@ -14,8 +14,8 @@ security profiles, provider records and configuration as code.**
 Part of [Authwerk](https://github.com/authwerk/authwerk). Extension key: `authwerk`.
 
 > [!WARNING]
-> Under development. The configuration layer is in place; frontend login, backend login, the backend module and the
-> full documentation (docs.typo3.org) follow.
+> Under development. Provider configuration and frontend login are in place; backend login, the backend module and
+> the full documentation (docs.typo3.org) follow.
 
 > [!NOTE]
 > This is a read-only split of the Authwerk monorepository. Please open issues and pull requests
@@ -51,6 +51,40 @@ providers:
     backend:
       required_acr: [phr]
 ```
+
+## Frontend login
+
+Add the site set **Authwerk: OpenID Connect frontend login** (`authwerk/frontend`) to a site. Its endpoints live below
+the base of the site's default language:
+
+| Endpoint | Purpose |
+|---|---|
+| `_authwerk/{provider}/login?return_url=/account` | Starts the login (`&register=1` asks the provider for sign-up) |
+| `_authwerk/{provider}/callback` | The redirect URI to register at the provider |
+| `_authwerk/{provider}/initiate` | Login initiated by the provider (`initiate_login_uri`) |
+
+```html
+<a href="/_authwerk/company/login?return_url=/account">Sign in with Company ID</a>
+```
+
+After a failed login, users return with `authwerk_error=<code>` (e.g. `user_not_linked`, `user_disabled`,
+`protocol.access_denied`) for a message on the target page. The setting `authwerk.frontend.providers` limits a site
+to some providers.
+
+How it works: the callback validates the response completely (state, PKCE, issuer, ID token, nonce) and only then
+hands the result to TYPO3's own login, which creates the session — no session fixation, no password involved. Pending
+logins are kept in an encrypted, HttpOnly, SameSite=Lax cookie.
+
+### Users
+
+Users are identified by issuer and subject, never by e-mail address alone. Per provider:
+
+- `mode`: `create_and_link` (default), `create` or `link` (only users linked before can log in)
+- `link_by_verified_email`: link an existing user with the same verified e-mail address on first login (off by default;
+  enable only for providers that verify addresses and whose users you trust)
+- `claim_mapping`: user fields from claims, updated on every login; privilege fields (`admin`, `usergroup`, `password`,
+  …) can never be set from claims
+- `group_mapping` with `group_sync: sync`: groups from claims, removed again when no longer granted
 
 ## License
 

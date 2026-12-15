@@ -41,7 +41,7 @@
     "require-dev": {
         "authwerk/test-kit": "self.version",
         "phpunit/phpunit": "^12.5 || ^13.5",
-        "typo3/testing-framework": "^9.0"
+        "typo3/testing-framework": "^9.7"
     },
     "minimum-stability": "stable",
     "autoload": {

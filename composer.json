@@ -45,15 +45,14 @@
         "typo3/cms-backend": "^13.4 || ^14.3",
         "typo3/cms-core": "^13.4 || ^14.3",
         "typo3/cms-frontend": "^13.4 || ^14.3",
-        "typo3/testing-framework": "^9.0"
+        "typo3/testing-framework": "^9.7"
     },
     "replace": {
         "authwerk/jose": "self.version",
         "authwerk/jose-web-token": "self.version",
         "authwerk/oauth-client": "self.version",
         "authwerk/openid-connect": "self.version",
-        "authwerk/test-kit": "self.version",
-        "authwerk/typo3": "self.version"
+        "authwerk/test-kit": "self.version"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,

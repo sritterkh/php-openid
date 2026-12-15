@@ -19,13 +19,16 @@ final class SecretEncryption
 
     private readonly string $key;
 
-    public function __construct(#[SensitiveParameter] ?string $encryptionKey = null)
+    /**
+     * @param string $purpose separates keys for different uses (stored secrets, transaction cookies, …)
+     */
+    public function __construct(#[SensitiveParameter] ?string $encryptionKey = null, string $purpose = 'secret-encryption')
     {
         $encryptionKey ??= self::configuredEncryptionKey();
         if (\strlen($encryptionKey) < 32) {
             throw ConfigurationException::invalid('The TYPO3 encryption key must be set and have at least 32 characters to store secrets.');
         }
-        $this->key = hash_hmac('sha256', 'authwerk:secret-encryption:v1', $encryptionKey, true);
+        $this->key = hash_hmac('sha256', 'authwerk:' . $purpose . ':v1', $encryptionKey, true);
     }
 
     private static function configuredEncryptionKey(): string
@@ -35,6 +38,14 @@ final class SecretEncryption
         $key = \is_array($system) ? ($system['encryptionKey'] ?? null) : null;
 
         return \is_string($key) ? $key : '';
+    }
+
+    /**
+     * The encryption for short-lived login transactions, with a key separate from that of stored secrets.
+     */
+    public static function forTransactions(): self
+    {
+        return new self(null, 'transaction-cookie');
     }
 
     public static function isEncrypted(string $value): bool

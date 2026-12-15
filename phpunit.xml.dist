@@ -28,7 +28,7 @@
         <testsuite name="test-kit">
             <directory>packages/test-kit/tests</directory>
         </testsuite>
-        <testsuite name="typo3-unit">
+        <testsuite name="typo3">
             <directory>packages/typo3/Tests/Unit</directory>
         </testsuite>
     </testsuites>

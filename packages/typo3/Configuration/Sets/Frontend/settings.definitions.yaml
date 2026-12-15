@@ -1,0 +1,20 @@
+categories:
+  authwerk:
+    label: 'Authwerk'
+  authwerk.frontend:
+    label: 'Frontend login'
+    parent: authwerk
+
+settings:
+  authwerk.frontend.enabled:
+    label: 'Enable OpenID Connect login on this site'
+    description: 'Provides the endpoints below "_authwerk/" of the site.'
+    category: authwerk.frontend
+    type: bool
+    default: true
+  authwerk.frontend.providers:
+    label: 'Providers'
+    description: 'Identifiers of the providers available on this site. Empty: all frontend providers.'
+    category: authwerk.frontend
+    type: stringlist
+    default: []

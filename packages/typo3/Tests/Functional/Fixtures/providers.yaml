@@ -1,0 +1,45 @@
+providers:
+  company:
+    title: Company login
+    contexts: [frontend, backend]
+    issuer: https://op.test
+    client:
+      id: typo3
+      authentication: { method: auto, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
+    scopes: [profile, email]
+    provisioning:
+      mode: create_and_link
+      frontend: { storage_pid: 2, groups: [1] }
+      group_mapping:
+        - { claim: groups, value: members, frontend_group: 2 }
+  linkonly:
+    issuer: https://op.test
+    client:
+      id: typo3
+      authentication: { method: auto, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
+    provisioning:
+      mode: link
+      frontend: { storage_pid: 2 }
+  byemail:
+    issuer: https://op.test
+    client:
+      id: typo3
+      authentication: { method: auto, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
+    provisioning:
+      mode: link
+      link_by_verified_email: true
+      frontend: { storage_pid: 2 }
+  synced:
+    issuer: https://op.test
+    client:
+      id: typo3
+      authentication: { method: auto, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
+    provisioning:
+      frontend: { storage_pid: 2, groups: [1] }
+      group_mapping:
+        - { claim: groups, value: members, frontend_group: 2 }
+      group_sync: sync
+  backendonly:
+    contexts: [backend]
+    issuer: https://op.test
+    client: { id: typo3 }

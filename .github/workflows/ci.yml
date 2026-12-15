@@ -15,7 +15,7 @@ concurrency:
 env:
   # Lets Composer resolve "self.version" constraints between the packages of the monorepo.
   COMPOSER_ROOT_VERSION: dev-main
-  PHP_EXTENSIONS: gmp, openssl, sodium
+  PHP_EXTENSIONS: gmp, intl, openssl, pdo_sqlite, sodium
 
 jobs:
   coding-style:
@@ -101,11 +101,19 @@ jobs:
           PACKAGE: ${{ matrix.package }}
         run: vendor/bin/phpunit --testsuite "$PACKAGE" --coverage-clover "build/logs/$PACKAGE.xml" --log-junit "build/logs/$PACKAGE.junit.xml"
 
+      - name: Run functional tests
+        # Packages with framework integrations (TYPO3) have functional tests against a real instance (SQLite).
+        if: ${{ hashFiles(format('packages/{0}/Build/phpunit/FunctionalTests.xml', matrix.package)) != '' }}
+        env:
+          PACKAGE: ${{ matrix.package }}
+          typo3DatabaseDriver: pdo_sqlite
+        run: vendor/bin/phpunit -c "packages/$PACKAGE/Build/phpunit/FunctionalTests.xml" --coverage-clover "build/logs/$PACKAGE-functional.xml"
+
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         if: ${{ !cancelled() }}
         with:
           use_oidc: true
-          files: build/logs/${{ matrix.package }}.xml
+          files: build/logs/${{ matrix.package }}.xml,build/logs/${{ matrix.package }}-functional.xml
           flags: ${{ matrix.package }}
           fail_ci_if_error: false
 
@@ -153,6 +161,12 @@ jobs:
         # and "highest" tests TYPO3 14.
         run: |
           if [ -x .Build/bin/phpunit ]; then .Build/bin/phpunit; else vendor/bin/phpunit; fi
+
+      - name: Run functional tests
+        if: ${{ hashFiles(format('packages/{0}/Build/phpunit/FunctionalTests.xml', matrix.package)) != '' }}
+        env:
+          typo3DatabaseDriver: pdo_sqlite
+        run: .Build/bin/phpunit -c Build/phpunit/FunctionalTests.xml
 
   ci-passed:
     # Single required status check for branch protection, independent of matrix changes.

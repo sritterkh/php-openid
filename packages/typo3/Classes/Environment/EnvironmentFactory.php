@@ -6,10 +6,9 @@ namespace Authwerk\Typo3\Environment;
 
 use Authwerk\Jose\WebToken\WebTokenJoseProvider;
 use Authwerk\OAuth\Http\Environment;
+use Psr\Clock\ClockInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
-use TYPO3\CMS\Core\Http\Client\GuzzleClientFactory;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Http\StreamFactory;
 
@@ -22,12 +21,13 @@ final class EnvironmentFactory
     private ?Environment $environment = null;
 
     public function __construct(
-        private readonly GuzzleClientFactory $clientFactory,
+        private readonly ClientInterface $httpClient,
         private readonly RequestFactory $requestFactory,
         private readonly StreamFactory $streamFactory,
         private readonly Typo3Cache $cache,
         private readonly Typo3KeyProvider $keys,
         private readonly LoggerInterface $logger,
+        private readonly ClockInterface $clock,
     ) {}
 
     public function create(): Environment
@@ -36,17 +36,13 @@ final class EnvironmentFactory
             return $this->environment;
         }
 
-        $client = $this->clientFactory->getClient();
-        if (!$client instanceof ClientInterface) {
-            throw new RuntimeException('The TYPO3 HTTP client does not implement PSR-18.'); // @codeCoverageIgnore
-        }
-
         return $this->environment = new Environment(
-            $client,
+            $this->httpClient,
             $this->requestFactory,
             $this->streamFactory,
             $this->cache,
             new WebTokenJoseProvider(),
+            clock: $this->clock,
             keys: $this->keys,
             logger: $this->logger,
         );

@@ -3,6 +3,8 @@ services:
     autowire: true
     autoconfigure: true
     public: false
+    bind:
+      Psr\Clock\ClockInterface $clock: '@authwerk.clock'
 
   Authwerk\Typo3\:
     resource: '../Classes/*'
@@ -21,3 +23,21 @@ services:
   Authwerk\Typo3\Environment\Typo3Cache:
     arguments:
       $cache: '@cache.authwerk'
+
+  # Replaceable in tests (see Tests/Functional/Fixtures/Extensions/authwerk_test).
+  authwerk.clock:
+    class: Authwerk\OAuth\Http\SystemClock
+    public: true
+
+  authwerk.http_client:
+    alias: Psr\Http\Client\ClientInterface
+    public: true
+
+  Authwerk\Typo3\Environment\EnvironmentFactory:
+    arguments:
+      $httpClient: '@authwerk.http_client'
+
+
+  # Created by TYPO3's authentication service through GeneralUtility::makeInstance().
+  Authwerk\Typo3\Provisioning\UserProvisioner:
+    public: true

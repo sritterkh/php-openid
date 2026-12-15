@@ -1,0 +1,10 @@
+services:
+  authwerk.http_client:
+    class: Authwerk\TestKit\Provider\FakeOpenIdProvider
+    factory: ['Authwerk\Typo3\Tests\Functional\Fixtures\Extensions\AuthwerkTest\TestProvider', 'get']
+    public: true
+
+  authwerk.clock:
+    class: Authwerk\TestKit\Clock\FrozenClock
+    factory: ['Authwerk\Typo3\Tests\Functional\Fixtures\Extensions\AuthwerkTest\TestProvider', 'clock']
+    public: true

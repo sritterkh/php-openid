@@ -30,3 +30,22 @@ CREATE TABLE tx_authwerk_provider (
 
     UNIQUE KEY identifier (identifier)
 );
+
+-- Without TCA: links are managed by the extension, never edited as records.
+CREATE TABLE tx_authwerk_identity (
+    uid int(11) unsigned NOT NULL auto_increment,
+    pid int(11) unsigned DEFAULT '0' NOT NULL,
+    crdate int(11) unsigned DEFAULT '0' NOT NULL,
+    tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+    context varchar(16) DEFAULT '' NOT NULL,
+    provider varchar(64) DEFAULT '' NOT NULL,
+    issuer varchar(1024) DEFAULT '' NOT NULL,
+    subject varchar(255) DEFAULT '' NOT NULL,
+    issuer_hash char(64) DEFAULT '' NOT NULL,
+    user_uid int(11) unsigned DEFAULT '0' NOT NULL,
+    last_login int(11) unsigned DEFAULT '0' NOT NULL,
+
+    PRIMARY KEY (uid),
+    UNIQUE KEY identity (context, issuer_hash),
+    KEY user (context, user_uid)
+);
