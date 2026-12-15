@@ -45,7 +45,7 @@ final class FakeOpenIdProvider implements ClientInterface
     /** @var array<string, array<string, mixed>> */
     private array $users = [];
 
-    /** @var array<string, array{client_id: string, redirect_uri: string, code_challenge: string, nonce: string|null, scope: string, sub: string, auth_time: int, expires: int}> */
+    /** @var array<string, array{client_id: string, redirect_uri: string, code_challenge: string, nonce: string|null, scope: string, sub: string, auth_time: int, expires: int, authorization_details: string|null}> */
     private array $codes = [];
 
     /** @var array<string, array{client_id: string, sub: string, scope: string, exp: int}> */
@@ -59,6 +59,12 @@ final class FakeOpenIdProvider implements ClientInterface
 
     /** @var array<string, array{client_id: string, parameters: array<string, string>, expires: int}> */
     private array $pushedRequests = [];
+
+    /** @var array<string, array{client_id: string, user_code: string, scope: string, authorization_details: string|null, expires: int, interval: int, last_poll: int|null, status: string, sub: string|null}> */
+    private array $deviceCodes = [];
+
+    /** @var list<array<string, mixed>> token exchange requests received, with all audiences and resources */
+    public array $tokenExchanges = [];
 
     private bool $requirePushedAuthorizationRequests = false;
 
@@ -148,9 +154,14 @@ final class FakeOpenIdProvider implements ClientInterface
             'pushed_authorization_request_endpoint' => $this->issuer . '/par',
             'require_pushed_authorization_requests' => $this->requirePushedAuthorizationRequests,
             'introspection_endpoint' => $this->issuer . '/introspect',
+            'device_authorization_endpoint' => $this->issuer . '/device',
+            'authorization_details_types_supported' => ['payment_initiation', 'account_information'],
             'response_types_supported' => ['code'],
             'response_modes_supported' => ['query', 'form_post'],
-            'grant_types_supported' => ['authorization_code', 'refresh_token'],
+            'grant_types_supported' => [
+                'authorization_code', 'refresh_token', 'client_credentials', 'urn:ietf:params:oauth:grant-type:device_code',
+                'urn:ietf:params:oauth:grant-type:token-exchange', 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+            ],
             'subject_types_supported' => ['public'],
             'id_token_signing_alg_values_supported' => ['ES256', 'PS256', 'RS256', 'EdDSA'],
             'token_endpoint_auth_methods_supported' => ['client_secret_basic', 'client_secret_post', 'client_secret_jwt', 'private_key_jwt', 'none'],
@@ -199,6 +210,7 @@ final class FakeOpenIdProvider implements ClientInterface
             'sub' => $subject,
             'auth_time' => $this->clock->now()->getTimestamp(),
             'expires' => $this->clock->now()->getTimestamp() + 60,
+            'authorization_details' => $parameters['authorization_details'] ?? null,
         ];
 
         return $this->callback($redirectUri, ['code' => $code, 'state' => $parameters['state'] ?? '', 'iss' => $this->issuer]);
@@ -245,6 +257,7 @@ final class FakeOpenIdProvider implements ClientInterface
             'GET ' . $this->issuer . '/jwks' => RoutingHttpClient::response(200, $this->tokens->publicKeys()->toArray()),
             'POST ' . $this->issuer . '/token' => $this->token($request),
             'POST ' . $this->issuer . '/par' => $this->pushAuthorizationRequest($request),
+            'POST ' . $this->issuer . '/device' => $this->deviceAuthorization($request),
             'GET ' . $this->issuer . '/userinfo' => $this->userInfo($request),
             'POST ' . $this->issuer . '/revoke' => $this->revoke($request),
             'POST ' . $this->issuer . '/introspect' => $this->introspect($request),
@@ -286,6 +299,10 @@ final class FakeOpenIdProvider implements ClientInterface
         return match ($parameters['grant_type'] ?? null) {
             'authorization_code' => $this->redeemCode($clientId, $parameters),
             'refresh_token' => $this->refresh($clientId, $parameters),
+            'client_credentials' => $this->clientCredentials($clientId, $parameters),
+            'urn:ietf:params:oauth:grant-type:device_code' => $this->pollDevice($clientId, $parameters),
+            'urn:ietf:params:oauth:grant-type:token-exchange' => $this->exchange($clientId, $parameters, $request),
+            'urn:ietf:params:oauth:grant-type:jwt-bearer' => $this->jwtBearer($clientId, $parameters),
             default => self::error(400, 'unsupported_grant_type'),
         };
     }
@@ -308,7 +325,7 @@ final class FakeOpenIdProvider implements ClientInterface
             return self::error(400, 'invalid_grant');
         }
 
-        return $this->issueTokens($clientId, $code['sub'], $code['scope'], $code['auth_time'], $code['nonce']);
+        return $this->issueTokens($clientId, $code['sub'], $code['scope'], $code['auth_time'], $code['nonce'], $code['authorization_details']);
     }
 
     /**
@@ -325,7 +342,7 @@ final class FakeOpenIdProvider implements ClientInterface
         return $this->issueTokens($clientId, $grant['sub'], $grant['scope'], $grant['auth_time'], null);
     }
 
-    private function issueTokens(string $clientId, string $subject, string $scope, int $authTime, ?string $nonce): ResponseInterface
+    private function issueTokens(string $clientId, string $subject, string $scope, int $authTime, ?string $nonce, ?string $authorizationDetails = null): ResponseInterface
     {
         $accessToken = $this->id('at');
         $refreshToken = $this->id('rt');
@@ -351,14 +368,227 @@ final class FakeOpenIdProvider implements ClientInterface
             $claims += array_diff_key($this->users[$subject] ?? [], ['sub' => true]);
         }
 
-        return RoutingHttpClient::response(200, [
+        return RoutingHttpClient::response(200, array_filter([
             'access_token' => $accessToken,
             'token_type' => 'Bearer',
             'expires_in' => 300,
             'refresh_token' => $refreshToken,
             'scope' => $scope,
-            'id_token' => $this->tokens->sign($claims, $this->signingAlgorithm),
+            'id_token' => \in_array('openid', $scopes, true) ? $this->tokens->sign($claims, $this->signingAlgorithm) : null,
+            'authorization_details' => $authorizationDetails !== null ? json_decode($authorizationDetails, true) : null,
+        ], static fn(mixed $value): bool => $value !== null), ['Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * Plays the user entering the user code on another device and approving (RFC 8628, section 3.3).
+     */
+    public function approveDevice(string $userCode, ?string $subject = null): self
+    {
+        foreach ($this->deviceCodes as $deviceCode => $grant) {
+            if ($grant['user_code'] === $userCode) {
+                $this->deviceCodes[$deviceCode]['status'] = 'approved';
+                $this->deviceCodes[$deviceCode]['sub'] = $subject ?? array_key_first($this->users) ?? throw new LogicException('No user registered.');
+
+                return $this;
+            }
+        }
+
+        throw new LogicException('Unknown user code.');
+    }
+
+    /**
+     * Plays the user declining the device authorization.
+     */
+    public function denyDevice(string $userCode): self
+    {
+        foreach ($this->deviceCodes as $deviceCode => $grant) {
+            if ($grant['user_code'] === $userCode) {
+                $this->deviceCodes[$deviceCode]['status'] = 'denied';
+
+                return $this;
+            }
+        }
+
+        throw new LogicException('Unknown user code.');
+    }
+
+    /**
+     * RFC 8628, section 3.1.
+     */
+    private function deviceAuthorization(RequestInterface $request): ResponseInterface
+    {
+        $parameters = self::form($request);
+        $clientId = $this->authenticateClient($request, $parameters);
+        if ($clientId === null) {
+            return self::error(401, 'invalid_client');
+        }
+
+        $deviceCode = $this->id('device');
+        $userCode = strtoupper(substr(bin2hex(random_bytes(4)), 0, 4) . '-' . substr(bin2hex(random_bytes(4)), 0, 4));
+        $this->deviceCodes[$deviceCode] = [
+            'client_id' => $clientId,
+            'user_code' => $userCode,
+            'scope' => $parameters['scope'] ?? '',
+            'authorization_details' => $parameters['authorization_details'] ?? null,
+            'expires' => $this->clock->now()->getTimestamp() + 600,
+            'interval' => 5,
+            'last_poll' => null,
+            'status' => 'pending',
+            'sub' => null,
+        ];
+
+        return RoutingHttpClient::response(200, [
+            'device_code' => $deviceCode,
+            'user_code' => $userCode,
+            'verification_uri' => $this->issuer . '/device/verify',
+            'verification_uri_complete' => $this->issuer . '/device/verify?user_code=' . $userCode,
+            'expires_in' => 600,
+            'interval' => 5,
         ], ['Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * RFC 8628, section 3.4 and 3.5.
+     *
+     * @param array<string, string> $parameters
+     */
+    private function pollDevice(string $clientId, array $parameters): ResponseInterface
+    {
+        $deviceCode = $parameters['device_code'] ?? '';
+        $grant = $this->deviceCodes[$deviceCode] ?? null;
+        if ($grant === null || $grant['client_id'] !== $clientId) {
+            return self::error(400, 'invalid_grant');
+        }
+        $now = $this->clock->now()->getTimestamp();
+        if ($grant['expires'] <= $now) {
+            return self::error(400, 'expired_token');
+        }
+        if ($grant['last_poll'] !== null && $now - $grant['last_poll'] < $grant['interval']) {
+            $this->deviceCodes[$deviceCode]['interval'] += 5;
+            $this->deviceCodes[$deviceCode]['last_poll'] = $now;
+
+            return self::error(400, 'slow_down');
+        }
+        $this->deviceCodes[$deviceCode]['last_poll'] = $now;
+
+        return match ($grant['status']) {
+            'approved' => (function () use ($deviceCode, $clientId, $grant, $now): ResponseInterface {
+                unset($this->deviceCodes[$deviceCode]);
+
+                return $this->issueTokens($clientId, (string) $grant['sub'], $grant['scope'], $now, null, $grant['authorization_details']);
+            })(),
+            'denied' => self::error(400, 'access_denied'),
+            default => self::error(400, 'authorization_pending'),
+        };
+    }
+
+    /**
+     * RFC 6749, section 4.4: confidential clients only.
+     *
+     * @param array<string, string> $parameters
+     */
+    private function clientCredentials(string $clientId, array $parameters): ResponseInterface
+    {
+        $client = $this->clients[$clientId];
+        if ($client['secret'] === null && $client['keys'] === null) {
+            return self::error(400, 'unauthorized_client');
+        }
+        if (isset($parameters['authorization_details']) && !$this->knownAuthorizationDetails($parameters['authorization_details'])) {
+            return self::error(400, 'invalid_authorization_details');
+        }
+
+        $accessToken = $this->id('at');
+        $scope = $parameters['scope'] ?? '';
+        $this->accessTokens[$accessToken] = ['client_id' => $clientId, 'sub' => $clientId, 'scope' => $scope, 'exp' => $this->clock->now()->getTimestamp() + 300];
+
+        return RoutingHttpClient::response(200, array_filter([
+            'access_token' => $accessToken,
+            'token_type' => 'Bearer',
+            'expires_in' => 300,
+            'scope' => $scope === '' ? null : $scope,
+            'authorization_details' => isset($parameters['authorization_details']) ? json_decode($parameters['authorization_details'], true) : null,
+        ], static fn(mixed $value): bool => $value !== null), ['Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * RFC 8693: exchanges access tokens issued by this provider.
+     *
+     * @param array<string, string> $parameters
+     */
+    private function exchange(string $clientId, array $parameters, RequestInterface $request): ResponseInterface
+    {
+        $this->tokenExchanges[] = $parameters + ['audiences' => self::repeated($request, 'audience'), 'resources' => self::repeated($request, 'resource')];
+        if (($parameters['subject_token_type'] ?? null) !== 'urn:ietf:params:oauth:token-type:access_token') {
+            return self::error(400, 'invalid_request');
+        }
+        $subject = $this->accessTokens[$parameters['subject_token'] ?? ''] ?? null;
+        if ($subject === null || $subject['exp'] <= $this->clock->now()->getTimestamp()) {
+            return self::error(400, 'invalid_grant');
+        }
+        if (isset($parameters['actor_token']) && !isset($this->accessTokens[$parameters['actor_token']])) {
+            return self::error(400, 'invalid_grant');
+        }
+
+        $accessToken = $this->id('at');
+        $scope = $parameters['scope'] ?? $subject['scope'];
+        $this->accessTokens[$accessToken] = ['client_id' => $clientId, 'sub' => $subject['sub'], 'scope' => $scope, 'exp' => $this->clock->now()->getTimestamp() + 300];
+
+        return RoutingHttpClient::response(200, [
+            'access_token' => $accessToken,
+            'issued_token_type' => 'urn:ietf:params:oauth:token-type:access_token',
+            'token_type' => 'Bearer',
+            'expires_in' => 300,
+            'scope' => $scope,
+        ], ['Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * RFC 7523, section 2.1: assertions signed with the client's registered keys, for any registered user.
+     *
+     * @param array<string, string> $parameters
+     */
+    private function jwtBearer(string $clientId, array $parameters): ResponseInterface
+    {
+        $keys = $this->clients[$clientId]['keys'];
+        $assertion = $parameters['assertion'] ?? '';
+        try {
+            if ($keys === null) {
+                return self::error(400, 'invalid_grant');
+            }
+            $algorithm = SignatureAlgorithm::fromHeader(CompactJws::fromString($assertion)->header);
+            $claims = new WebTokenJwsVerifier()->verify($assertion, $keys, [$algorithm])->claims();
+        } catch (JoseException) {
+            return self::error(400, 'invalid_grant');
+        }
+
+        $jti = \is_string($claims['jti'] ?? null) ? $claims['jti'] : null;
+        $subject = \is_string($claims['sub'] ?? null) ? $claims['sub'] : null;
+        if (
+            $subject === null || !isset($this->users[$subject])
+            || ($claims['aud'] ?? null) !== $this->issuer
+            || !\is_int($claims['exp'] ?? null) || $claims['exp'] <= $this->clock->now()->getTimestamp()
+            || $jti === null || isset($this->usedAssertionIds[$jti])
+        ) {
+            return self::error(400, 'invalid_grant');
+        }
+        $this->usedAssertionIds[$jti] = true;
+
+        return $this->issueTokens($clientId, $subject, $parameters['scope'] ?? '', $this->clock->now()->getTimestamp(), null, $parameters['authorization_details'] ?? null);
+    }
+
+    private function knownAuthorizationDetails(string $json): bool
+    {
+        $details = json_decode($json, true);
+        if (!\is_array($details)) {
+            return false;
+        }
+        foreach ($details as $detail) {
+            if (!\is_array($detail) || !\in_array($detail['type'] ?? null, ['payment_initiation', 'account_information'], true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function userInfo(RequestInterface $request): ResponseInterface
@@ -502,6 +732,24 @@ final class FakeOpenIdProvider implements ClientInterface
         }
 
         return $strings;
+    }
+
+    /**
+     * All values of a parameter that may occur several times in a form body.
+     *
+     * @return list<string>
+     */
+    private static function repeated(RequestInterface $request, string $name): array
+    {
+        $values = [];
+        foreach (explode('&', (string) $request->getBody()) as $pair) {
+            [$key, $value] = explode('=', $pair, 2) + ['', ''];
+            if (urldecode($key) === $name) {
+                $values[] = urldecode($value);
+            }
+        }
+
+        return $values;
     }
 
     private static function error(int $status, string $error): ResponseInterface

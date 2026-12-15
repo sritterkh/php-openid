@@ -22,8 +22,9 @@ composer require --dev authwerk/test-kit
 
 ## End-to-end tests with the in-process provider
 
-`FakeOpenIdProvider` is a PSR-18 client that answers like a strict OpenID Provider: discovery, JWKS, token
-(authorization code with PKCE, refresh), UserInfo, revocation and introspection. Redirect URIs, PKCE verifiers,
+`FakeOpenIdProvider` is a PSR-18 client that answers like a strict OpenID Provider: discovery, JWKS, PAR, token
+(authorization code with PKCE, refresh, client credentials, device code, token exchange, JWT bearer), device
+authorization (`approveDevice()`, `denyDevice()`), UserInfo, revocation and introspection. Redirect URIs, PKCE verifiers,
 single-use codes and client authentication (secrets and JWT assertions) are checked. `authorize()` plays the user
 agent and the login page.
 

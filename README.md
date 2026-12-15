@@ -74,7 +74,7 @@ All packages are developed in this monorepository and published as read-only spl
 | M1 ✓ | OAuth core: metadata (RFC 8414), authorization code + PKCE, client authentication incl. `private_key_jwt`, refresh, RFC 9207, revocation, introspection, security profiles |
 | M2 ✓ | OpenID Connect Core, Discovery, ID token, UserInfo, PEM keys, negotiation, security scorer, test kit, framework-free example |
 | M3 | PAR ✓ (brought forward for TYPO3), JAR, DPoP, mTLS, FAPI 2.0 |
-| M4 | Device flow, client credentials, token exchange, JWT bearer, RAR, step-up |
+| M4 ✓ | Device flow, client credentials, token exchange, JWT bearer, RAR, step-up |
 | M5 | Dynamic registration, RP-initiated / front-channel / back-channel logout, session management, `prompt=create`, EAP ACR values |
 | M6 | Conformance suite, release 1.0 |
 | I1 | TYPO3 ✓ (release pending) |
