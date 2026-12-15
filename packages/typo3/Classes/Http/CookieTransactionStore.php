@@ -25,16 +25,16 @@ final class CookieTransactionStore implements TransactionStore
     public const COOKIE = 'authwerk_tx';
     public const MAX_PENDING = 3;
 
-    /** @var array<string, array{transaction: array<array-key, mixed>, return_url: string}> */
+    /** @var array<string, array{transaction: array<array-key, mixed>, pending: PendingTransaction}> */
     private array $entries;
 
     private bool $changed = false;
 
-    /** @var array<string, string> return URLs of transactions taken during this request */
-    private array $takenReturnUrls = [];
+    /** @var array<string, PendingTransaction> transactions taken during this request */
+    private array $taken = [];
 
     /**
-     * @param array<string, array{transaction: array<array-key, mixed>, return_url: string}> $entries
+     * @param array<string, array{transaction: array<array-key, mixed>, pending: PendingTransaction}> $entries
      */
     private function __construct(
         private readonly SecretEncryption $encryption,
@@ -61,12 +61,12 @@ final class CookieTransactionStore implements TransactionStore
 
     public function save(AuthorizationTransaction $transaction): void
     {
-        $this->saveWithReturnUrl($transaction, '/');
+        $this->savePending($transaction, new PendingTransaction(Purpose::Login, '/'));
     }
 
-    public function saveWithReturnUrl(AuthorizationTransaction $transaction, string $returnUrl): void
+    public function savePending(AuthorizationTransaction $transaction, PendingTransaction $pending): void
     {
-        $this->entries[$transaction->state] = ['transaction' => $transaction->toArray(), 'return_url' => $returnUrl];
+        $this->entries[$transaction->state] = ['transaction' => $transaction->toArray(), 'pending' => $pending];
         $this->entries = \array_slice($this->entries, -self::MAX_PENDING, null, true);
         $this->changed = true;
     }
@@ -80,7 +80,7 @@ final class CookieTransactionStore implements TransactionStore
 
         unset($this->entries[$state]);
         $this->changed = true;
-        $this->takenReturnUrls[$state] = $entry['return_url'];
+        $this->taken[$state] = $entry['pending'];
 
         try {
             return AuthorizationTransaction::fromArray($entry['transaction']);
@@ -90,11 +90,11 @@ final class CookieTransactionStore implements TransactionStore
     }
 
     /**
-     * The return URL stored with a transaction taken during this request.
+     * Purpose and return URL of a transaction taken during this request.
      */
-    public function returnUrlOf(string $state): ?string
+    public function pendingOf(string $state): ?PendingTransaction
     {
-        return $this->takenReturnUrls[$state] ?? null;
+        return $this->taken[$state] ?? null;
     }
 
     /**
@@ -111,7 +111,8 @@ final class CookieTransactionStore implements TransactionStore
             return $response->withAddedHeader('Set-Cookie', self::COOKIE . '=; Max-Age=0' . $attributes);
         }
 
-        $value = substr($this->encryption->encrypt(json_encode($this->entries, \JSON_THROW_ON_ERROR)), \strlen(SecretEncryption::PREFIX));
+        $data = array_map(static fn(array $entry): array => ['transaction' => $entry['transaction']] + $entry['pending']->toArray(), $this->entries);
+        $value = substr($this->encryption->encrypt(json_encode($data, \JSON_THROW_ON_ERROR)), \strlen(SecretEncryption::PREFIX));
 
         return $response->withAddedHeader('Set-Cookie', self::COOKIE . '=' . $value . '; Max-Age=3600' . $attributes);
     }
@@ -119,21 +120,21 @@ final class CookieTransactionStore implements TransactionStore
     /**
      * @param array<array-key, mixed> $decoded
      *
-     * @return array<string, array{transaction: array<array-key, mixed>, return_url: string}>
+     * @return array<string, array{transaction: array<array-key, mixed>, pending: PendingTransaction}>
      */
     private static function validEntries(array $decoded, int $now): array
     {
         $entries = [];
         foreach ($decoded as $state => $entry) {
+            $pending = \is_array($entry) ? PendingTransaction::fromArray($entry) : null;
             if (
                 \is_string($state)
-                && \is_array($entry)
+                && $pending !== null
                 && \is_array($entry['transaction'] ?? null)
-                && \is_string($entry['return_url'] ?? null)
                 && \is_int($entry['transaction']['expires_at'] ?? null)
                 && $entry['transaction']['expires_at'] > $now
             ) {
-                $entries[$state] = ['transaction' => $entry['transaction'], 'return_url' => $entry['return_url']];
+                $entries[$state] = ['transaction' => $entry['transaction'], 'pending' => $pending];
             }
         }
 

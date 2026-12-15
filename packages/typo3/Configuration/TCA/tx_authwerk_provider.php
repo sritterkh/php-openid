@@ -34,6 +34,37 @@ return [
             'label' => $ll . '.title',
             'config' => ['type' => 'input', 'size' => 40, 'max' => 255, 'required' => true, 'eval' => 'trim'],
         ],
+        'provider_type' => [
+            'label' => $ll . '.provider_type',
+            'description' => $ll . '.provider_type.description',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => $ll . '.provider_type.generic', 'value' => 'generic'],
+                    ['label' => 'Bare.ID', 'value' => 'bare_id'],
+                    ['label' => 'Keycloak', 'value' => 'keycloak'],
+                    ['label' => 'Microsoft Entra ID', 'value' => 'entra_id'],
+                    ['label' => 'Active Directory Federation Services (AD FS)', 'value' => 'adfs'],
+                    ['label' => 'Google', 'value' => 'google'],
+                ],
+                'default' => 'generic',
+            ],
+        ],
+        'account_actions' => [
+            'label' => $ll . '.account_actions',
+            'description' => $ll . '.account_actions.description',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => $ll . '.account_actions.auto', 'value' => ''],
+                    ['label' => $ll . '.account_actions.on', 'value' => '1'],
+                    ['label' => $ll . '.account_actions.off', 'value' => '0'],
+                ],
+                'default' => '',
+            ],
+        ],
         'contexts' => [
             'label' => $ll . '.contexts',
             'config' => [
@@ -208,10 +239,10 @@ return [
     'types' => [
         '0' => [
             'showitem' => '
-                --div--;' . $ll . '.tab.general, title, identifier, contexts, button_label, hidden,
+                --div--;' . $ll . '.tab.general, provider_type, title, identifier, contexts, button_label, hidden,
                 --div--;' . $ll . '.tab.connection, issuer, discovery_mode, client_id, authentication_method, client_secret, client_key, client_key_passphrase, scopes,
                 --div--;' . $ll . '.tab.security, profiles, pushed_authorization_requests, token_signing_algorithms, max_clock_skew, be_required_acr,
-                --div--;' . $ll . '.tab.openid_connect, fetch_userinfo, offline_access_requires_consent, default_max_age,
+                --div--;' . $ll . '.tab.openid_connect, fetch_userinfo, offline_access_requires_consent, default_max_age, account_actions,
                 --div--;' . $ll . '.tab.users, provisioning_mode, link_by_verified_email, fe_storage_pid, fe_groups, be_groups, claim_mapping, group_mapping, group_sync,
             ',
         ],

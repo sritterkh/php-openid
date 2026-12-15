@@ -49,8 +49,9 @@ final class RecordMapper
             $openIdConnect['default_max_age'] = $int('default_max_age');
         }
 
-        return [
+        $config = [
             'title' => $string('title'),
+            'type' => $string('provider_type') !== '' ? $string('provider_type') : 'generic',
             'enabled' => $int('hidden') === 0,
             'contexts' => $list('contexts'),
             'button_label' => $string('button_label'),
@@ -72,6 +73,11 @@ final class RecordMapper
             ],
             'backend' => ['required_acr' => $list('be_required_acr')],
         ];
+        if (\in_array($string('account_actions'), ['0', '1'], true)) {
+            $config['account_actions'] = $string('account_actions') === '1';
+        }
+
+        return $config;
     }
 
     /**

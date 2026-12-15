@@ -51,6 +51,54 @@
                 <source>The login has expired. Please try again.</source>
                 <target>Die Anmeldung ist abgelaufen. Bitte versuchen Sie es erneut.</target>
             </trans-unit>
+            <trans-unit id="login.error.not_logged_in" resname="login.error.not_logged_in">
+                <source>Please sign in first.</source>
+                <target>Bitte melden Sie sich zuerst an.</target>
+            </trans-unit>
+            <trans-unit id="login.error.session_mismatch" resname="login.error.session_mismatch">
+                <source>You confirmed with a different account than the one you are signed in with.</source>
+                <target>Sie haben sich mit einem anderen Konto bestätigt als dem, mit dem Sie angemeldet sind.</target>
+            </trans-unit>
+            <trans-unit id="login.error.action_not_supported" resname="login.error.action_not_supported">
+                <source>This action is not available for your account.</source>
+                <target>Diese Aktion ist für Ihr Konto nicht verfügbar.</target>
+            </trans-unit>
+            <trans-unit id="login.error.invalid_request" resname="login.error.invalid_request">
+                <source>The request was invalid.</source>
+                <target>Die Anfrage war ungültig.</target>
+            </trans-unit>
+            <trans-unit id="account.action.updatePassword" resname="account.action.updatePassword">
+                <source>Change password</source>
+                <target>Passwort ändern</target>
+            </trans-unit>
+            <trans-unit id="account.action.registerPasskey" resname="account.action.registerPasskey">
+                <source>Add a passkey</source>
+                <target>Passkey hinzufügen</target>
+            </trans-unit>
+            <trans-unit id="account.action.configureTotp" resname="account.action.configureTotp">
+                <source>Set up an authenticator app</source>
+                <target>Authenticator-App einrichten</target>
+            </trans-unit>
+            <trans-unit id="account.action.updateProfile" resname="account.action.updateProfile">
+                <source>Edit profile</source>
+                <target>Profil bearbeiten</target>
+            </trans-unit>
+            <trans-unit id="account.logout" resname="account.logout">
+                <source>Sign out</source>
+                <target>Abmelden</target>
+            </trans-unit>
+            <trans-unit id="account.status.success" resname="account.status.success">
+                <source>Your account has been updated.</source>
+                <target>Ihr Konto wurde aktualisiert.</target>
+            </trans-unit>
+            <trans-unit id="account.status.cancelled" resname="account.status.cancelled">
+                <source>The action was cancelled.</source>
+                <target>Die Aktion wurde abgebrochen.</target>
+            </trans-unit>
+            <trans-unit id="account.status.error" resname="account.status.error">
+                <source>The action could not be completed.</source>
+                <target>Die Aktion konnte nicht abgeschlossen werden.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

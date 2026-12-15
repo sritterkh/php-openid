@@ -11,8 +11,6 @@ use Authwerk\Typo3\Configuration\LoginContext;
 use Authwerk\Typo3\Configuration\ProviderDefinition;
 use Authwerk\Typo3\Configuration\ProviderRepository;
 use Authwerk\Typo3\Configuration\RelyingPartyFactory;
-use Authwerk\Typo3\Environment\SecretEncryption;
-use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -25,81 +23,65 @@ use TYPO3\CMS\Frontend\Controller\ErrorController;
 use TYPO3\CMS\Frontend\Page\PageAccessFailureReasons;
 
 /**
- * The frontend endpoints below a site: "_authwerk/{provider}/login", ".../callback" and ".../initiate".
+ * The frontend endpoints that work without a session, below a site: "{segment}/{provider}/login", ".../initiate"
+ * and ".../callback" ({@see FrontendPaths}; the segment is "_authwerk" by default).
  *
- * Login and initiate redirect to the provider. The callback validates the authentication response completely and
- * hands the result to the TYPO3 login as a request attribute ({@see LoginRequest}); TYPO3's authentication middleware
- * then logs the user in through {@see \Authwerk\Typo3\Authentication\AuthwerkAuthenticationService}, and
- * {@see FrontendLoginCompletion} redirects to the return URL.
+ * Login and initiate redirect to the provider. The callback validates the response completely. A login continues
+ * as login request of TYPO3 ({@see LoginRequest}): the authentication service logs the user in, and
+ * {@see FrontendLoginCompletion} redirects to the return URL. Step-ups and account actions continue to
+ * {@see FrontendAccountEndpoint}, which applies them to the existing session.
  */
 final class FrontendLoginEndpoint implements MiddlewareInterface
 {
-    public const PATH_PATTERN = '#/_authwerk/(?<provider>[a-z0-9][a-z0-9_-]{0,63})/(?<action>login|callback|initiate)$#';
-
     public function __construct(
         private readonly ProviderRepository $providers,
         private readonly RelyingPartyFactory $relyingParties,
-        private readonly ClockInterface $clock,
+        private readonly FrontendPaths $paths,
+        private readonly FlowStarter $flows,
         private readonly LoggerInterface $logger,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if (preg_match(self::PATH_PATTERN, $request->getUri()->getPath(), $match) !== 1) {
+        $site = $request->getAttribute('site');
+        $match = $site instanceof Site ? $this->paths->match($request->getUri()->getPath(), $site) : null;
+        if ($match === null || !\in_array($match['action'], ['login', 'callback', 'initiate'], true)) {
             return $handler->handle($request);
         }
+        \assert($site instanceof Site);
 
-        $site = $request->getAttribute('site');
         $provider = $this->providers->find($match['provider']);
-        if (!$site instanceof Site || $provider === null || !self::isAvailable($provider, $site)) {
-            return GeneralUtility::makeInstance(ErrorController::class)->pageNotFoundAction($request, 'The login provider is not available.', ['code' => PageAccessFailureReasons::PAGE_NOT_FOUND]);
+        if ($provider === null || !self::isAvailable($provider, $site)) {
+            return self::notFound($request);
         }
 
-        $store = CookieTransactionStore::fromRequest($request, SecretEncryption::forTransactions(), $this->clock->now()->getTimestamp());
-        $redirectUri = self::redirectUri($request, $site, $provider);
+        $redirectUri = $this->paths->redirectUri($request, $site, $provider);
         $fallback = (string) $site->getBase();
-        $secure = $request->getUri()->getScheme() === 'https';
 
         if ($match['action'] === 'callback') {
-            return $store->applyTo($this->callback($request, $handler, $provider, $store, $redirectUri, $fallback), $secure);
+            $store = $this->flows->store($request);
+
+            return $store->applyTo($this->callback($request, $handler, $provider, $store, $redirectUri, $fallback), FlowStarter::isSecure($request));
         }
 
-        try {
-            $relyingParty = $this->relyingParties->create($provider, $redirectUri);
-            $query = $request->getQueryParams();
-            if ($match['action'] === 'initiate') {
-                $login = $relyingParty->initiateLogin($request, [rtrim($fallback, '/') . '/']);
-                $authenticationRequest = $login->authenticationRequest();
-                $returnUrl = ReturnUrl::sanitize($login->targetLinkUri, $request->getUri(), $fallback);
-            } else {
-                $authenticationRequest = new AuthenticationRequest();
-                if (($query['register'] ?? null) === '1') {
-                    $authenticationRequest = $authenticationRequest->forRegistration();
-                }
-                $returnUrl = ReturnUrl::sanitize(\is_string($query['return_url'] ?? null) ? $query['return_url'] : null, $request->getUri(), $fallback);
+        if ($match['action'] === 'initiate') {
+            try {
+                $login = $this->relyingParties->create($provider, $redirectUri)->initiateLogin($request, [rtrim($fallback, '/') . '/']);
+            } catch (AuthwerkException $exception) {
+                return new RedirectResponse(ReturnUrl::withError($fallback, $exception->errorCode()->value), 303);
             }
 
-            $redirect = $relyingParty->authorize($authenticationRequest);
-        } catch (AuthwerkException $exception) {
-            $this->logger->error('Starting the login with provider "{provider}" failed: {message}', ['provider' => $provider->identifier, 'message' => $exception->getMessage(), 'exception' => $exception]);
-
-            return new RedirectResponse(ReturnUrl::withError($fallback, $exception->errorCode()->value), 303);
+            return $this->flows->start($request, $provider, $redirectUri, $login->authenticationRequest(), new PendingTransaction(Purpose::Login, ReturnUrl::sanitize($login->targetLinkUri, $request->getUri(), $fallback)), $fallback);
         }
 
-        $store->saveWithReturnUrl($redirect->transaction, $returnUrl);
+        $query = $request->getQueryParams();
+        $authenticationRequest = new AuthenticationRequest();
+        if (($query['register'] ?? null) === '1') {
+            $authenticationRequest = $authenticationRequest->forRegistration();
+        }
+        $returnUrl = ReturnUrl::sanitize(\is_string($query['return_url'] ?? null) ? $query['return_url'] : null, $request->getUri(), $fallback);
 
-        return $store->applyTo(new RedirectResponse($redirect->url, 303)->withHeader('Cache-Control', 'no-store'), $secure);
-    }
-
-    /**
-     * The one redirect URI of a provider on a site: below the base of the site's default language.
-     */
-    public static function redirectUri(ServerRequestInterface $request, Site $site, ProviderDefinition $provider): string
-    {
-        $base = $site->getDefaultLanguage()->getBase();
-        $uri = $base->getHost() !== '' ? $base : $request->getUri()->withPath($base->getPath());
-
-        return (string) $uri->withPath(rtrim($uri->getPath(), '/') . '/_authwerk/' . $provider->identifier . '/callback')->withQuery('')->withFragment('');
+        return $this->flows->start($request, $provider, $redirectUri, $authenticationRequest, new PendingTransaction(Purpose::Login, $returnUrl), $fallback);
     }
 
     /**
@@ -116,23 +98,40 @@ final class FrontendLoginEndpoint implements MiddlewareInterface
         return !\is_array($allowed) || $allowed === [] || \in_array($provider->identifier, $allowed, true);
     }
 
+    public static function notFound(ServerRequestInterface $request): ResponseInterface
+    {
+        return GeneralUtility::makeInstance(ErrorController::class)->pageNotFoundAction($request, 'The login provider is not available.', ['code' => PageAccessFailureReasons::PAGE_NOT_FOUND]);
+    }
+
     private function callback(ServerRequestInterface $request, RequestHandlerInterface $handler, ProviderDefinition $provider, CookieTransactionStore $store, string $redirectUri, string $fallback): ResponseInterface
     {
-        $state = $request->getQueryParams()['state'] ?? null;
+        $query = $request->getQueryParams();
+        $state = \is_string($query['state'] ?? null) ? $query['state'] : null;
+        $actionStatus = \is_string($query['kc_action_status'] ?? null) && \in_array($query['kc_action_status'], AccountAction::STATUSES, true) ? $query['kc_action_status'] : null;
+
         try {
             $result = $this->relyingParties->create($provider, $redirectUri)->handleCallback($request, $store);
         } catch (AuthwerkException $exception) {
-            $this->logger->warning('Login with provider "{provider}" failed: {message}', ['provider' => $provider->identifier, 'message' => $exception->getMessage(), 'code' => $exception->errorCode()->value]);
-            $returnUrl = (\is_string($state) ? $store->returnUrlOf($state) : null) ?? $fallback;
+            $pending = $state !== null ? $store->pendingOf($state) : null;
+            $returnUrl = $pending->returnUrl ?? $fallback;
+            if ($pending?->purpose === Purpose::Action && $actionStatus !== null) {
+                // The provider reports cancelled or failed account actions without an authentication result.
+                return new RedirectResponse($returnUrl . (str_contains($returnUrl, '?') ? '&' : '?') . http_build_query(['authwerk_action' => $pending->action, 'authwerk_action_status' => $actionStatus], '', '&', \PHP_QUERY_RFC3986), 303);
+            }
+            $this->logger->warning('Frontend {purpose} with provider "{provider}" failed: {message}', ['purpose' => $pending->purpose->value ?? 'callback', 'provider' => $provider->identifier, 'message' => $exception->getMessage(), 'code' => $exception->errorCode()->value]);
 
             return new RedirectResponse(ReturnUrl::withError($returnUrl, $exception->errorCode()->value), 303);
         }
 
-        $returnUrl = \is_string($state) ? ($store->returnUrlOf($state) ?? $fallback) : $fallback;
+        $pending = ($state !== null ? $store->pendingOf($state) : null) ?? new PendingTransaction(Purpose::Login, $fallback);
         if ($result->transaction?->redirectUri !== $redirectUri) {
             return new RedirectResponse(ReturnUrl::withError($fallback, ErrorCode::InvalidResponse->value), 303);
         }
-        $login = new LoginRequest($provider, LoginContext::Frontend, $result, $returnUrl);
+
+        if ($pending->purpose !== Purpose::Login) {
+            // Applied to the existing session after TYPO3's authentication.
+            return $handler->handle($request->withAttribute(ContinuationRequest::ATTRIBUTE, new ContinuationRequest($provider, LoginContext::Frontend, $pending, $result, $actionStatus)));
+        }
 
         // Continue as a login request of TYPO3: a fresh session (no fixation, no mix-up with a session of another
         // user), the login status, and the validated result for the authentication service.
@@ -142,7 +141,7 @@ final class FrontendLoginEndpoint implements MiddlewareInterface
             ->withCookieParams($cookies)
             ->withQueryParams(['logintype' => 'login'])
             ->withParsedBody(null)
-            ->withAttribute(LoginRequest::ATTRIBUTE, $login);
+            ->withAttribute(LoginRequest::ATTRIBUTE, new LoginRequest($provider, LoginContext::Frontend, $result, $pending->returnUrl));
 
         return $handler->handle($request);
     }

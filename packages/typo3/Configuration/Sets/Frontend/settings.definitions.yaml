@@ -18,3 +18,15 @@ settings:
     category: authwerk.frontend
     type: stringlist
     default: []
+  authwerk.frontend.pathSegment:
+    label: 'Path segment'
+    description: 'Path segment of the endpoints on this site, e.g. "login" for /login/{provider}/callback. Empty: the extension setting (default "_authwerk"). Changing it changes the redirect URIs to register at the providers.'
+    category: authwerk.frontend
+    type: string
+    default: ''
+  authwerk.frontend.templateRootPath:
+    label: 'Template root path of the login content element'
+    description: 'Additional path with a "Login.html" overriding the default template, e.g. EXT:site/Resources/Private/Templates/Authwerk/.'
+    category: authwerk.frontend
+    type: string
+    default: ''

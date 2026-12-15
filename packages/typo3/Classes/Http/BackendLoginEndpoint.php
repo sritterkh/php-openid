@@ -12,9 +12,7 @@ use Authwerk\Typo3\Configuration\LoginContext;
 use Authwerk\Typo3\Configuration\ProviderDefinition;
 use Authwerk\Typo3\Configuration\ProviderRepository;
 use Authwerk\Typo3\Configuration\RelyingPartyFactory;
-use Authwerk\Typo3\Environment\SecretEncryption;
 use Authwerk\Typo3\LoginProvider\OpenIdConnectLoginProvider;
-use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -28,9 +26,10 @@ use TYPO3\CMS\Core\Routing\BackendEntryPointResolver;
 /**
  * The backend endpoints "{entry point}/authwerk/{provider}/login" and ".../callback".
  *
- * They are handled before backend routing, which knows no path parameters. A validated callback continues as login
- * request on TYPO3's public "login" route, so TYPO3's own backend login (rate limiting, MFA, session handling)
- * applies; {@see BackendLoginCompletion} then redirects into the backend.
+ * They are handled before backend routing, which knows no path parameters. A validated login callback continues as
+ * login request on TYPO3's public "login" route, so TYPO3's own backend login (rate limiting, MFA, session handling)
+ * applies; {@see BackendLoginCompletion} then redirects into the backend. Step-up and account action callbacks
+ * continue on the route "authwerk_continue", which requires the existing session.
  */
 final class BackendLoginEndpoint implements MiddlewareInterface
 {
@@ -41,7 +40,7 @@ final class BackendLoginEndpoint implements MiddlewareInterface
         private readonly RelyingPartyFactory $relyingParties,
         private readonly BackendEntryPointResolver $entryPoint,
         private readonly UriBuilder $uriBuilder,
-        private readonly ClockInterface $clock,
+        private readonly FlowStarter $flows,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -57,37 +56,44 @@ final class BackendLoginEndpoint implements MiddlewareInterface
             return new HtmlResponse('The login provider is not available.', 404);
         }
 
-        $store = CookieTransactionStore::fromRequest($request, SecretEncryption::forTransactions(), $this->clock->now()->getTimestamp());
-        $redirectUri = (string) $this->entryPoint->getUriFromRequest($request, '/authwerk/' . $provider->identifier . '/callback');
-        $secure = $request->getUri()->getScheme() === 'https';
-
+        $redirectUri = $this->redirectUri($request, $provider);
         if ($match['action'] === 'callback') {
-            return $store->applyTo($this->callback($request, $handler, $provider, $store, $redirectUri), $secure);
+            $store = $this->flows->store($request);
+
+            return $store->applyTo($this->callback($request, $handler, $provider, $store, $redirectUri), FlowStarter::isSecure($request));
         }
 
-        try {
-            $authenticationRequest = new AuthenticationRequest();
-            if ($provider->backendRequiredAcr !== []) {
-                $authenticationRequest = $authenticationRequest->withRequiredAcr(...$provider->backendRequiredAcr);
-            }
-            $redirect = $this->relyingParties->create($provider, $redirectUri)->authorize($authenticationRequest);
-        } catch (AuthwerkException $exception) {
-            $this->logger->error('Starting the backend login with provider "{provider}" failed: {message}', ['provider' => $provider->identifier, 'message' => $exception->getMessage(), 'exception' => $exception]);
-
-            return new RedirectResponse($this->loginUrl($exception->errorCode()->value), 303);
+        $authenticationRequest = new AuthenticationRequest();
+        if ($provider->backendRequiredAcr !== []) {
+            $authenticationRequest = $authenticationRequest->withRequiredAcr(...$provider->backendRequiredAcr);
         }
 
         // Backend URLs carry tokens bound to the session; the target is determined after the login.
-        $store->saveWithReturnUrl($redirect->transaction, '');
+        return $this->flows->start($request, $provider, $redirectUri, $authenticationRequest, new PendingTransaction(Purpose::Login, ''), $this->loginUrl(null));
+    }
 
-        return $store->applyTo(new RedirectResponse($redirect->url, 303)->withHeader('Cache-Control', 'no-store'), $secure);
+    public function redirectUri(ServerRequestInterface $request, ProviderDefinition $provider): string
+    {
+        return (string) $this->entryPoint->getUriFromRequest($request, '/authwerk/' . $provider->identifier . '/callback');
     }
 
     private function callback(ServerRequestInterface $request, RequestHandlerInterface $handler, ProviderDefinition $provider, CookieTransactionStore $store, string $redirectUri): ResponseInterface
     {
+        $query = $request->getQueryParams();
+        $state = \is_string($query['state'] ?? null) ? $query['state'] : null;
+        $actionStatus = \is_string($query['kc_action_status'] ?? null) && \in_array($query['kc_action_status'], AccountAction::STATUSES, true) ? $query['kc_action_status'] : null;
+
         try {
             $result = $this->relyingParties->create($provider, $redirectUri)->handleCallback($request, $store);
         } catch (AuthwerkException $exception) {
+            $pending = $state !== null ? $store->pendingOf($state) : null;
+            if ($pending !== null && $pending->purpose !== Purpose::Login && $pending->returnUrl !== '') {
+                $target = $pending->purpose === Purpose::Action && $actionStatus !== null
+                    ? $pending->returnUrl . (str_contains($pending->returnUrl, '?') ? '&' : '?') . http_build_query(['authwerk_action' => $pending->action, 'authwerk_action_status' => $actionStatus], '', '&', \PHP_QUERY_RFC3986)
+                    : ReturnUrl::withError($pending->returnUrl, $exception->errorCode()->value);
+
+                return new RedirectResponse($target, 303);
+            }
             $this->logger->warning('Backend login with provider "{provider}" failed: {message}', ['provider' => $provider->identifier, 'message' => $exception->getMessage(), 'code' => $exception->errorCode()->value]);
 
             return new RedirectResponse($this->loginUrl($exception->errorCode()->value), 303);
@@ -104,28 +110,35 @@ final class BackendLoginEndpoint implements MiddlewareInterface
             return new RedirectResponse($this->loginUrl(ErrorCode::AuthenticationRequirementNotMet->value), 303);
         }
 
-        $login = new LoginRequest($provider, LoginContext::Backend, $result, '');
+        $pending = ($state !== null ? $store->pendingOf($state) : null) ?? new PendingTransaction(Purpose::Login, '');
+        if ($pending->purpose !== Purpose::Login) {
+            $continueRoute = $this->entryPoint->getUriFromRequest($request, '/authwerk/continue');
+
+            return $handler->handle($request
+                ->withUri($request->getUri()->withPath($continueRoute->getPath())->withQuery(''))
+                ->withQueryParams([])
+                ->withAttribute(ContinuationRequest::ATTRIBUTE, new ContinuationRequest($provider, LoginContext::Backend, $pending, $result, $actionStatus)));
+        }
 
         // Continue on TYPO3's login route as login request, with a fresh session and the validated result.
         $cookies = $request->getCookieParams();
         unset($cookies[self::sessionCookieName()]);
         $loginRoute = $this->entryPoint->getUriFromRequest($request, '/login');
-        $request = $request
+
+        return $handler->handle($request
             ->withUri($request->getUri()->withPath($loginRoute->getPath())->withQuery(''))
             ->withCookieParams($cookies)
             ->withQueryParams(['login_status' => 'login', 'loginProvider' => OpenIdConnectLoginProvider::IDENTIFIER])
             ->withParsedBody(null)
-            ->withAttribute(LoginRequest::ATTRIBUTE, $login);
-
-        return $handler->handle($request);
+            ->withAttribute(LoginRequest::ATTRIBUTE, new LoginRequest($provider, LoginContext::Backend, $result, '')));
     }
 
     /**
-     * The login screen showing the Authwerk login provider with an error code.
+     * The login screen showing the Authwerk login provider, with an error code.
      */
-    private function loginUrl(string $error): string
+    private function loginUrl(?string $error): string
     {
-        return (string) $this->uriBuilder->buildUriFromRoute('login', ['loginProvider' => OpenIdConnectLoginProvider::IDENTIFIER, 'authwerk_error' => $error]);
+        return (string) $this->uriBuilder->buildUriFromRoute('login', array_filter(['loginProvider' => OpenIdConnectLoginProvider::IDENTIFIER, 'authwerk_error' => $error]));
     }
 
     private static function sessionCookieName(): string

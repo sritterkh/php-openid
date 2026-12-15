@@ -1,0 +1,4 @@
+name: authwerk-test/page
+label: 'Authwerk tests: page rendering'
+dependencies:
+  - authwerk/frontend

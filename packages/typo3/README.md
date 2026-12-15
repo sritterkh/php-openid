@@ -55,16 +55,26 @@ providers:
 ## Frontend login
 
 Add the site set **Authwerk: OpenID Connect frontend login** (`authwerk/frontend`) to a site. Its endpoints live below
-the base of the site's default language:
+the base of the site's default language, in a path segment that is `_authwerk` by default — configurable globally
+(extension setting `frontendPathSegment`) and per site (site setting `authwerk.frontend.pathSegment`):
 
 | Endpoint | Purpose |
 |---|---|
 | `_authwerk/{provider}/login?return_url=/account` | Starts the login (`&register=1` asks the provider for sign-up) |
-| `_authwerk/{provider}/callback` | The redirect URI to register at the provider |
+| `_authwerk/{provider}/callback` | The redirect URI to register at the provider (one per site, for all purposes) |
 | `_authwerk/{provider}/initiate` | Login initiated by the provider (`initiate_login_uri`) |
+| `_authwerk/{provider}/stepup?acr=phr&max_age=300&return_url=…` | Step-up for the signed-in user |
+| `_authwerk/{provider}/action?name=UPDATE_PASSWORD&return_url=…` | Account action for the signed-in user |
+
+Several providers can be offered on one site. The content element **Login with OpenID Connect** shows their buttons,
+and for signed-in users the account actions and a logout link. For your own markup:
 
 ```html
-<a href="/_authwerk/company/login?return_url=/account">Sign in with Company ID</a>
+<authwerk:loginProviders as="providers" returnUrl="/account">
+    <f:for each="{providers}" as="provider">
+        <a href="{provider.url}" class="btn btn-{provider.type}">{provider.label}</a>
+    </f:for>
+</authwerk:loginProviders>
 ```
 
 After a failed login, users return with `authwerk_error=<code>` (e.g. `user_not_linked`, `user_disabled`,
@@ -92,6 +102,43 @@ handling apply as usual. Users created through OpenID Connect are never administ
 > With password login disabled, make sure a working backend provider exists. In an emergency, set
 > `$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['authwerk']['backendPasswordLogin'] = 'allowed'` in
 > `config/system/additional.php`.
+
+## Step-up for sensitive actions
+
+Extensions can require a stronger or fresher authentication than the session has — e.g. a security key before
+changing bank details. The provider of the session is asked to authenticate the *same* user again; the result is
+applied to the session only if issuer and subject match.
+
+```php
+use Authwerk\OpenIdConnect\Request\EapAcr;
+use Authwerk\Typo3\StepUp\StepUp;
+use Authwerk\Typo3\StepUp\StepUpRequirement;
+
+public function __construct(private readonly StepUp $stepUp) {}
+
+$requirement = new StepUpRequirement(acr: [EapAcr::PHISHING_RESISTANT], maxAge: 600);
+if (!$this->stepUp->isSatisfied($request, $requirement)) {
+    return new RedirectResponse($this->stepUp->url($request, $requirement, (string) $request->getUri()));
+}
+```
+
+In Fluid: `{authwerk:stepUp.satisfied(acr: 'phr', maxAge: 600)}` and `{authwerk:stepUp.url(acr: 'phr')}`. Works in
+the frontend and the backend; `$stepUp->state($request)` tells how the user authenticated (`acr`, `amr`,
+`auth_time`).
+
+## Account actions (Bare.ID, Keycloak)
+
+For providers of type `bare_id` or `keycloak`, signed-in users can be sent to the provider to change their password,
+add a passkey, set up an authenticator app and more (Keycloak application-initiated actions, `kc_action`):
+
+```html
+<f:variable name="url" value="{authwerk:account.actionUrl(name: 'UPDATE_PASSWORD')}" />
+<f:if condition="{url}"><a href="{url}">Change password</a></f:if>
+```
+
+Afterwards, the return URL receives `authwerk_action` and `authwerk_action_status` (`success`, `cancelled`,
+`error`). Common actions: `UPDATE_PASSWORD`, `CONFIGURE_TOTP`, `webauthn-register`, `webauthn-register-passwordless`,
+`UPDATE_PROFILE`, `UPDATE_EMAIL`, `delete_account`; which ones are available depends on the realm.
 
 ### Users
 

@@ -39,6 +39,42 @@
             <trans-unit id="login.error.transaction.expired" resname="login.error.transaction.expired">
                 <source>The login has expired. Please try again.</source>
             </trans-unit>
+            <trans-unit id="login.error.not_logged_in" resname="login.error.not_logged_in">
+                <source>Please sign in first.</source>
+            </trans-unit>
+            <trans-unit id="login.error.session_mismatch" resname="login.error.session_mismatch">
+                <source>You confirmed with a different account than the one you are signed in with.</source>
+            </trans-unit>
+            <trans-unit id="login.error.action_not_supported" resname="login.error.action_not_supported">
+                <source>This action is not available for your account.</source>
+            </trans-unit>
+            <trans-unit id="login.error.invalid_request" resname="login.error.invalid_request">
+                <source>The request was invalid.</source>
+            </trans-unit>
+            <trans-unit id="account.action.updatePassword" resname="account.action.updatePassword">
+                <source>Change password</source>
+            </trans-unit>
+            <trans-unit id="account.action.registerPasskey" resname="account.action.registerPasskey">
+                <source>Add a passkey</source>
+            </trans-unit>
+            <trans-unit id="account.action.configureTotp" resname="account.action.configureTotp">
+                <source>Set up an authenticator app</source>
+            </trans-unit>
+            <trans-unit id="account.action.updateProfile" resname="account.action.updateProfile">
+                <source>Edit profile</source>
+            </trans-unit>
+            <trans-unit id="account.logout" resname="account.logout">
+                <source>Sign out</source>
+            </trans-unit>
+            <trans-unit id="account.status.success" resname="account.status.success">
+                <source>Your account has been updated.</source>
+            </trans-unit>
+            <trans-unit id="account.status.cancelled" resname="account.status.cancelled">
+                <source>The action was cancelled.</source>
+            </trans-unit>
+            <trans-unit id="account.status.error" resname="account.status.error">
+                <source>The action could not be completed.</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

@@ -6,6 +6,11 @@ services:
     bind:
       Psr\Clock\ClockInterface $clock: '@authwerk.clock'
 
+  _instanceof:
+    TYPO3Fluid\Fluid\Core\ViewHelper\ViewHelperInterface:
+      public: true
+      shared: false
+
   Authwerk\Typo3\:
     resource: '../Classes/*'
 
@@ -46,4 +51,15 @@ services:
     public: true
 
   Authwerk\Typo3\LoginProvider\OpenIdConnectLoginProvider:
+    public: true
+
+  # Public API for extensions.
+  Authwerk\Typo3\StepUp\StepUp:
+    public: true
+
+  Authwerk\Typo3\Frontend\LoginButtons:
+    public: true
+
+  # Created by TypoScript (USER_INT).
+  Authwerk\Typo3\Frontend\LoginContentElement:
     public: true

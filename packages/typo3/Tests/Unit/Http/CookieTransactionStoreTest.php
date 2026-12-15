@@ -7,6 +7,8 @@ namespace Authwerk\Typo3\Tests\Unit\Http;
 use Authwerk\OAuth\Grant\AuthorizationCode\AuthorizationTransaction;
 use Authwerk\Typo3\Environment\SecretEncryption;
 use Authwerk\Typo3\Http\CookieTransactionStore;
+use Authwerk\Typo3\Http\PendingTransaction;
+use Authwerk\Typo3\Http\Purpose;
 use DateTimeImmutable;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\ServerRequest;
@@ -16,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 
 #[CoversClass(CookieTransactionStore::class)]
+#[CoversClass(PendingTransaction::class)]
 final class CookieTransactionStoreTest extends TestCase
 {
     private const NOW = 1_800_000_000;
@@ -31,7 +34,7 @@ final class CookieTransactionStoreTest extends TestCase
     public function transactionsRoundTripThroughTheCookieOnce(): void
     {
         $store = $this->store(null);
-        $store->saveWithReturnUrl(self::transaction('s1'), '/account');
+        $store->savePending(self::transaction('s1'), new PendingTransaction(Purpose::StepUp, '/account'));
         $response = $store->applyTo(new Response(), true);
 
         $header = $response->getHeaderLine('Set-Cookie');
@@ -41,7 +44,8 @@ final class CookieTransactionStoreTest extends TestCase
         $next = $this->store(self::cookie($response));
         self::assertNull($next->take('unknown'));
         self::assertSame('s1', $next->take('s1')?->state);
-        self::assertSame('/account', $next->returnUrlOf('s1'));
+        self::assertSame('/account', $next->pendingOf('s1')?->returnUrl);
+        self::assertSame(Purpose::StepUp, $next->pendingOf('s1')?->purpose);
         self::assertNull($next->take('s1'), 'single use');
         self::assertStringContainsString('authwerk_tx=; Max-Age=0', $next->applyTo(new Response(), false)->getHeaderLine('Set-Cookie'));
     }
@@ -67,7 +71,7 @@ final class CookieTransactionStoreTest extends TestCase
         self::assertNull($this->store($notJson)->take('s1'));
         $wrongShape = substr($this->encryption->encrypt('{"s1": {"transaction": "x"}}'), \strlen(SecretEncryption::PREFIX));
         self::assertNull($this->store($wrongShape)->take('s1'));
-        $invalidTransaction = substr($this->encryption->encrypt('{"s1": {"transaction": {"expires_at": ' . (self::NOW + 60) . '}, "return_url": "/"}}'), \strlen(SecretEncryption::PREFIX));
+        $invalidTransaction = substr($this->encryption->encrypt('{"s1": {"transaction": {"expires_at": ' . (self::NOW + 60) . '}, "purpose": "login", "return_url": "/"}}'), \strlen(SecretEncryption::PREFIX));
         self::assertNull($this->store($invalidTransaction)->take('s1'));
     }
 

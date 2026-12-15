@@ -8,3 +8,7 @@ services:
     class: Authwerk\TestKit\Clock\FrozenClock
     factory: ['Authwerk\Typo3\Tests\Functional\Fixtures\Extensions\AuthwerkTest\TestProvider', 'clock']
     public: true
+
+  Authwerk\Typo3\Tests\Functional\Fixtures\Extensions\AuthwerkTest\LinksController:
+    public: true
+    arguments: ['@Authwerk\Typo3\StepUp\StepUp']

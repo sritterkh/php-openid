@@ -3,3 +3,6 @@ providersFile = config/system/authwerk.yaml
 
 # cat=Backend; type=options[Allowed=allowed,Disabled for users of marked groups=groups,Disabled for everyone=disabled]; label=Backend password login: whether users may still sign in with a password. "groups" disables it for users of backend groups marked "Require OpenID Connect".
 backendPasswordLogin = allowed
+
+# cat=Frontend; type=string; label=Frontend path segment: path segment of the frontend endpoints, e.g. "_authwerk" in https://www.example.com/_authwerk/{provider}/login. Can be overridden per site (setting "authwerk.frontend.pathSegment"). Changing it changes the redirect URIs to register at the providers.
+frontendPathSegment = _authwerk

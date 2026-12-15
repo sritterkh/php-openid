@@ -254,6 +254,46 @@
                 <source>Members of this group (also through subgroups) can no longer sign in with a password when the extension setting "Backend password login" is "groups".</source>
                 <target>Mitglieder dieser Gruppe (auch über Untergruppen) können sich nicht mehr mit Passwort anmelden, wenn die Erweiterungseinstellung „Backend password login“ auf „groups“ steht.</target>
             </trans-unit>
+            <trans-unit id="tt_content.CType.authwerk_login" resname="tt_content.CType.authwerk_login">
+                <source>Login with OpenID Connect</source>
+                <target>Anmeldung mit OpenID Connect</target>
+            </trans-unit>
+            <trans-unit id="tt_content.CType.authwerk_login.description" resname="tt_content.CType.authwerk_login.description">
+                <source>Login buttons of the providers of this site; account actions and logout for signed-in users.</source>
+                <target>Anmelde-Buttons der Anbieter dieser Site; Konto-Aktionen und Abmelden für angemeldete Benutzer.</target>
+            </trans-unit>
+            <trans-unit id="tx_authwerk_provider.provider_type" resname="tx_authwerk_provider.provider_type">
+                <source>Product</source>
+                <target>Produkt</target>
+            </trans-unit>
+            <trans-unit id="tx_authwerk_provider.provider_type.description" resname="tx_authwerk_provider.provider_type.description">
+                <source>Selects the logo and enables product-specific features such as account actions for Bare.ID and Keycloak.</source>
+                <target>Bestimmt das Logo und aktiviert produktspezifische Funktionen wie Konto-Aktionen für Bare.ID und Keycloak.</target>
+            </trans-unit>
+            <trans-unit id="tx_authwerk_provider.provider_type.generic" resname="tx_authwerk_provider.provider_type.generic">
+                <source>Other OpenID Provider</source>
+                <target>Anderer OpenID Provider</target>
+            </trans-unit>
+            <trans-unit id="tx_authwerk_provider.account_actions" resname="tx_authwerk_provider.account_actions">
+                <source>Account actions</source>
+                <target>Konto-Aktionen</target>
+            </trans-unit>
+            <trans-unit id="tx_authwerk_provider.account_actions.description" resname="tx_authwerk_provider.account_actions.description">
+                <source>Links for signed-in users to change their password, set up second factors and more at the provider (Keycloak application-initiated actions).</source>
+                <target>Links für angemeldete Benutzer, um beim Anbieter das Passwort zu ändern, zweite Faktoren einzurichten und mehr (Keycloak Application-Initiated Actions).</target>
+            </trans-unit>
+            <trans-unit id="tx_authwerk_provider.account_actions.auto" resname="tx_authwerk_provider.account_actions.auto">
+                <source>Automatic (Bare.ID and Keycloak)</source>
+                <target>Automatisch (Bare.ID und Keycloak)</target>
+            </trans-unit>
+            <trans-unit id="tx_authwerk_provider.account_actions.on" resname="tx_authwerk_provider.account_actions.on">
+                <source>Enabled</source>
+                <target>Aktiviert</target>
+            </trans-unit>
+            <trans-unit id="tx_authwerk_provider.account_actions.off" resname="tx_authwerk_provider.account_actions.off">
+                <source>Disabled</source>
+                <target>Deaktiviert</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

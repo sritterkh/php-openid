@@ -21,6 +21,8 @@ final class RecordMapperTest extends TestCase
             'uid' => 3,
             'identifier' => 'company',
             'title' => ' Company ',
+            'provider_type' => 'bare_id',
+            'account_actions' => '0',
             'hidden' => 0,
             'contexts' => 'frontend,backend',
             'button_label' => 'Sign in',
@@ -52,6 +54,7 @@ final class RecordMapperTest extends TestCase
 
         self::assertSame([
             'title' => 'Company',
+            'type' => 'bare_id',
             'enabled' => true,
             'contexts' => ['frontend', 'backend'],
             'button_label' => 'Sign in',
@@ -75,6 +78,7 @@ final class RecordMapperTest extends TestCase
                 'group_sync' => 'sync',
             ],
             'backend' => ['required_acr' => ['phr', 'phrh']],
+            'account_actions' => false,
         ], $config);
 
         self::assertSame(ProviderDefinition::SOURCE_RECORD, ProviderDefinition::fromArray('company', ['client' => ['id' => 'typo3']] + $config + ['issuer' => 'x'], ProviderDefinition::SOURCE_RECORD)->source);

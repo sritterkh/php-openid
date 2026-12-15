@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Authwerk\Typo3\Http\BackendLoginCompletion;
 use Authwerk\Typo3\Http\BackendLoginEndpoint;
+use Authwerk\Typo3\Http\FrontendAccountEndpoint;
 use Authwerk\Typo3\Http\FrontendLoginCompletion;
 use Authwerk\Typo3\Http\FrontendLoginEndpoint;
 
@@ -29,6 +30,11 @@ return [
         'authwerk/frontend-login-completion' => [
             'target' => FrontendLoginCompletion::class,
             'after' => ['typo3/cms-frontend/authentication'],
+            'before' => ['typo3/cms-frontend/page-resolver'],
+        ],
+        'authwerk/frontend-account-endpoint' => [
+            'target' => FrontendAccountEndpoint::class,
+            'after' => ['authwerk/frontend-login-completion'],
             'before' => ['typo3/cms-frontend/page-resolver'],
         ],
     ],

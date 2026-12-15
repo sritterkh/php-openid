@@ -19,7 +19,7 @@ final class ProviderDefinition
     public const SOURCE_RECORD = 'record';
     public const SOURCE_YAML = 'yaml';
 
-    private const TYPO3_KEYS = ['title', 'enabled', 'contexts', 'button_label', 'provisioning', 'backend'];
+    private const TYPO3_KEYS = ['title', 'type', 'enabled', 'contexts', 'button_label', 'provisioning', 'backend', 'account_actions'];
 
     /**
      * @param list<LoginContext>   $contexts
@@ -37,6 +37,8 @@ final class ProviderDefinition
         public readonly ProvisioningOptions $provisioning,
         public readonly array $backendRequiredAcr,
         private readonly array $protocol,
+        public readonly ProviderType $type = ProviderType::Generic,
+        public readonly bool $accountActions = false,
     ) {}
 
     /**
@@ -68,6 +70,13 @@ final class ProviderDefinition
             throw ConfigurationException::invalid(\sprintf('"provisioning" of the provider "%s" must be an object.', $identifier));
         }
 
+        $type = ProviderType::tryFrom(\is_string($config['type'] ?? null) ? $config['type'] : ProviderType::Generic->value)
+            ?? throw ConfigurationException::invalid(\sprintf('The provider "%s" has an unknown type; use one of: %s.', $identifier, implode(', ', array_column(ProviderType::cases(), 'value'))));
+        $accountActions = $config['account_actions'] ?? $type->supportsAccountActions();
+        if (!\is_bool($accountActions)) {
+            throw ConfigurationException::invalid(\sprintf('"account_actions" of the provider "%s" must be true or false.', $identifier));
+        }
+
         $title = \is_string($config['title'] ?? null) && $config['title'] !== '' ? $config['title'] : $identifier;
         $protocol = array_diff_key($config, array_flip(self::TYPO3_KEYS));
         unset($protocol['redirect_uris']);
@@ -85,6 +94,8 @@ final class ProviderDefinition
             ProvisioningOptions::fromArray($provisioning),
             array_values($requiredAcr),
             $protocol,
+            $type,
+            $accountActions,
         );
         $definition->relyingPartyConfiguration(); // validates the protocol configuration early
 

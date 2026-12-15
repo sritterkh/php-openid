@@ -1,0 +1,34 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<div class="authwerk-login" id="c{data.uid}">
+    <f:if condition="{data.header}"><h2>{data.header}</h2></f:if>
+
+    <f:if condition="{error}">
+        <p class="authwerk-login-error" role="alert">
+            <f:translate key="LLL:EXT:authwerk/Resources/Private/Language/locallang.xlf:login.error.{error}" default="{f:translate(key: 'LLL:EXT:authwerk/Resources/Private/Language/locallang.xlf:login.error.default')}" />
+        </p>
+    </f:if>
+    <f:if condition="{actionStatus}">
+        <p class="authwerk-action-status authwerk-action-status-{actionStatus}" role="status">
+            <f:translate key="LLL:EXT:authwerk/Resources/Private/Language/locallang.xlf:account.status.{actionStatus}" />
+        </p>
+    </f:if>
+
+    <f:if condition="{loggedIn}">
+        <f:then>
+            <ul class="authwerk-account-actions">
+                <f:for each="{actions}" as="action">
+                    <li><a href="{action.url}" data-authwerk-action="{action.name}"><f:translate key="LLL:EXT:authwerk/Resources/Private/Language/locallang.xlf:account.action.{action.label}" /></a></li>
+                </f:for>
+                <li><a href="{logoutUrl}" class="authwerk-logout"><f:translate key="LLL:EXT:authwerk/Resources/Private/Language/locallang.xlf:account.logout" /></a></li>
+            </ul>
+        </f:then>
+        <f:else>
+            <ul class="authwerk-login-providers">
+                <f:for each="{providers}" as="provider">
+                    <li><a href="{provider.url}" class="authwerk-login-button authwerk-login-button-{provider.type}" data-authwerk-provider="{provider.identifier}">{provider.label}</a></li>
+                </f:for>
+            </ul>
+        </f:else>
+    </f:if>
+</div>
+</html>

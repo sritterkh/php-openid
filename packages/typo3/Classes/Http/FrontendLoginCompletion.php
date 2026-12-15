@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Authwerk\Typo3\Http;
 
+use Authwerk\Typo3\Configuration\LoginContext;
 use Authwerk\Typo3\Provisioning\RecordValue;
+use Authwerk\Typo3\Session\AuthenticationState;
+use Authwerk\Typo3\Session\SessionStore;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -19,9 +22,10 @@ use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
  */
 final class FrontendLoginCompletion implements MiddlewareInterface
 {
-    public const SESSION_KEY = 'authwerk';
-
-    public function __construct(private readonly LoggerInterface $logger) {}
+    public function __construct(
+        private readonly SessionStore $sessions,
+        private readonly LoggerInterface $logger,
+    ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
@@ -39,12 +43,8 @@ final class FrontendLoginCompletion implements MiddlewareInterface
             return new RedirectResponse(ReturnUrl::withError($login->returnUrl, $reason), 303);
         }
 
-        \assert($user instanceof FrontendUserAuthentication);
-        // Kept with the session for logout support (RP-initiated, front- and back-channel logout).
-        $user->setKey('ses', self::SESSION_KEY, [
-            'provider' => $login->provider->identifier,
-            'binding' => $login->result->sessionBinding()->toArray(),
-        ]);
+        // Kept with the session for step-ups, account actions and logout support.
+        $this->sessions->write($request, LoginContext::Frontend, AuthenticationState::fromResult($login->provider, $login->result));
 
         return new RedirectResponse($login->returnUrl, 303)->withHeader('Cache-Control', 'no-store');
     }

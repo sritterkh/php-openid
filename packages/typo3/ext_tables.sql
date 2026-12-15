@@ -1,6 +1,8 @@
 CREATE TABLE tx_authwerk_provider (
     identifier varchar(64) DEFAULT '' NOT NULL,
     title varchar(255) DEFAULT '' NOT NULL,
+    provider_type varchar(32) DEFAULT 'generic' NOT NULL,
+    account_actions varchar(1) DEFAULT '' NOT NULL,
     contexts varchar(32) DEFAULT 'frontend' NOT NULL,
     button_label varchar(255) DEFAULT '' NOT NULL,
     issuer varchar(1024) DEFAULT '' NOT NULL,

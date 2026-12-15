@@ -58,6 +58,19 @@ providers:
       authentication: { method: auto, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
     backend:
       required_acr: [phr]
+  kc:
+    type: keycloak
+    title: Keycloak
+    contexts: [frontend, backend]
+    issuer: https://op.test
+    client:
+      id: typo3
+      authentication: { method: auto, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
+    settings:
+      pushed_authorization_requests: false
+    provisioning:
+      frontend: { storage_pid: 2 }
+      backend: { groups: [1] }
   backendonly:
     contexts: [backend]
     issuer: https://op.test

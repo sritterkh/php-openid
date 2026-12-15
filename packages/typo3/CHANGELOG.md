@@ -20,5 +20,10 @@ All notable changes to `authwerk/typo3` are documented in this file. The format 
 - Backend login: login provider on TYPO3's login screen, endpoints `{entry point}/authwerk/{provider}/login|callback`
   continuing on TYPO3's own backend login (MFA, rate limiting), required authentication strength (`acr`), password
   login disabled globally or for members of marked backend groups (enforced in the authentication service).
+- Configurable path segment of the frontend endpoints, globally and per site.
+- Content element "Login with OpenID Connect" and view helpers for login buttons of several providers per site.
+- Step-up API (`StepUp`, `StepUpRequirement`, view helpers) for stronger or fresher authentication in frontend and
+  backend; the session keeps `acr`, `amr` and `auth_time`.
+- Account actions for Bare.ID and Keycloak (application-initiated actions) in frontend and backend; provider types.
 - User provisioning per provider: link by issuer and subject, optional linking by verified e-mail, user creation,
   claim and group mapping with optional group synchronisation; identities in table `tx_authwerk_identity`.

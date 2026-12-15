@@ -31,6 +31,8 @@ trait BackendRequestTrait
 
         try {
             $container = Bootstrap::init(ClassLoadingInformation::getClassLoader());
+            // Like separate HTTP requests: nothing (e.g. form protection bound to an earlier user object) carries over.
+            $container->get(\TYPO3\CMS\Core\Cache\CacheManager::class)->getCache('runtime')->flush();
             parse_str($uri->getQuery(), $query);
             $request = new ServerRequest($uri, 'GET', 'php://input', [], [
                 'HTTP_HOST' => $uri->getHost(),

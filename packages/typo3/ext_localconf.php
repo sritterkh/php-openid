@@ -44,3 +44,6 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['backend']['loginProviders'][Authwerk\Typ
 if (($GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['authwerk']['backendPasswordLogin'] ?? null) === 'disabled') {
     unset($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['backend']['loginProviders'][1433416747]);
 }
+
+// <authwerk:loginProviders>, <authwerk:stepUp.url>, <authwerk:account.actionUrl>, … without namespace declaration.
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['fluid']['namespaces']['authwerk'] ??= ['Authwerk\\Typo3\\ViewHelpers'];

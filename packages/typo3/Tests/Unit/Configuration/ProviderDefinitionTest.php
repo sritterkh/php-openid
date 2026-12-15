@@ -8,6 +8,7 @@ use Authwerk\OAuth\Exception\ConfigurationException;
 use Authwerk\Typo3\Configuration\GroupMappingRule;
 use Authwerk\Typo3\Configuration\LoginContext;
 use Authwerk\Typo3\Configuration\ProviderDefinition;
+use Authwerk\Typo3\Configuration\ProviderType;
 use Authwerk\Typo3\Configuration\ProvisioningMode;
 use Authwerk\Typo3\Configuration\ProvisioningOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -95,6 +96,10 @@ final class ProviderDefinitionTest extends TestCase
         self::assertFalse($provider->isReadOnly());
         self::assertSame(7, $provider->recordUid);
         self::assertSame(ProvisioningMode::CreateAndLink, $provider->provisioning->mode);
+        self::assertSame(ProviderType::Generic, $provider->type);
+        self::assertFalse($provider->accountActions);
+        self::assertTrue(ProviderDefinition::fromArray('kc', ['type' => 'keycloak', 'issuer' => 'https://id.example.com', 'client' => ['id' => 'c']], ProviderDefinition::SOURCE_YAML)->accountActions);
+        self::assertFalse(ProviderDefinition::fromArray('kc', ['type' => 'bare_id', 'account_actions' => false, 'issuer' => 'https://id.example.com', 'client' => ['id' => 'c']], ProviderDefinition::SOURCE_YAML)->accountActions);
         self::assertFalse($provider->provisioning->linkByVerifiedEmail);
         self::assertFalse($provider->provisioning->synchronizeGroups);
         self::assertSame('given_name', $provider->provisioning->claimMapping['first_name']);
@@ -127,6 +132,8 @@ final class ProviderDefinitionTest extends TestCase
         yield 'groups not a list' => ['p', ['provisioning' => ['frontend' => ['groups' => 'all']]] + $base, 'list of group IDs'];
         yield 'frontend not an object' => ['p', ['provisioning' => ['frontend' => 'x']] + $base, '"provisioning.frontend" must be an object'];
         yield 'storage pid negative' => ['p', ['provisioning' => ['frontend' => ['storage_pid' => -1]]] + $base, 'non-negative'];
+        yield 'unknown type' => ['p', ['type' => 'okta'] + $base, 'unknown type'];
+        yield 'account actions not boolean' => ['p', ['account_actions' => 'yes'] + $base, '"account_actions"'];
         yield 'protocol invalid' => ['p', ['issuer' => 'https://id.example.com'], '"client" of the client'];
     }
 
