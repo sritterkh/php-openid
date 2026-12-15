@@ -14,8 +14,8 @@ security profiles, provider records and configuration as code.**
 Part of [Authwerk](https://github.com/authwerk/authwerk). Extension key: `authwerk`.
 
 > [!WARNING]
-> Under development. Provider configuration and frontend login are in place; backend login, the backend module and
-> the full documentation (docs.typo3.org) follow.
+> Under development. Provider configuration, frontend and backend login are in place; the backend module and the
+> full documentation (docs.typo3.org) follow.
 
 > [!NOTE]
 > This is a read-only split of the Authwerk monorepository. Please open issues and pull requests
@@ -74,6 +74,24 @@ to some providers.
 How it works: the callback validates the response completely (state, PKCE, issuer, ID token, nonce) and only then
 hands the result to TYPO3's own login, which creates the session — no session fixation, no password involved. Pending
 logins are kept in an encrypted, HttpOnly, SameSite=Lax cookie.
+
+## Backend login
+
+Providers with the context `backend` appear on TYPO3's login screen as **Single sign-on**. Register
+`https://<host>/typo3/authwerk/<provider>/callback` as redirect URI. After the provider's response is validated,
+TYPO3's own backend login takes over: rate limiting, multi-factor authentication configured in TYPO3, and session
+handling apply as usual. Users created through OpenID Connect are never administrators.
+
+- `backend.required_acr`: require an authentication strength, e.g. `[phr]` for phishing-resistant methods
+  (security keys, passkeys); backend logins without it are refused.
+- Extension setting **Backend password login**: `allowed` (default), `groups` (members of backend groups marked
+  "Require OpenID Connect login", also through subgroups, can no longer use passwords) or `disabled` (password logins
+  are refused for everyone, and the password form is removed).
+
+> [!CAUTION]
+> With password login disabled, make sure a working backend provider exists. In an emergency, set
+> `$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['authwerk']['backendPasswordLogin'] = 'allowed'` in
+> `config/system/additional.php`.
 
 ### Users
 

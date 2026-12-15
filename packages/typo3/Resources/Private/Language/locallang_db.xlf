@@ -185,6 +185,12 @@
             <trans-unit id="tx_authwerk_provider.tab.users">
                 <source>Users</source>
             </trans-unit>
+            <trans-unit id="be_groups.tx_authwerk_require_oidc" resname="be_groups.tx_authwerk_require_oidc">
+                <source>Require OpenID Connect login</source>
+            </trans-unit>
+            <trans-unit id="be_groups.tx_authwerk_require_oidc.description" resname="be_groups.tx_authwerk_require_oidc.description">
+                <source>Members of this group (also through subgroups) can no longer sign in with a password when the extension setting "Backend password login" is "groups".</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

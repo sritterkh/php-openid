@@ -17,5 +17,8 @@ All notable changes to `authwerk/typo3` are documented in this file. The format 
 - Authwerk environment from TYPO3 services: core HTTP client, PSR-17 factories, caching framework, logging.
 - Frontend login: site set `authwerk/frontend`, endpoints `_authwerk/{provider}/login|callback|initiate`, login through
   TYPO3's authentication services, encrypted transaction cookie, open redirect protection for return URLs.
+- Backend login: login provider on TYPO3's login screen, endpoints `{entry point}/authwerk/{provider}/login|callback`
+  continuing on TYPO3's own backend login (MFA, rate limiting), required authentication strength (`acr`), password
+  login disabled globally or for members of marked backend groups (enforced in the authentication service).
 - User provisioning per provider: link by issuer and subject, optional linking by verified e-mail, user creation,
   claim and group mapping with optional group synchronisation; identities in table `tx_authwerk_identity`.

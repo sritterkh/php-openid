@@ -32,3 +32,15 @@ TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addService(
         'className' => Authwerk\Typo3\Authentication\AuthwerkAuthenticationService::class,
     ],
 );
+
+// Backend login provider. With password login disabled for everyone, the password form is removed as well (the
+// authentication service refuses password logins in any case).
+$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['backend']['loginProviders'][Authwerk\Typo3\LoginProvider\OpenIdConnectLoginProvider::IDENTIFIER] = [
+    'provider' => Authwerk\Typo3\LoginProvider\OpenIdConnectLoginProvider::class,
+    'sorting' => 75,
+    'iconIdentifier' => 'authwerk-provider',
+    'label' => 'LLL:EXT:authwerk/Resources/Private/Language/locallang.xlf:login.provider',
+];
+if (($GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['authwerk']['backendPasswordLogin'] ?? null) === 'disabled') {
+    unset($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['backend']['loginProviders'][1433416747]);
+}

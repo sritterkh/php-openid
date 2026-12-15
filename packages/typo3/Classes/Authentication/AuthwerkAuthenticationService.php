@@ -15,7 +15,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * Authenticates frontend and backend users whose OpenID Connect authentication was validated by an Authwerk endpoint
- * in this request. It never looks at submitted form data: without a {@see LoginRequest} attribute it does nothing.
+ * in this request; it never looks at submitted form data for that. For other backend logins, it enforces the
+ * {@see PasswordLoginPolicy}.
  */
 final class AuthwerkAuthenticationService extends AbstractAuthenticationService
 {
@@ -59,10 +60,20 @@ final class AuthwerkAuthenticationService extends AbstractAuthenticationService
     {
         $login = $this->loginRequest();
         if ($login === null) {
-            return self::NOT_RESPONSIBLE;
+            return $this->isBackendPasswordLogin() && !GeneralUtility::makeInstance(PasswordLoginPolicy::class)->allowsPasswordLogin($user)
+                ? self::FAILED
+                : self::NOT_RESPONSIBLE;
         }
 
         return RecordValue::int($user, 'uid') === $login->userUid() ? self::AUTHENTICATED : self::FAILED;
+    }
+
+    /**
+     * Any other backend login (password, or another service using the login form).
+     */
+    private function isBackendPasswordLogin(): bool
+    {
+        return $this->mode === 'authUserBE' && ($this->login['status'] ?? null) === 'login';
     }
 
     private function loginRequest(): ?LoginRequest

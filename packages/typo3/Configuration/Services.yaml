@@ -41,3 +41,9 @@ services:
   # Created by TYPO3's authentication service through GeneralUtility::makeInstance().
   Authwerk\Typo3\Provisioning\UserProvisioner:
     public: true
+
+  Authwerk\Typo3\Authentication\PasswordLoginPolicy:
+    public: true
+
+  Authwerk\Typo3\LoginProvider\OpenIdConnectLoginProvider:
+    public: true

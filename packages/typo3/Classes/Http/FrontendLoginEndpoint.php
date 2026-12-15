@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Authwerk\Typo3\Http;
 
 use Authwerk\OAuth\Exception\AuthwerkException;
+use Authwerk\OAuth\Exception\ErrorCode;
 use Authwerk\OpenIdConnect\Request\AuthenticationRequest;
 use Authwerk\Typo3\Configuration\LoginContext;
 use Authwerk\Typo3\Configuration\ProviderDefinition;
@@ -128,6 +129,9 @@ final class FrontendLoginEndpoint implements MiddlewareInterface
         }
 
         $returnUrl = \is_string($state) ? ($store->returnUrlOf($state) ?? $fallback) : $fallback;
+        if ($result->transaction?->redirectUri !== $redirectUri) {
+            return new RedirectResponse(ReturnUrl::withError($fallback, ErrorCode::InvalidResponse->value), 303);
+        }
         $login = new LoginRequest($provider, LoginContext::Frontend, $result, $returnUrl);
 
         // Continue as a login request of TYPO3: a fresh session (no fixation, no mix-up with a session of another

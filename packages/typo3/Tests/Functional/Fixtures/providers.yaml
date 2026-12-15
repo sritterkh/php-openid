@@ -39,6 +39,25 @@ providers:
       group_mapping:
         - { claim: groups, value: members, frontend_group: 2 }
       group_sync: sync
+  staff:
+    title: Staff login
+    button_label: Sign in with Staff ID
+    contexts: [backend]
+    issuer: https://op.test
+    client:
+      id: typo3
+      authentication: { method: auto, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
+    provisioning:
+      mode: create_and_link
+      backend: { groups: [1] }
+  strict:
+    contexts: [backend]
+    issuer: https://op.test
+    client:
+      id: typo3
+      authentication: { method: auto, secret: 'plain:a-client-secret-with-at-least-32-bytes!' }
+    backend:
+      required_acr: [phr]
   backendonly:
     contexts: [backend]
     issuer: https://op.test

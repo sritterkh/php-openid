@@ -49,3 +49,7 @@ CREATE TABLE tx_authwerk_identity (
     UNIQUE KEY identity (context, issuer_hash),
     KEY user (context, user_uid)
 );
+
+CREATE TABLE be_groups (
+    tx_authwerk_require_oidc tinyint(1) unsigned DEFAULT '0' NOT NULL
+);

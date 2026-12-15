@@ -1,0 +1,42 @@
+<html
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Login" />
+
+<f:section name="loginFormFields">
+    <f:asset.css identifier="authwerk-backend-login" href="EXT:authwerk/Resources/Public/Css/BackendLogin.css" />
+    <div class="authwerk-login">
+
+    <f:if condition="{authwerkError}">
+        <div class="alert alert-danger" role="alert" id="authwerk-login-error">
+            <div class="alert-title"><f:translate key="LLL:EXT:authwerk/Resources/Private/Language/locallang.xlf:login.error.title" /></div>
+            <div class="alert-message">
+                <f:translate key="LLL:EXT:authwerk/Resources/Private/Language/locallang.xlf:login.error.{authwerkError}" default="{f:translate(key: 'LLL:EXT:authwerk/Resources/Private/Language/locallang.xlf:login.error.default')}" />
+            </div>
+        </div>
+    </f:if>
+
+    <f:if condition="{authwerkProviders}">
+        <f:then>
+            <div class="d-grid gap-2 mb-2 authwerk-login-providers">
+                <f:for each="{authwerkProviders}" as="provider">
+                    <a class="btn btn-login" href="{provider.url}" data-authwerk-provider="{provider.identifier}">
+                        <core:icon identifier="authwerk-provider" size="small" />
+                        {provider.label}
+                    </a>
+                </f:for>
+            </div>
+        </f:then>
+        <f:else>
+            <p class="text-body-secondary">
+                <f:translate key="LLL:EXT:authwerk/Resources/Private/Language/locallang.xlf:login.noProviders" />
+            </p>
+        </f:else>
+    </f:if>
+    </div>
+</f:section>
+
+</html>
