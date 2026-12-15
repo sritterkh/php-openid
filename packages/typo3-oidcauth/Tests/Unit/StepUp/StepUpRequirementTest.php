@@ -29,6 +29,9 @@ final class StepUpRequirementTest extends TestCase
         self::assertEquals(new StepUpRequirement(), StepUpRequirement::fromQuery([]));
     }
 
+    /**
+     * @param array<string, mixed> $query
+     */
     #[Test]
     #[TestWith([['max_age' => '-1']])]
     #[TestWith([['max_age' => 'soon']])]

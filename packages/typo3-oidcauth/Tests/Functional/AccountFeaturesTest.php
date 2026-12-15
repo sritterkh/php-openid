@@ -254,7 +254,7 @@ final class AccountFeaturesTest extends FunctionalTestCase
     {
         $response = $this->frontend('/_oidcauth/' . $provider . '/login');
         $response = $this->frontend($this->provider->authorize($response->getHeaderLine('Location'), 'alice'), $this->transactionCookie($response));
-        self::assertSame(1, preg_match('/fe_typo_user=([^;]+)/', $response->getHeaderLine('Set-Cookie'), $session), (string) $response->getHeaderLine('Location'));
+        self::assertSame(1, preg_match('/fe_typo_user=([^;]+)/', $response->getHeaderLine('Set-Cookie'), $session), $response->getHeaderLine('Location'));
 
         return ['fe_typo_user' => $session[1]];
     }

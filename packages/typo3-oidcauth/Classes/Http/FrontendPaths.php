@@ -55,7 +55,7 @@ final class FrontendPaths
     {
         $pattern = '#/' . preg_quote($this->segment($site), '#') . '/(?<provider>[a-z0-9][a-z0-9_-]{0,63})/(?<action>' . implode('|', self::ACTIONS) . ')$#';
 
-        return preg_match($pattern, $path, $match) === 1 ? ['provider' => $match['provider'], 'action' => $match['action']] : null;
+        return preg_match($pattern, $path, $match) === 1 && isset($match['provider'], $match['action']) ? ['provider' => $match['provider'], 'action' => $match['action']] : null;
     }
 
     /**

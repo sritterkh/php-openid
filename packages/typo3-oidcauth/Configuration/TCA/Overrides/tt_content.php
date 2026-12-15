@@ -13,14 +13,21 @@ ExtensionManagementUtility::addTcaSelectItem('tt_content', 'CType', [
     'icon' => 'oidcauth-provider',
     'group' => 'forms',
 ]);
-$GLOBALS['TCA']['tt_content']['ctrl']['typeicon_classes']['oidcauth_login'] = 'oidcauth-provider';
-$GLOBALS['TCA']['tt_content']['types']['oidcauth_login'] = [
-    'showitem' => '
-        --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:general,
-            --palette--;;general,
-            header,
-        --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:access,
-            --palette--;;hidden,
-            --palette--;;access,
-    ',
-];
+$tca = is_array($GLOBALS['TCA'] ?? null) ? $GLOBALS['TCA'] : [];
+$GLOBALS['TCA'] = array_replace_recursive($tca, [
+    'tt_content' => [
+        'ctrl' => ['typeicon_classes' => ['oidcauth_login' => 'oidcauth-provider']],
+        'types' => [
+            'oidcauth_login' => [
+                'showitem' => '
+                    --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:general,
+                        --palette--;;general,
+                        header,
+                    --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:access,
+                        --palette--;;hidden,
+                        --palette--;;access,
+                ',
+            ],
+        ],
+    ],
+]);

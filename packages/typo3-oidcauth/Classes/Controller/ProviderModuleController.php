@@ -152,10 +152,7 @@ final class ProviderModuleController
     private function addButton(ModuleTemplate $view, string $url, string $icon, string $label): void
     {
         $buttonBar = $view->getDocHeaderComponent()->getButtonBar();
-        // TYPO3 14 creates buttons with the ComponentFactory; TYPO3 13 only has ButtonBar::makeLinkButton().
-        $factory = 'TYPO3\\CMS\\Backend\\Template\\Components\\ComponentFactory';
-        $button = class_exists($factory) ? \call_user_func([GeneralUtility::makeInstance($factory), 'createLinkButton']) : $buttonBar->makeLinkButton();
-        \assert($button instanceof LinkButton);
+        $button = self::linkButton($buttonBar);
         $buttonBar->addButton(
             $button
                 ->setHref($url)
@@ -164,6 +161,23 @@ final class ProviderModuleController
                 ->setIcon($this->icons->getIcon($icon, IconSize::SMALL)),
             ButtonBar::BUTTON_POSITION_LEFT,
         );
+    }
+
+    /**
+     * TYPO3 14 creates buttons with the ComponentFactory; TYPO3 13 only has ButtonBar::makeLinkButton().
+     */
+    private static function linkButton(ButtonBar $buttonBar): LinkButton
+    {
+        $factoryClass = 'TYPO3\\CMS\\Backend\\Template\\Components\\ComponentFactory';
+        if (class_exists($factoryClass)) {
+            $factory = GeneralUtility::getContainer()->get($factoryClass);
+            $button = \is_object($factory) && method_exists($factory, 'createLinkButton') ? $factory->createLinkButton() : null;
+            if ($button instanceof LinkButton) {
+                return $button;
+            }
+        }
+
+        return $buttonBar->makeLinkButton();
     }
 
     private function newRecordUrl(ServerRequestInterface $request, string $type): string

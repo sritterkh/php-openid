@@ -58,7 +58,7 @@ final class LoginContentElement
         $query = $request->getQueryParams();
 
         $view->assignMultiple([
-            'data' => $this->cObj?->data ?? [],
+            'data' => $this->cObj !== null ? $this->cObj->data : [],
             'loggedIn' => $loggedIn,
             'providers' => $loggedIn ? [] : $this->buttons->forRequest($request),
             'actions' => $actions,

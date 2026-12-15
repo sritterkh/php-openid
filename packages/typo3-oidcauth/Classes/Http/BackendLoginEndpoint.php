@@ -138,7 +138,7 @@ final class BackendLoginEndpoint implements MiddlewareInterface
      */
     private function loginUrl(?string $error): string
     {
-        return (string) $this->uriBuilder->buildUriFromRoute('login', array_filter(['loginProvider' => OpenIdConnectLoginProvider::IDENTIFIER, 'oidcauth_error' => $error]));
+        return (string) $this->uriBuilder->buildUriFromRoute('login', array_filter(['loginProvider' => OpenIdConnectLoginProvider::IDENTIFIER, 'oidcauth_error' => $error], static fn(?string $value): bool => $value !== null));
     }
 
     private static function sessionCookieName(): string

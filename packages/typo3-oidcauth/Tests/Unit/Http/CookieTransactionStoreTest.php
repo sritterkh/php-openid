@@ -44,8 +44,10 @@ final class CookieTransactionStoreTest extends TestCase
         $next = $this->store(self::cookie($response));
         self::assertNull($next->take('unknown'));
         self::assertSame('s1', $next->take('s1')?->state);
-        self::assertSame('/account', $next->pendingOf('s1')?->returnUrl);
-        self::assertSame(Purpose::StepUp, $next->pendingOf('s1')?->purpose);
+        $pending = $next->pendingOf('s1');
+        self::assertNotNull($pending);
+        self::assertSame('/account', $pending->returnUrl);
+        self::assertSame(Purpose::StepUp, $pending->purpose);
         self::assertNull($next->take('s1'), 'single use');
         self::assertStringContainsString('oidcauth_tx=; Max-Age=0', $next->applyTo(new Response(), false)->getHeaderLine('Set-Cookie'));
     }
