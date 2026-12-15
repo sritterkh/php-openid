@@ -26,9 +26,8 @@ Keycloak and operated in Germany.
     client authentication (confidential client) and the standard flow
     (authorization code).
 #.  Enter the redirect URIs shown in the TYPO3 module as valid redirect URIs.
-#.  In TYPO3, choose the preset :guilabel:`Bare.ID`, enter the issuer URL of
-    your realm (:samp:`https://{host}/realms/{realm}`), the client ID and the
-    client secret.
+#.  In TYPO3, choose the preset :guilabel:`Bare.ID` and enter the issuer URL
+    shown in the Bare.ID administration, the client ID and the client secret.
 
 Bare.ID supports pushed authorization requests, passkeys and security keys
 (`acr` values for :confval:`backend.required_acr

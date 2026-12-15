@@ -22,7 +22,7 @@ final class ProviderPresets
                 ProviderType::BareId,
                 'Bare.ID',
                 ['provider_type' => 'bare_id', 'identifier' => 'bareid', 'title' => 'Bare.ID', 'button_label' => 'Sign in with Bare.ID', 'scopes' => 'profile email', 'contexts' => 'frontend,backend'],
-                'https://<host>/realms/<realm>',
+                'shown in the Bare.ID administration',
                 'https://www.bare.id',
                 featured: true,
             ),
