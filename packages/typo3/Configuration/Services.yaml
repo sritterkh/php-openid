@@ -1,0 +1,23 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Authwerk\Typo3\:
+    resource: '../Classes/*'
+
+  cache.authwerk:
+    class: TYPO3\CMS\Core\Cache\Frontend\FrontendInterface
+    factory: ['@TYPO3\CMS\Core\Cache\CacheManager', 'getCache']
+    arguments: ['authwerk']
+
+  Authwerk\Typo3\Configuration\ProviderRepository:
+    public: true
+    arguments:
+      $records: '@Authwerk\Typo3\Configuration\RecordProviderSource'
+      $yaml: '@Authwerk\Typo3\Configuration\YamlProviderSource'
+
+  Authwerk\Typo3\Environment\Typo3Cache:
+    arguments:
+      $cache: '@cache.authwerk'

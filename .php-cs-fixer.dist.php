@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $finder = new PhpCsFixer\Finder()
     ->in([__DIR__ . '/packages'])
-    ->exclude(['vendor'])
+    ->exclude(['vendor', '.Build'])
     ->append([__FILE__, __DIR__ . '/monorepo-builder.php']);
 
 return new PhpCsFixer\Config()

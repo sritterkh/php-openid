@@ -11,6 +11,9 @@ parameters:
         - packages/openid-connect/tests
         - packages/test-kit/src
         - packages/test-kit/tests
+        - packages/typo3/Classes
+        - packages/typo3/Configuration
+        - packages/typo3/Tests
     tmpDir: build/phpstan
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true
@@ -26,3 +29,4 @@ parameters:
             identifier: offsetAccess.notFound
             paths:
                 - packages/*/tests/*
+                - packages/*/Tests/*

@@ -49,6 +49,7 @@ and `LICENSE`. To test a single package in isolation like CI does:
 ```bash
 cd packages/jose
 composer config repositories.authwerk '{"type": "path", "url": "../*", "options": {"symlink": false}}'
+composer config minimum-stability dev && composer config prefer-stable true
 COMPOSER_ROOT_VERSION=dev-main composer update
 vendor/bin/phpunit
 git checkout composer.json

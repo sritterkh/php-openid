@@ -1,0 +1,5 @@
+# cat=Configuration; type=string; label=Provider file: YAML file with providers defined as code, absolute or relative to the project root (default: config/system/authwerk.yaml)
+providersFile = config/system/authwerk.yaml
+
+# cat=Backend; type=options[Allowed=allowed,Disabled for users of marked groups=groups,Disabled for everyone=disabled]; label=Backend password login: whether users may still sign in with a password. "groups" disables it for users of backend groups marked "Require OpenID Connect".
+backendPasswordLogin = allowed

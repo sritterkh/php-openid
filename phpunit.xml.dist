@@ -28,11 +28,15 @@
         <testsuite name="test-kit">
             <directory>packages/test-kit/tests</directory>
         </testsuite>
+        <testsuite name="typo3-unit">
+            <directory>packages/typo3/Tests/Unit</directory>
+        </testsuite>
     </testsuites>
 
     <source>
         <include>
             <directory>packages/*/src</directory>
+            <directory>packages/typo3/Classes</directory>
         </include>
     </source>
 </phpunit>

@@ -20,6 +20,7 @@
     "require": {
         "php": ">=8.4",
         "ext-json": "*",
+        "ext-sodium": "*",
         "psr/clock": "^1.0",
         "psr/http-client": "^1.0",
         "psr/http-factory": "^1.1",
@@ -27,6 +28,7 @@
         "psr/log": "^2.0 || ^3.0",
         "psr/simple-cache": "^2.0 || ^3.0",
         "spomky-labs/aes-key-wrap": "^7.0",
+        "symfony/yaml": "^7.4 || ^8.0",
         "web-token/jwt-library": "^4.3"
     },
     "require-dev": {
@@ -38,14 +40,20 @@
         "phpstan/phpstan-phpunit": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
         "phpunit/phpunit": "^12.5 || ^13.5",
-        "symplify/monorepo-builder": "^12.7"
+        "saschaegerer/phpstan-typo3": "^2.0",
+        "symplify/monorepo-builder": "^12.7",
+        "typo3/cms-backend": "^13.4 || ^14.3",
+        "typo3/cms-core": "^13.4 || ^14.3",
+        "typo3/cms-frontend": "^13.4 || ^14.3",
+        "typo3/testing-framework": "^9.0"
     },
     "replace": {
         "authwerk/jose": "self.version",
         "authwerk/jose-web-token": "self.version",
         "authwerk/oauth-client": "self.version",
         "authwerk/openid-connect": "self.version",
-        "authwerk/test-kit": "self.version"
+        "authwerk/test-kit": "self.version",
+        "authwerk/typo3": "self.version"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
@@ -55,7 +63,8 @@
             "Authwerk\\Jose\\WebToken\\": "packages/jose-web-token/src/",
             "Authwerk\\OAuth\\": "packages/oauth-client/src/",
             "Authwerk\\OpenIdConnect\\": "packages/openid-connect/src/",
-            "Authwerk\\TestKit\\": "packages/test-kit/src/"
+            "Authwerk\\TestKit\\": "packages/test-kit/src/",
+            "Authwerk\\Typo3\\": "packages/typo3/Classes/"
         }
     },
     "autoload-dev": {
@@ -64,13 +73,16 @@
             "Authwerk\\Jose\\WebToken\\Tests\\": "packages/jose-web-token/tests/",
             "Authwerk\\OAuth\\Tests\\": "packages/oauth-client/tests/",
             "Authwerk\\OpenIdConnect\\Tests\\": "packages/openid-connect/tests/",
-            "Authwerk\\TestKit\\Tests\\": "packages/test-kit/tests/"
+            "Authwerk\\TestKit\\Tests\\": "packages/test-kit/tests/",
+            "Authwerk\\Typo3\\Tests\\": "packages/typo3/Tests/"
         }
     },
     "config": {
         "allow-plugins": {
             "infection/extension-installer": true,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true
         },
         "sort-packages": true
     },
@@ -104,5 +116,10 @@
         "phpstan": "Runs static analysis.",
         "test": "Runs the test suites of all packages.",
         "test:coverage": "Runs all tests and writes HTML and Clover coverage reports to build/."
+    },
+    "extra": {
+        "typo3/cms": {
+            "web-dir": "build/typo3/public"
+        }
     }
 }

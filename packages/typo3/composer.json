@@ -1,0 +1,72 @@
+{
+    "name": "authwerk/typo3",
+    "description": "OpenID Connect login for TYPO3 frontend and backend users: secure by default, PAR, security profiles, provider records and configuration as code.",
+    "license": "MIT",
+    "type": "typo3-cms-extension",
+    "keywords": [
+        "TYPO3",
+        "extension",
+        "openid-connect",
+        "oidc",
+        "oauth2",
+        "sso",
+        "login",
+        "keycloak",
+        "entra-id"
+    ],
+    "authors": [
+        {
+            "name": "Authwerk contributors",
+            "homepage": "https://github.com/authwerk/authwerk/graphs/contributors"
+        }
+    ],
+    "homepage": "https://github.com/authwerk/authwerk",
+    "support": {
+        "issues": "https://github.com/authwerk/authwerk/issues",
+        "source": "https://github.com/authwerk/authwerk",
+        "docs": "https://docs.typo3.org/p/authwerk/typo3/main/en-us/",
+        "security": "https://github.com/authwerk/authwerk/security/policy"
+    },
+    "require": {
+        "php": ">=8.4",
+        "ext-sodium": "*",
+        "authwerk/jose-web-token": "self.version",
+        "authwerk/oauth-client": "self.version",
+        "authwerk/openid-connect": "self.version",
+        "symfony/yaml": "^7.4 || ^8.0",
+        "typo3/cms-backend": "^13.4 || ^14.3",
+        "typo3/cms-core": "^13.4 || ^14.3",
+        "typo3/cms-frontend": "^13.4 || ^14.3"
+    },
+    "require-dev": {
+        "authwerk/test-kit": "self.version",
+        "phpunit/phpunit": "^12.5 || ^13.5",
+        "typo3/testing-framework": "^9.0"
+    },
+    "minimum-stability": "stable",
+    "autoload": {
+        "psr-4": {
+            "Authwerk\\Typo3\\": "Classes/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Authwerk\\Typo3\\Tests\\": "Tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true
+        },
+        "bin-dir": ".Build/bin",
+        "sort-packages": true,
+        "vendor-dir": ".Build/vendor"
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "authwerk",
+            "web-dir": ".Build/public"
+        }
+    }
+}

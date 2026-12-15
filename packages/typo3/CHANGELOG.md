@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to `authwerk/typo3` are documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Extension skeleton for TYPO3 13 LTS and 14.
+- Provider configuration from records (table `tx_authwerk_provider`, admin-only, root level) and from YAML
+  (`config/system/authwerk.yaml`), merged by `ProviderRepository`; invalid providers are reported without affecting
+  others.
+- Provisioning options with protected fields that can never be set from claims, claim and group mapping.
+- Encryption of secrets stored in records (libsodium, key derived from the TYPO3 encryption key).
+- Authwerk environment from TYPO3 services: core HTTP client, PSR-17 factories, caching framework, logging.

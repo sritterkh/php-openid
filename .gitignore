@@ -17,3 +17,7 @@
 /examples/*/vendor/
 /examples/*/composer.lock
 /examples/*/var/
+
+# TYPO3 extension (isolated installation)
+/packages/typo3/.Build/
+/packages/typo3/composer.lock
