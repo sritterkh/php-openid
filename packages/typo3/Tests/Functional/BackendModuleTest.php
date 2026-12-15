@@ -109,18 +109,32 @@ final class BackendModuleTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function theBareIdSectionCanBeHidden(): void
+    {
+        $module = $this->administratorModuleUrls();
+        $this->additionalConfiguration(['showBareIdPromotion' => '0']);
+
+        try {
+            $html = $this->page($module['index']);
+            self::assertStringNotContainsString('id="authwerk-bareid"', $html);
+            self::assertStringContainsString('data-authwerk-provider="company"', $html);
+        } finally {
+            $this->additionalConfiguration([]);
+        }
+    }
+
+    #[Test]
     public function theModuleWarnsAboutTheRiskOfBeingLockedOut(): void
     {
         $module = $this->administratorModuleUrls();
-        $settings = $this->instancePath . '/typo3conf/system/additional.php';
-        file_put_contents($settings, "<?php\n\$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['authwerk']['providersFile'] = '" . __DIR__ . "/Fixtures/frontend-only.yaml';\n\$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['authwerk']['backendPasswordLogin'] = 'groups';\n", \FILE_APPEND);
+        $this->additionalConfiguration(['providersFile' => __DIR__ . '/Fixtures/frontend-only.yaml', 'backendPasswordLogin' => 'groups']);
         file_put_contents(__DIR__ . '/Fixtures/frontend-only.yaml', "providers: {}\n");
 
         try {
             self::assertStringContainsString('Risk of being locked out', $this->page($module['index']));
         } finally {
             unlink(__DIR__ . '/Fixtures/frontend-only.yaml');
-            file_put_contents($settings, "<?php\n");
+            $this->additionalConfiguration([]);
         }
     }
 
@@ -204,6 +218,21 @@ final class BackendModuleTest extends FunctionalTestCase
 
     /** @var array<string, string> */
     private array $cookies = [];
+
+    /**
+     * Overrides extension settings for the following requests (an empty array removes the overrides).
+     *
+     * @param array<string, string> $settings
+     */
+    private function additionalConfiguration(array $settings): void
+    {
+        $file = $this->instancePath . '/typo3conf/system/additional.php';
+        $code = "<?php\n";
+        foreach ($settings as $name => $value) {
+            $code .= '$GLOBALS[\'TYPO3_CONF_VARS\'][\'EXTENSIONS\'][\'authwerk\'][' . var_export($name, true) . '] = ' . var_export($value, true) . ";\n";
+        }
+        file_put_contents($file, $code);
+    }
 
     private function page(string $path): string
     {

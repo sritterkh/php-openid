@@ -13,12 +13,14 @@ use Authwerk\Typo3\Configuration\ProviderRepository;
 use Authwerk\Typo3\Configuration\RecordProviderSource;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Throwable;
 use TYPO3\CMS\Backend\Attribute\AsController;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
 use TYPO3\CMS\Backend\Template\Components\Buttons\LinkButton;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
@@ -39,6 +41,7 @@ final class ProviderModuleController
         private readonly PasswordLoginPolicy $passwordLogin,
         private readonly UriBuilder $uriBuilder,
         private readonly IconFactory $icons,
+        private readonly ExtensionConfiguration $configuration,
     ) {}
 
     public function indexAction(ServerRequestInterface $request): ResponseInterface
@@ -66,6 +69,7 @@ final class ProviderModuleController
             'lockoutRisk' => $this->passwordLogin->mode() !== PasswordLoginPolicy::ALLOWED && $backendProviders === [],
             'newUrl' => (string) $this->uriBuilder->buildUriFromRoute('authwerk_providers.new'),
             'bareIdUrl' => $this->newRecordUrl($request, 'bare_id'),
+            'showBareIdPromotion' => $this->showBareIdPromotion(),
         ])->renderResponse('ProviderModule/Index');
     }
 
@@ -121,6 +125,20 @@ final class ProviderModuleController
             'score' => $report?->score,
             'gradeSeverity' => $report !== null ? self::severity($report->rating->value) : null,
         ])->renderResponse('ProviderModule/Show');
+    }
+
+    /**
+     * The Bare.ID section can be hidden with the extension setting "showBareIdPromotion".
+     */
+    private function showBareIdPromotion(): bool
+    {
+        try {
+            $value = $this->configuration->get('authwerk', 'showBareIdPromotion');
+        } catch (Throwable) {
+            return true;
+        }
+
+        return !\in_array($value, [false, 0, '0', ''], true);
     }
 
     private function moduleTemplate(ServerRequestInterface $request): ModuleTemplate

@@ -31,6 +31,8 @@ composer require authwerk/typo3
 **System › OpenID Connect** (administrators):
 
 - all providers from records and YAML, with warnings for invalid providers and the risk of being locked out
+- a section about Bare.ID, a managed identity platform supported by this extension (hide it with the extension setting
+  `showBareIdPromotion`)
 - **Add provider** with presets for Bare.ID, Keycloak, Microsoft Entra ID, AD FS, Google and any other OpenID Provider
 - per provider: the redirect URIs to register, a connection test (discovery and metadata validation), the negotiated
   configuration (client authentication, PAR, PKCE, RFC 9207, signature algorithms), the security grade with

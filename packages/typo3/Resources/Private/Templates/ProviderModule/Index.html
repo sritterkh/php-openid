@@ -4,7 +4,9 @@
     <f:variable name="ll" value="LLL:EXT:authwerk/Resources/Private/Language/locallang_mod.xlf:" />
     <h1><f:translate key="{ll}module.title" /></h1>
 
-    <f:render partial="BareIdPromotion" arguments="{setupUrl: bareIdUrl}" />
+    <f:if condition="{showBareIdPromotion}">
+        <f:render partial="BareIdPromotion" arguments="{setupUrl: bareIdUrl}" />
+    </f:if>
 
     <f:if condition="{lockoutRisk}">
         <f:be.infobox title="{f:translate(key: '{ll}warning.lockout.title')}" state="2">
