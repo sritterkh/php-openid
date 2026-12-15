@@ -91,6 +91,19 @@ final class StepUp
     }
 
     /**
+     * The frontend URL ending the session here and at the provider (RP-initiated logout), or null if the session was
+     * not created through OpenID Connect (use TYPO3's logout then).
+     */
+    public function logoutUrl(ServerRequestInterface $request, string $returnUrl): ?string
+    {
+        if (self::context($request) !== LoginContext::Frontend) {
+            return null;
+        }
+
+        return $this->endpoint($request, 'logout', ['return_url' => $returnUrl]);
+    }
+
+    /**
      * The provider of the current session, if still available for the context.
      */
     public function provider(ServerRequestInterface $request): ?ProviderDefinition

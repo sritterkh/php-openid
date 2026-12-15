@@ -12,6 +12,7 @@ use Psr\Log\LoggerInterface;
 use Sritterkh\OidcAuth\Configuration\LoginContext;
 use Sritterkh\OidcAuth\Provisioning\RecordValue;
 use Sritterkh\OidcAuth\Session\AuthenticationState;
+use Sritterkh\OidcAuth\Session\SessionRegistry;
 use Sritterkh\OidcAuth\Session\SessionStore;
 use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
@@ -24,6 +25,7 @@ final class FrontendLoginCompletion implements MiddlewareInterface
 {
     public function __construct(
         private readonly SessionStore $sessions,
+        private readonly SessionRegistry $registry,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -44,7 +46,12 @@ final class FrontendLoginCompletion implements MiddlewareInterface
         }
 
         // Kept with the session for step-ups, account actions and logout support.
-        $this->sessions->write($request, LoginContext::Frontend, AuthenticationState::fromResult($login->provider, $login->result));
+        $state = AuthenticationState::fromResult($login->provider, $login->result);
+        $this->sessions->write($request, LoginContext::Frontend, $state);
+        $identifier = $this->sessions->sessionIdentifier($request, LoginContext::Frontend);
+        if ($identifier !== null) {
+            $this->registry->register(LoginContext::Frontend, $identifier, $state, $uid);
+        }
 
         return new RedirectResponse($login->returnUrl, 303)->withHeader('Cache-Control', 'no-store');
     }

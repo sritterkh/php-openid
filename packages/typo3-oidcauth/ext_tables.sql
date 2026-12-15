@@ -55,3 +55,24 @@ CREATE TABLE tx_oidcauth_identity (
 CREATE TABLE be_groups (
     tx_oidcauth_require_oidc tinyint(1) unsigned DEFAULT '0' NOT NULL
 );
+
+-- Sessions created through OpenID Connect, to end them on back- and front-channel logout. Only a hash of the TYPO3
+-- session identifier is stored.
+CREATE TABLE tx_oidcauth_session (
+    uid int(11) unsigned NOT NULL auto_increment,
+    pid int(11) unsigned DEFAULT '0' NOT NULL,
+    crdate int(11) unsigned DEFAULT '0' NOT NULL,
+    context varchar(16) DEFAULT '' NOT NULL,
+    session_hash char(64) DEFAULT '' NOT NULL,
+    provider varchar(64) DEFAULT '' NOT NULL,
+    issuer_hash char(64) DEFAULT '' NOT NULL,
+    subject_hash char(64) DEFAULT '' NOT NULL,
+    sid_hash char(64) DEFAULT '' NOT NULL,
+    user_uid int(11) unsigned DEFAULT '0' NOT NULL,
+    revoked int(11) unsigned DEFAULT '0' NOT NULL,
+
+    PRIMARY KEY (uid),
+    UNIQUE KEY session (context, session_hash),
+    KEY subject (issuer_hash, subject_hash),
+    KEY sid (issuer_hash, sid_hash)
+);

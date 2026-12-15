@@ -27,7 +27,7 @@ final class RedirectUris
     /**
      * @param ServerRequestInterface|null $request the current request (host of relative site bases); null on the CLI
      *
-     * @return list<array{context: string, label: string, uri: string}>
+     * @return list<array{context: string, label: string, uri: string, kind: string}>
      */
     public function forProvider(ProviderDefinition $provider, ?ServerRequestInterface $request): array
     {
@@ -40,14 +40,18 @@ final class RedirectUris
                 continue;
             }
             if ($siteRequest !== null) {
-                $uris[] = ['context' => LoginContext::Frontend->value, 'label' => $site->getIdentifier(), 'uri' => $this->paths->redirectUri($siteRequest, $site, $provider)];
+                foreach (['callback' => 'redirect_uri', 'logged-out' => 'post_logout_redirect_uri', 'backchannel-logout' => 'backchannel_logout_uri', 'frontchannel-logout' => 'frontchannel_logout_uri'] as $action => $kind) {
+                    $uris[] = ['context' => LoginContext::Frontend->value, 'label' => $site->getIdentifier(), 'uri' => $this->paths->url($siteRequest, $site, $provider, $action), 'kind' => $kind];
+                }
             }
         }
 
         if ($provider->supports(LoginContext::Backend)) {
             // On the CLI, the host of the first site with an absolute base stands in for the backend's host.
             if ($hostRequest !== null) {
-                $uris[] = ['context' => LoginContext::Backend->value, 'label' => 'Backend', 'uri' => (string) $this->entryPoint->getUriFromRequest($hostRequest, '/oidcauth/' . $provider->identifier . '/callback')];
+                foreach (['callback' => 'redirect_uri', 'backchannel-logout' => 'backchannel_logout_uri', 'frontchannel-logout' => 'frontchannel_logout_uri'] as $action => $kind) {
+                    $uris[] = ['context' => LoginContext::Backend->value, 'label' => 'Backend', 'uri' => (string) $this->entryPoint->getUriFromRequest($hostRequest, '/oidcauth/' . $provider->identifier . '/' . $action), 'kind' => $kind];
+                }
             }
         }
 

@@ -23,6 +23,7 @@ final class AuthenticationState
         public readonly ?string $acr,
         public readonly int $authTime,
         public readonly array $amr = [],
+        public readonly ?string $idToken = null,
     ) {}
 
     public static function fromResult(ProviderDefinition $provider, AuthenticationResult $result): self
@@ -38,6 +39,8 @@ final class AuthenticationState
             // Without auth_time, the token's issue time is the best (latest possible) approximation.
             ($idToken->authTime() ?? $idToken->issuedAt())->getTimestamp(),
             $idToken->amr(),
+            // Kept for "id_token_hint" in RP-initiated logout; the session data is server-side.
+            $idToken->raw,
         );
     }
 
@@ -50,7 +53,7 @@ final class AuthenticationState
     }
 
     /**
-     * @return array{provider: string, iss: string, sub: string, sid: string|null, acr: string|null, auth_time: int, amr: list<string>}
+     * @return array{provider: string, iss: string, sub: string, sid: string|null, acr: string|null, auth_time: int, amr: list<string>, id_token: string|null}
      */
     public function toArray(): array
     {
@@ -62,6 +65,7 @@ final class AuthenticationState
             'acr' => $this->acr,
             'auth_time' => $this->authTime,
             'amr' => $this->amr,
+            'id_token' => $this->idToken,
         ];
     }
 
@@ -80,6 +84,7 @@ final class AuthenticationState
             \is_string($data['acr'] ?? null) ? $data['acr'] : null,
             $data['auth_time'],
             $amr,
+            \is_string($data['id_token'] ?? null) ? $data['id_token'] : null,
         );
     }
 }

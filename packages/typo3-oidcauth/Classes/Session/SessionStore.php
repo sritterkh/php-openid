@@ -40,6 +40,28 @@ final class SessionStore
     }
 
     /**
+     * The identifier of the current TYPO3 session, or null without a user session.
+     */
+    public function sessionIdentifier(ServerRequestInterface $request, LoginContext $context): ?string
+    {
+        if ($this->userUid($request, $context) === 0) {
+            return null;
+        }
+        $user = $context === LoginContext::Frontend ? self::frontendUser($request) : self::backendUser();
+
+        return $user?->getSession()->getIdentifier();
+    }
+
+    /**
+     * Ends the current session (local logout).
+     */
+    public function logoff(ServerRequestInterface $request, LoginContext $context): void
+    {
+        $user = $context === LoginContext::Frontend ? self::frontendUser($request) : self::backendUser();
+        $user?->logoff();
+    }
+
+    /**
      * The uid of the user the session belongs to, or 0. In the backend, this includes sessions still waiting for
      * multi-factor authentication.
      */

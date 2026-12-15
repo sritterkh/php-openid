@@ -13,7 +13,7 @@
         <f:then>
             <table class="table table-striped" id="oidcauth-redirect-uris">
                 <f:for each="{redirectUris}" as="uri">
-                    <tr><td><f:translate key="{ll}context.{uri.context}" /> · {uri.label}</td><td><code>{uri.uri}</code></td></tr>
+                    <tr data-kind="{uri.kind}"><td><f:translate key="{ll}context.{uri.context}" /> · {uri.label}</td><td><code>{uri.kind}</code></td><td><code>{uri.uri}</code></td></tr>
                 </f:for>
             </table>
         </f:then>

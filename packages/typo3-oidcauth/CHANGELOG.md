@@ -29,5 +29,7 @@ All notable changes to `sritterkh/typo3-oidcauth` are documented in this file. T
   generic), redirect URIs, connection test, negotiated configuration, security grade and findings, public client keys.
 - Encryption of secrets and inline private keys on save; command `oidcauth:assess` for pipelines.
 - Manual for docs.typo3.org, TER release workflow, option to hide the Bare.ID section of the backend module.
+- Logout: RP-initiated logout from the frontend, back-channel and front-channel logout ending frontend and backend
+  sessions (session registry with hashed identifiers, session guard); logout URIs in the backend module.
 - User provisioning per provider: link by issuer and subject, optional linking by verified e-mail, user creation,
   claim and group mapping with optional group synchronisation; identities in table `tx_oidcauth_identity`.

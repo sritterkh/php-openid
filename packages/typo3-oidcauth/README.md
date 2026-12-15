@@ -87,6 +87,10 @@ the base of the site's default language, in a path segment that is `_oidcauth` b
 | `_oidcauth/{provider}/initiate` | Login initiated by the provider (`initiate_login_uri`) |
 | `_oidcauth/{provider}/stepup?acr=phr&max_age=300&return_url=…` | Step-up for the signed-in user |
 | `_oidcauth/{provider}/action?name=UPDATE_PASSWORD&return_url=…` | Account action for the signed-in user |
+| `_oidcauth/{provider}/logout?return_url=…` | Logout here and at the provider (RP-initiated logout) |
+| `_oidcauth/{provider}/logged-out` | Post-logout redirect URI to register |
+| `_oidcauth/{provider}/backchannel-logout` | Back-channel logout URI to register |
+| `_oidcauth/{provider}/frontchannel-logout` | Front-channel logout URI to register |
 
 Several providers can be offered on one site. The content element **Login with OpenID Connect** shows their buttons,
 and for signed-in users the account actions and a logout link. For your own markup:
@@ -124,6 +128,17 @@ handling apply as usual. Users created through OpenID Connect are never administ
 > With password login disabled, make sure a working backend provider exists. In an emergency, set
 > `$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['oidcauth']['backendPasswordLogin'] = 'allowed'` in
 > `config/system/additional.php`.
+
+## Logout
+
+- **RP-initiated logout:** the logout link of the content element (and `StepUp::logoutUrl()`) ends the TYPO3 session
+  and then the session at the provider; the user returns to the return URL.
+- **Back-channel and front-channel logout:** when the user logs out at the provider (or another application), the
+  provider notifies TYPO3; the matching frontend and backend sessions end on their next request. Sessions are
+  matched by the provider's session ID (`sid`) or subject, recorded in `tx_oidcauth_session` (hashes only).
+
+The module lists all URIs to register. Backend-only providers use
+`https://<host>/typo3/oidcauth/<provider>/backchannel-logout`.
 
 ## Step-up for sensitive actions
 

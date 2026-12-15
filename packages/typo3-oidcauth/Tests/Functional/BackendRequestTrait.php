@@ -18,9 +18,10 @@ use TYPO3\TestingFramework\Core\Functional\Framework\FrameworkState;
 trait BackendRequestTrait
 {
     /**
-     * @param array<string, string> $cookies
+     * @param array<string, string>      $cookies
+     * @param array<string, string>|null $body
      */
-    private function executeBackendRequest(string $url, array $cookies = []): ResponseInterface
+    private function executeBackendRequest(string $url, array $cookies = [], string $method = 'GET', ?array $body = null): ResponseInterface
     {
         $outputBufferLevel = ob_get_level();
         FrameworkState::push();
@@ -34,7 +35,7 @@ trait BackendRequestTrait
             // Like separate HTTP requests: nothing (e.g. form protection bound to an earlier user object) carries over.
             $container->get(\TYPO3\CMS\Core\Cache\CacheManager::class)->getCache('runtime')->flush();
             parse_str($uri->getQuery(), $query);
-            $request = new ServerRequest($uri, 'GET', 'php://input', [], [
+            $request = new ServerRequest($uri, $method, 'php://input', [], [
                 'HTTP_HOST' => $uri->getHost(),
                 'SERVER_NAME' => $uri->getHost(),
                 'HTTPS' => $uri->getScheme() === 'https' ? 'on' : 'off',
@@ -42,7 +43,7 @@ trait BackendRequestTrait
                 'REMOTE_ADDR' => '127.0.0.1',
                 'REQUEST_URI' => $uri->getPath() . ($uri->getQuery() !== '' ? '?' . $uri->getQuery() : ''),
             ]);
-            $request = $request->withQueryParams($query)->withCookieParams($cookies);
+            $request = $request->withQueryParams($query)->withCookieParams($cookies)->withParsedBody($body);
 
             return $container->get(Application::class)->handle($request);
         } finally {

@@ -75,7 +75,7 @@ All packages are developed in this monorepository and published as read-only spl
 | M2 ✓ | OpenID Connect Core, Discovery, ID token, UserInfo, PEM keys, negotiation, security scorer, test kit, framework-free example |
 | M3 | PAR ✓ (brought forward for TYPO3), JAR, DPoP, mTLS, FAPI 2.0 |
 | M4 ✓ | Device flow, client credentials, token exchange, JWT bearer, RAR, step-up |
-| M5 | Dynamic registration, RP-initiated / front-channel / back-channel logout, session management, `prompt=create`, EAP ACR values |
+| M5 ✓ | Dynamic registration, RP-initiated / front-channel / back-channel logout, session management, `prompt=create`, EAP ACR values |
 | M6 | Conformance suite, release 1.0 |
 | I1 | TYPO3 ✓ (release pending) |
 | I2–I3 | Symfony, WordPress |

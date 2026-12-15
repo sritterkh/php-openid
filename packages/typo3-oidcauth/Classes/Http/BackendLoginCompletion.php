@@ -12,6 +12,7 @@ use Psr\Log\LoggerInterface;
 use Sritterkh\OidcAuth\Configuration\LoginContext;
 use Sritterkh\OidcAuth\LoginProvider\OpenIdConnectLoginProvider;
 use Sritterkh\OidcAuth\Session\AuthenticationState;
+use Sritterkh\OidcAuth\Session\SessionRegistry;
 use Sritterkh\OidcAuth\Session\SessionStore;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Core\Http\RedirectResponse;
@@ -27,6 +28,7 @@ final class BackendLoginCompletion implements MiddlewareInterface
     public function __construct(
         private readonly UriBuilder $uriBuilder,
         private readonly SessionStore $sessions,
+        private readonly SessionRegistry $registry,
         private readonly ContinuationHandler $continuations,
         private readonly LoggerInterface $logger,
     ) {}
@@ -54,7 +56,12 @@ final class BackendLoginCompletion implements MiddlewareInterface
         }
 
         // Kept with the session for step-ups, account actions and logout support.
-        $this->sessions->write($request, LoginContext::Backend, AuthenticationState::fromResult($login->provider, $login->result));
+        $state = AuthenticationState::fromResult($login->provider, $login->result);
+        $this->sessions->write($request, LoginContext::Backend, $state);
+        $identifier = $this->sessions->sessionIdentifier($request, LoginContext::Backend);
+        if ($identifier !== null) {
+            $this->registry->register(LoginContext::Backend, $identifier, $state, $uid);
+        }
 
         return new RedirectResponse((string) $this->uriBuilder->buildUriFromRoute('main'), 303)->withHeader('Cache-Control', 'no-store');
     }

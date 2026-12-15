@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace Sritterkh\OidcAuth\Http;
 
+use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use Psr\Log\LoggerInterface;
+use Sritterkh\OAuth\Exception\OAuthException;
 use Sritterkh\OidcAuth\Configuration\LoginContext;
+use Sritterkh\OidcAuth\Configuration\ProviderDefinition;
 use Sritterkh\OidcAuth\Configuration\ProviderRepository;
+use Sritterkh\OidcAuth\Configuration\RelyingPartyFactory;
+use Sritterkh\OidcAuth\Session\SessionRegistry;
 use Sritterkh\OidcAuth\Session\SessionStore;
 use Sritterkh\OidcAuth\StepUp\StepUpRequirement;
+use Sritterkh\OpenIdConnect\Logout\LogoutRequest;
 use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
 use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Site\Entity\Site;
@@ -29,7 +36,44 @@ final class FrontendAccountEndpoint implements MiddlewareInterface
         private readonly FlowStarter $flows,
         private readonly SessionStore $sessions,
         private readonly ContinuationHandler $continuations,
+        private readonly SessionRegistry $registry,
+        private readonly RelyingPartyFactory $relyingParties,
+        private readonly ClockInterface $clock,
+        private readonly LoggerInterface $logger,
     ) {}
+
+    /**
+     * Ends the TYPO3 session and — if the provider supports it — the session at the provider (RP-initiated logout).
+     */
+    private function logout(ServerRequestInterface $request, Site $site, ProviderDefinition $provider, string $returnUrl): ResponseInterface
+    {
+        $state = $this->sessions->read($request, LoginContext::Frontend);
+        $identifier = $this->sessions->sessionIdentifier($request, LoginContext::Frontend);
+        if ($identifier !== null) {
+            $this->registry->forget(LoginContext::Frontend, $identifier);
+        }
+        $this->sessions->logoff($request, LoginContext::Frontend);
+        if ($state === null || $state->issuer !== $provider->issuer()) {
+            return new RedirectResponse($returnUrl, 303);
+        }
+
+        $postLogoutUri = $this->paths->url($request, $site, $provider, 'logged-out');
+        try {
+            $logout = $this->relyingParties->create($provider, $this->paths->redirectUri($request, $site, $provider), $postLogoutUri)->logout();
+            if (!$logout->isSupported()) {
+                return new RedirectResponse($returnUrl, 303);
+            }
+            $redirect = $logout->start(new LogoutRequest($state->idToken, $postLogoutUri));
+        } catch (OAuthException $exception) {
+            $this->logger->warning('Logout at provider "{provider}" failed: {message}', ['provider' => $provider->identifier, 'message' => $exception->getMessage()]);
+
+            return new RedirectResponse($returnUrl, 303);
+        }
+
+        $response = new RedirectResponse($redirect->url, 303)->withHeader('Cache-Control', 'no-store');
+
+        return $redirect->state === null ? $response : LogoutCookie::set($response, $redirect->state, $returnUrl, $this->clock->now()->getTimestamp(), FlowStarter::isSecure($request));
+    }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
@@ -40,7 +84,7 @@ final class FrontendAccountEndpoint implements MiddlewareInterface
 
         $site = $request->getAttribute('site');
         $match = $site instanceof Site ? $this->paths->match($request->getUri()->getPath(), $site) : null;
-        if ($match === null || !\in_array($match['action'], ['stepup', 'action'], true)) {
+        if ($match === null || !\in_array($match['action'], ['stepup', 'action', 'logout'], true)) {
             return $handler->handle($request);
         }
         \assert($site instanceof Site);
@@ -53,6 +97,10 @@ final class FrontendAccountEndpoint implements MiddlewareInterface
         $query = $request->getQueryParams();
         $fallback = (string) $site->getBase();
         $returnUrl = ReturnUrl::sanitize(\is_string($query['return_url'] ?? null) ? $query['return_url'] : null, $request->getUri(), $fallback);
+
+        if ($match['action'] === 'logout') {
+            return $this->logout($request, $site, $provider, $returnUrl);
+        }
 
         // Only for sessions created through this provider's issuer: a step-up proves something about the session's
         // user, and an account action changes that user's account.

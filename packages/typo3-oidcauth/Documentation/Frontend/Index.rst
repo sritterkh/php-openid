@@ -41,9 +41,32 @@ segment is `_oidcauth` by default and :confval:`configurable
     *   -   :samp:`_oidcauth/{provider}/action`
         -   :ref:`Account action <developer-account-actions>` for the signed-in
             user.
+    *   -   :samp:`_oidcauth/{provider}/logout?return_url=/`
+        -   :ref:`Logout <frontend-logout>` here and at the provider.
+    *   -   :samp:`_oidcauth/{provider}/logged-out`
+        -   The post-logout redirect URI to register.
+    *   -   :samp:`_oidcauth/{provider}/backchannel-logout`
+        -   The back-channel logout URI to register.
+    *   -   :samp:`_oidcauth/{provider}/frontchannel-logout`
+        -   The front-channel logout URI to register.
 
 Return URLs must point to the same host; other values are replaced by the site
 base, so the login cannot be abused as an open redirect.
+
+..  _frontend-logout:
+
+Logout
+======
+
+The logout link of the content element ends the TYPO3 session and then the
+session at the provider (RP-initiated logout); the user returns to the return
+URL. Sessions created without OpenID Connect use TYPO3's regular logout.
+
+When the user logs out at the provider or in another application, providers
+supporting back-channel or front-channel logout notify TYPO3. The matching
+sessions — frontend and backend — end with their next request. They are found
+by the provider's session ID or the user's subject; the table
+`tx_oidcauth_session` stores hashes of these values only.
 
 ..  _frontend-content-element:
 

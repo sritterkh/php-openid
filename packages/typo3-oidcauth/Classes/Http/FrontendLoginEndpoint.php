@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sritterkh\OidcAuth\Http;
 
+use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -38,6 +39,8 @@ final class FrontendLoginEndpoint implements MiddlewareInterface
         private readonly RelyingPartyFactory $relyingParties,
         private readonly FrontendPaths $paths,
         private readonly FlowStarter $flows,
+        private readonly LogoutChannels $logoutChannels,
+        private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -45,7 +48,7 @@ final class FrontendLoginEndpoint implements MiddlewareInterface
     {
         $site = $request->getAttribute('site');
         $match = $site instanceof Site ? $this->paths->match($request->getUri()->getPath(), $site) : null;
-        if ($match === null || !\in_array($match['action'], ['login', 'callback', 'initiate'], true)) {
+        if ($match === null || !\in_array($match['action'], ['login', 'callback', 'initiate', 'logged-out', 'backchannel-logout', 'frontchannel-logout'], true)) {
             return $handler->handle($request);
         }
         \assert($site instanceof Site);
@@ -57,6 +60,16 @@ final class FrontendLoginEndpoint implements MiddlewareInterface
 
         $redirectUri = $this->paths->redirectUri($request, $site, $provider);
         $fallback = (string) $site->getBase();
+
+        if ($match['action'] === 'backchannel-logout') {
+            return $this->logoutChannels->backChannel($request, $provider, $redirectUri);
+        }
+        if ($match['action'] === 'frontchannel-logout') {
+            return $this->logoutChannels->frontChannel($request, $provider, $redirectUri);
+        }
+        if ($match['action'] === 'logged-out') {
+            return $this->loggedOut($request, $site, $provider, $redirectUri, $fallback);
+        }
 
         if ($match['action'] === 'callback') {
             $store = $this->flows->store($request);
@@ -101,6 +114,25 @@ final class FrontendLoginEndpoint implements MiddlewareInterface
     public static function notFound(ServerRequestInterface $request): ResponseInterface
     {
         return GeneralUtility::makeInstance(ErrorController::class)->pageNotFoundAction($request, 'The login provider is not available.', ['code' => PageAccessFailureReasons::PAGE_NOT_FOUND]);
+    }
+
+    /**
+     * The user returns from RP-initiated logout at the provider: check the state, go to the return URL.
+     */
+    private function loggedOut(ServerRequestInterface $request, Site $site, ProviderDefinition $provider, string $redirectUri, string $fallback): ResponseInterface
+    {
+        $pending = LogoutCookie::read($request, $this->clock->now()->getTimestamp());
+        $target = $fallback;
+        if ($pending !== null) {
+            try {
+                $this->relyingParties->create($provider, $redirectUri, $this->paths->url($request, $site, $provider, 'logged-out'))->logout()->verifyReturn($request, $pending['state']);
+                $target = $pending['return_url'];
+            } catch (OAuthException) {
+                $this->logger->notice('Return from logout at provider "{provider}" with an unknown state.', ['provider' => $provider->identifier]);
+            }
+        }
+
+        return LogoutCookie::clear(new RedirectResponse($target, 303), FlowStarter::isSecure($request));
     }
 
     private function callback(ServerRequestInterface $request, RequestHandlerInterface $handler, ProviderDefinition $provider, CookieTransactionStore $store, string $redirectUri, string $fallback): ResponseInterface

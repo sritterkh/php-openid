@@ -148,7 +148,7 @@
                 <source>Redirect URIs</source>
             </trans-unit>
             <trans-unit id="show.redirectUris.text" resname="show.redirectUris.text">
-                <source>Register these URIs for the client at the provider.</source>
+                <source>Register these URIs for the client at the provider: the redirect URI and, for logout, the post-logout redirect URI and the back- or front-channel logout URI (whichever the provider supports).</source>
             </trans-unit>
             <trans-unit id="show.redirectUris.none" resname="show.redirectUris.none">
                 <source>The provider is not offered anywhere yet: enable the site set "oidcauth/frontend" on a site or the backend context.</source>

@@ -33,7 +33,7 @@ use TYPO3\CMS\Core\Routing\BackendEntryPointResolver;
  */
 final class BackendLoginEndpoint implements MiddlewareInterface
 {
-    public const PATH_PATTERN = '#^/oidcauth/(?<provider>[a-z0-9][a-z0-9_-]{0,63})/(?<action>login|callback)$#';
+    public const PATH_PATTERN = '#^/oidcauth/(?<provider>[a-z0-9][a-z0-9_-]{0,63})/(?<action>login|callback|backchannel-logout|frontchannel-logout)$#';
 
     public function __construct(
         private readonly ProviderRepository $providers,
@@ -41,6 +41,7 @@ final class BackendLoginEndpoint implements MiddlewareInterface
         private readonly BackendEntryPointResolver $entryPoint,
         private readonly UriBuilder $uriBuilder,
         private readonly FlowStarter $flows,
+        private readonly LogoutChannels $logoutChannels,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -57,6 +58,12 @@ final class BackendLoginEndpoint implements MiddlewareInterface
         }
 
         $redirectUri = $this->redirectUri($request, $provider);
+        if ($match['action'] === 'backchannel-logout') {
+            return $this->logoutChannels->backChannel($request, $provider, $redirectUri);
+        }
+        if ($match['action'] === 'frontchannel-logout') {
+            return $this->logoutChannels->frontChannel($request, $provider, $redirectUri);
+        }
         if ($match['action'] === 'callback') {
             $store = $this->flows->store($request);
 

@@ -21,10 +21,13 @@ final class RelyingPartyFactory
     /**
      * @throws OAuthException
      */
-    public function create(ProviderDefinition $provider, string $redirectUri): RelyingParty
+    /**
+     * @param string|null $postLogoutRedirectUri the registered return URI for RP-initiated logout, if used
+     */
+    public function create(ProviderDefinition $provider, string $redirectUri, ?string $postLogoutRedirectUri = null): RelyingParty
     {
-        return $this->relyingParties[$provider->identifier . "\n" . $redirectUri] ??= RelyingParty::create(
-            $provider->relyingPartyConfiguration($redirectUri),
+        return $this->relyingParties[$provider->identifier . "\n" . $redirectUri . "\n" . $postLogoutRedirectUri] ??= RelyingParty::create(
+            $provider->relyingPartyConfiguration($redirectUri, $postLogoutRedirectUri),
             $this->environmentFactory->create(),
         );
     }

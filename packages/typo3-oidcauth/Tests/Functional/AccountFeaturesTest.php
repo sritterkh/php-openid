@@ -134,7 +134,7 @@ final class AccountFeaturesTest extends FunctionalTestCase
         $html = (string) $this->frontend('/', $session)->getBody();
         self::assertStringNotContainsString('data-oidcauth-provider="company"', $html);
         self::assertStringContainsString('data-oidcauth-action="UPDATE_PASSWORD"', $html);
-        self::assertStringContainsString('?logintype=logout', $html);
+        self::assertStringContainsString('href="' . self::BASE . '/_oidcauth/kc/logout?return_url=', $html, 'logout ends the session at the provider too');
         self::assertStringContainsString('class="vh-action" href="' . self::BASE . '/_oidcauth/kc/action?name=UPDATE_PASSWORD&amp;return_url=%2Faccount"', $html);
         self::assertStringContainsString('class="vh-stepup" href="' . self::BASE . '/_oidcauth/kc/stepup?acr=phr&amp;max_age=300&amp;return_url=%2Fsecure"', $html);
     }

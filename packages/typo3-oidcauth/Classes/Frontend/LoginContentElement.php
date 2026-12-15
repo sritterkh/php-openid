@@ -62,7 +62,7 @@ final class LoginContentElement
             'loggedIn' => $loggedIn,
             'providers' => $loggedIn ? [] : $this->buttons->forRequest($request),
             'actions' => $actions,
-            'logoutUrl' => $currentPage . '?logintype=logout',
+            'logoutUrl' => ($loggedIn ? $this->stepUp->logoutUrl($request, $currentPage) : null) ?? $currentPage . '?logintype=logout',
             'error' => \is_string($query['oidcauth_error'] ?? null) && preg_match('/^[a-z_.]{1,64}$/', $query['oidcauth_error']) === 1 ? $query['oidcauth_error'] : null,
             'actionStatus' => \is_string($query['oidcauth_action_status'] ?? null) && \in_array($query['oidcauth_action_status'], ['success', 'cancelled', 'error'], true) ? $query['oidcauth_action_status'] : null,
         ]);

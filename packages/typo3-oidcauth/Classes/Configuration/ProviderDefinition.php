@@ -118,11 +118,16 @@ final class ProviderDefinition
      * @throws ConfigurationException
      * @throws ProfileViolationException
      */
-    public function relyingPartyConfiguration(?string $redirectUri = null): RelyingPartyConfiguration
+    public function relyingPartyConfiguration(?string $redirectUri = null, ?string $postLogoutRedirectUri = null): RelyingPartyConfiguration
     {
         $config = $this->protocol;
         if ($redirectUri !== null) {
             $config['redirect_uris'] = [$redirectUri];
+        }
+        if ($postLogoutRedirectUri !== null) {
+            $options = \is_array($config['openid_connect'] ?? null) ? $config['openid_connect'] : [];
+            $options['post_logout_redirect_uris'] = [$postLogoutRedirectUri];
+            $config['openid_connect'] = $options;
         }
 
         return RelyingPartyConfiguration::fromArray('oidcauth-' . $this->identifier, $config);

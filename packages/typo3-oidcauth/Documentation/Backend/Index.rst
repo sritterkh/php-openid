@@ -14,6 +14,11 @@ over: rate limiting, multi-factor authentication configured in TYPO3 and
 session handling apply as usual. Users created through OpenID Connect are
 never administrators.
 
+Back-channel and front-channel logout end backend sessions too; for providers
+offered only in the backend, register
+:samp:`https://{host}/typo3/oidcauth/{provider}/backchannel-logout` (or
+`frontchannel-logout`).
+
 ..  _backend-required-acr:
 
 Required authentication strength
