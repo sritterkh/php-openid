@@ -60,7 +60,7 @@ A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](ex
 | [`sritterkh/oauth-client`](packages/oauth-client) | OAuth 2.x client: authorization code + PKCE, metadata, `private_key_jwt`, RFC 9207, revocation, introspection, security profiles | [![Packagist](https://img.shields.io/packagist/v/sritterkh/oauth-client.svg)](https://packagist.org/packages/sritterkh/oauth-client) |
 | [`sritterkh/openid-connect`](packages/openid-connect) | OpenID Connect relying party: complete ID token validation, UserInfo, claims, `prompt=create`, EAP ACR | [![Packagist](https://img.shields.io/packagist/v/sritterkh/openid-connect.svg)](https://packagist.org/packages/sritterkh/openid-connect) |
 | [`sritterkh/oauth-test-kit`](packages/oauth-test-kit) | In-process OpenID Provider and test doubles for end-to-end tests | [![Packagist](https://img.shields.io/packagist/v/sritterkh/oauth-test-kit.svg)](https://packagist.org/packages/sritterkh/oauth-test-kit) |
-| [`sritterkh/typo3-oidcauth`](packages/typo3-oidcauth) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/sritterkh/typo3-oidcauth.svg)](https://packagist.org/packages/sritterkh/typo3-oidcauth) |
+| [`sritterkh/typo3-oidcauthentication`](packages/typo3-oidcauthentication) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/sritterkh/typo3-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/typo3-oidcauthentication) |
 | `sritterkh/symfony-bundle` | Symfony bundle | planned (I2) |
 | `sritterkh/wordpress` | WordPress plugin | planned (I3) |
 

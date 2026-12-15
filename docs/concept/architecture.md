@@ -100,7 +100,7 @@ oauth/
 │   ├── integration-kit/       sritterkh/integration-kit   Gemeinsame Bausteine für Framework-Integrationen
 │   ├── test-kit/              sritterkh/oauth-test-kit          Fake Authorization Server, Fixtures, Key-Generatoren für Integrations-Tests
 │   ├── symfony-bundle/        sritterkh/symfony-bundle
-│   ├── typo3/                 sritterkh/typo3-oidcauth             TYPO3-Extension (Extension Key: oauth)
+│   ├── typo3/                 sritterkh/typo3-oidcauthentication             TYPO3-Extension (Extension Key: oauth)
 │   └── wordpress/             sritterkh/wordpress         WordPress-Plugin (scoped Build)
 ├── examples/
 │   ├── plain-php/             Minimalbeispiel ohne Framework (php -S)
@@ -172,7 +172,7 @@ use Sritterkh\OpenIdConnect\RelyingPartyConfiguration;
 $config = RelyingPartyConfiguration::builder('frontend')
     ->issuer('https://id.example.com/realms/main')          // Discovery (OIDC Discovery / RFC 8414)
     ->clientId('website-frontend')
-    ->clientAuthentication(new PrivateKeyJwt(KeyReference::file('/etc/oidcauth/frontend.jwk')))
+    ->clientAuthentication(new PrivateKeyJwt(KeyReference::file('/etc/oidcauthentication/frontend.jwk')))
     ->redirectUri('https://www.example.com/auth/callback')
     ->postLogoutRedirectUri('https://www.example.com/')
     ->backChannelLogoutUri('https://www.example.com/auth/backchannel-logout')
@@ -194,7 +194,7 @@ $config = RelyingPartyConfiguration::fromArray('frontend', [
     'issuer'   => 'https://id.example.com/realms/main',
     'client'   => [
         'id'             => 'website-frontend',
-        'authentication' => ['method' => 'private_key_jwt', 'key' => 'file:///etc/oidcauth/frontend.jwk'],
+        'authentication' => ['method' => 'private_key_jwt', 'key' => 'file:///etc/oidcauthentication/frontend.jwk'],
     ],
     'redirect_uri' => 'https://www.example.com/auth/callback',
     'profiles'     => ['fapi2-security'],
@@ -586,7 +586,7 @@ das jeweilige Ökosystem haben. Konkret heißt das:
   Upgrade-Guide und Troubleshooting.
 - **Barrierefreiheit und i18n:** Alle Oberflächen und Meldungen mindestens auf Deutsch und Englisch, Formulare nach WCAG 2.2.
 
-### 11.3 TYPO3-Extension (`sritterkh/typo3-oidcauth`, Extension Key `oauth`)
+### 11.3 TYPO3-Extension (`sritterkh/typo3-oidcauthentication`, Extension Key `oauth`)
 
 **Entscheidungen:** TYPO3 13 LTS und 14; Provider als Datensätze mit eigenem Backend-Modul **und** zusätzlich
 nur lesbar „as code“; Benutzeranlage pro Provider konfigurierbar; OIDC-Login im Backend neben dem Passwort-Login, der
@@ -596,9 +596,9 @@ global oder pro Benutzergruppe abschaltbar ist; PAR wird unterstützt (ausgehand
 
 | Quelle | Inhalt | Bearbeitung |
 |---|---|---|
-| Tabelle `tx_oidcauth_provider` (Root-Ebene) | Issuer, Client-ID, Authentifizierung (Standard `auto`), Secret/Schlüssel, Profile, Sicherheitseinstellungen, Scopes, Kontext (Frontend/Backend/beides), Provisioning, Claim- und Gruppen-Mapping, Button-Beschriftung | Backend-Modul „php-oauth-oidc“ (FormEngine) |
-| `config/system/oidcauth.yaml` (Pfad konfigurierbar) | dieselben Provider im Array-Schema von `openid-connect` plus TYPO3-Schlüssel | nur lesbar, im Modul als „as code“ gekennzeichnet |
-| Site Set `oidcauth/frontend` | welche Provider eine Site im Frontend anbietet, Zielseiten nach Login/Logout | Site-Settings-Editor |
+| Tabelle `tx_oidcauthentication_provider` (Root-Ebene) | Issuer, Client-ID, Authentifizierung (Standard `auto`), Secret/Schlüssel, Profile, Sicherheitseinstellungen, Scopes, Kontext (Frontend/Backend/beides), Provisioning, Claim- und Gruppen-Mapping, Button-Beschriftung | Backend-Modul „php-oauth-oidc“ (FormEngine) |
+| `config/system/oidcauthentication.yaml` (Pfad konfigurierbar) | dieselben Provider im Array-Schema von `openid-connect` plus TYPO3-Schlüssel | nur lesbar, im Modul als „as code“ gekennzeichnet |
+| Site Set `oidcauthentication/frontend` | welche Provider eine Site im Frontend anbietet, Zielseiten nach Login/Logout | Site-Settings-Editor |
 
 Ein `ProviderRepository` führt beide Quellen zusammen (eindeutiger `identifier`) und erzeugt daraus pro Provider eine
 `RelyingPartyConfiguration`. Secrets in Datensätzen werden mit einem aus dem TYPO3-`encryptionKey` abgeleiteten
@@ -612,8 +612,8 @@ Adapter auf einen eigenen Cache `oauth` des Caching-Frameworks, PSR-3 über das 
 
 #### Abläufe
 
-- **Endpunkte Frontend:** PSR-15-Middleware unter `/_oidcauth/{provider}/login|callback|initiate` relativ zur Site-Basis.
-  Redirect-URI je Site: `https://<site>/_oidcauth/{provider}/callback`.
+- **Endpunkte Frontend:** PSR-15-Middleware unter `/_oidcauthentication/{provider}/login|callback|initiate` relativ zur Site-Basis.
+  Redirect-URI je Site: `https://<site>/_oidcauthentication/{provider}/callback`.
 - **Endpunkte Backend:** eigene Backend-Routen (öffentlich, vor der Authentifizierung) für Login-Start und Callback.
 - **Transaktionen:** Im Backend gibt es vor dem Login keine Session. Deshalb werden Transaktionen in Frontend und
   Backend einheitlich in einem verschlüsselten, HttpOnly-, Secure-, SameSite=Lax-Cookie gehalten, an den Browser
@@ -627,20 +627,20 @@ Adapter auf einen eigenen Cache `oauth` des Caching-Frameworks, PSR-3 über das 
 
 #### Benutzer und Identitäten
 
-- Tabelle `tx_oidcauth_identity`: Kontext, Benutzer-UID, Provider, **Issuer + Subject** (eindeutig), letzte Anmeldung.
+- Tabelle `tx_oidcauthentication_identity`: Kontext, Benutzer-UID, Provider, **Issuer + Subject** (eindeutig), letzte Anmeldung.
   Die Zuordnung erfolgt ausschließlich darüber; Zuordnung über eine *verifizierte* E-Mail ist pro Provider optional
   (Standard: aus) und wird beim ersten Treffer dauerhaft als Identität gespeichert.
 - Provisioning pro Provider: `create`, `link` oder `create_and_link`; Frontend mit Speicherordner und Standardgruppen,
   Backend mit Standardgruppen. Claim-Mapping auf eine Positivliste von Feldern; sicherheitskritische Felder (`admin`,
   `password`, `disable`, Mount-Points, …) sind nie über Claims setzbar. Gruppen-Mapping: Claim-Wert → Gruppen-UID,
   wahlweise ergänzend oder synchronisierend.
-- `tx_oidcauth_session`: Session-Bindung (Issuer, Subject, `sid`, Session-ID-Hash) für Front-/Back-Channel-Logout (M5).
+- `tx_oidcauthentication_session`: Session-Bindung (Issuer, Subject, `sid`, Session-ID-Hash) für Front-/Back-Channel-Logout (M5).
 
 #### Backend-Modul und Werkzeuge
 
 Liste aller Provider (Datensätze und „as code“) mit Note des Security-Scorers, ausgehandelten Optionen, Findings mit
 Empfehlungen, Verbindungstest (Discovery), angezeigten Redirect-URIs und öffentlichen Client-Schlüsseln zum
-Registrieren. Zusätzlich CLI-Befehl `oidcauth:assess` (z. B. für CI/Monitoring) und Eintrag im Reports-Modul.
+Registrieren. Zusätzlich CLI-Befehl `oidcauthentication:assess` (z. B. für CI/Monitoring) und Eintrag im Reports-Modul.
 
 #### Aufbau
 
@@ -649,7 +649,7 @@ typo3/
 ├── Classes/
 │   ├── Authentication/      Authentication-Services (FE, BE), Passwort-Login-Sperre
 │   ├── Backend/             LoginProvider, Controller des Moduls
-│   ├── Command/             oidcauth:assess
+│   ├── Command/             oidcauthentication:assess
 │   ├── Configuration/       ProviderRepository, Datensatz- und YAML-Quelle, Mapping auf RelyingPartyConfiguration
 │   ├── Environment/         Factory für Environment, Cache-Adapter, Typo3KeyProvider, Secret-Verschlüsselung
 │   ├── Http/                Middlewares (Frontend-Endpunkte), Backend-Routen-Controller, Transaktions-Cookie
@@ -658,7 +658,7 @@ typo3/
 ├── Configuration/
 │   ├── Backend/             Modules.php, Routes.php
 │   ├── Sets/Frontend/       config.yaml, settings.definitions.yaml
-│   ├── TCA/                 tx_oidcauth_provider, tx_oidcauth_identity, Overrides für be_groups/fe_users
+│   ├── TCA/                 tx_oidcauthentication_provider, tx_oidcauthentication_identity, Overrides für be_groups/fe_users
 │   ├── RequestMiddlewares.php, Services.yaml, Icons.php
 ├── Resources/Private/{Language,Templates,Layouts,Partials}, Resources/Public/Icons
 ├── Tests/{Unit,Functional}  typo3/testing-framework, Login-Abläufe gegen den FakeOpenIdProvider
@@ -787,7 +787,7 @@ bevor diese mit 1.0 stabil wird.
 
 | Thema | Entscheidung |
 |---|---|
-| Projektname | Beschreibende Namen: Monorepo `sritterkh/php-oauth-oidc`, Repos mit Präfix `php-`, Composer-Vendor `sritterkh`, Namespace `Sritterkh\`; TYPO3-Extension `oidcauth` |
+| Projektname | Beschreibende Namen: Monorepo `sritterkh/php-oauth-oidc`, Repos mit Präfix `php-`, Composer-Vendor `sritterkh`, Namespace `Sritterkh\`; TYPO3-Extension `oidcauthentication` |
 | Lizenz | MIT |
 | PHP | ≥ 8.4 (zunächst 8.2; angehoben, um aktuelle Sprach- und ext-openssl-Funktionen wie Ed25519 nutzen zu können) |
 | Repository | Monorepo mit Subtree-Split. Der lokale Ordnername bleibt unverändert; das Ziel der Split-Repos wird vor dem ersten Release festgelegt |

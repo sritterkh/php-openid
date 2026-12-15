@@ -19,5 +19,5 @@
 /examples/*/var/
 
 # TYPO3 extension (isolated installation)
-/packages/typo3-oidcauth/.Build/
-/packages/typo3-oidcauth/composer.lock
+/packages/typo3-oidcauthentication/.Build/
+/packages/typo3-oidcauthentication/composer.lock

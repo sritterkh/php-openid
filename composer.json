@@ -63,7 +63,7 @@
             "Sritterkh\\OAuth\\": "packages/oauth-client/src/",
             "Sritterkh\\OpenIdConnect\\": "packages/openid-connect/src/",
             "Sritterkh\\OAuthTestKit\\": "packages/oauth-test-kit/src/",
-            "Sritterkh\\OidcAuth\\": "packages/typo3-oidcauth/Classes/"
+            "Sritterkh\\OidcAuthentication\\": "packages/typo3-oidcauthentication/Classes/"
         }
     },
     "autoload-dev": {
@@ -73,7 +73,7 @@
             "Sritterkh\\OAuth\\Tests\\": "packages/oauth-client/tests/",
             "Sritterkh\\OpenIdConnect\\Tests\\": "packages/openid-connect/tests/",
             "Sritterkh\\OAuthTestKit\\Tests\\": "packages/oauth-test-kit/tests/",
-            "Sritterkh\\OidcAuth\\Tests\\": "packages/typo3-oidcauth/Tests/"
+            "Sritterkh\\OidcAuthentication\\Tests\\": "packages/typo3-oidcauthentication/Tests/"
         }
     },
     "config": {

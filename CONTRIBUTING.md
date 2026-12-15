@@ -77,10 +77,10 @@ git checkout composer.json
 2. Tag the monorepository: `git tag v1.2.3 && git push origin v1.2.3`.
 3. The split workflow pushes the tag to every split repository; Packagist picks it up.
 4. For tags `vX.Y.Z`, the workflow *Release TYPO3 extension* sets the version with
-   [tailor](https://github.com/TYPO3/tailor) and publishes the extension `oidcauth` to the TYPO3 Extension Repository
+   [tailor](https://github.com/TYPO3/tailor) and publishes the extension `oidcauthentication` to the TYPO3 Extension Repository
    (requires the variable `TER_PUBLISH` and the secret `TYPO3_API_TOKEN` in the environment `ter`).
 
-The documentation of the TYPO3 extension (`packages/typo3-oidcauth/Documentation`) is rendered on docs.typo3.org from the
+The documentation of the TYPO3 extension (`packages/typo3-oidcauthentication/Documentation`) is rendered on docs.typo3.org from the
 split repository `typo3`: register its webhook as described in
 [How to document an extension](https://docs.typo3.org/m/typo3/docs-how-to-document/main/en-us/WritingDocForExtension/Webhook.html).
 CI renders it with the official renderer and fails on warnings.

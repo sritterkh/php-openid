@@ -11,9 +11,9 @@ parameters:
         - packages/openid-connect/tests
         - packages/oauth-test-kit/src
         - packages/oauth-test-kit/tests
-        - packages/typo3-oidcauth/Classes
-        - packages/typo3-oidcauth/Configuration
-        - packages/typo3-oidcauth/Tests
+        - packages/typo3-oidcauthentication/Classes
+        - packages/typo3-oidcauthentication/Configuration
+        - packages/typo3-oidcauthentication/Tests
     tmpDir: build/phpstan
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true
