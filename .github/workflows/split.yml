@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [jose, jose-web-token, oauth-client, openid-connect, test-kit, typo3]
+        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, typo3-oidcauth]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,7 +42,7 @@ jobs:
         with:
           package_directory: packages/${{ matrix.package }}
           repository_organization: ${{ vars.SPLIT_ORGANIZATION }}
-          repository_name: ${{ matrix.package }}
+          repository_name: php-${{ matrix.package }}
           branch: main
           tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           user_name: github-actions[bot]

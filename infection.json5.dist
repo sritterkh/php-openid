@@ -6,7 +6,7 @@
             "packages/jose-web-token/src",
             "packages/oauth-client/src",
             "packages/openid-connect/src",
-            "packages/typo3/Classes"
+            "packages/typo3-oidcauth/Classes"
         ]
     },
     "phpUnit": {

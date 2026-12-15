@@ -24,9 +24,9 @@ flag_management:
     - name: openid-connect
       paths:
         - packages/openid-connect/src/
-    - name: typo3
+    - name: typo3-oidcauth
       paths:
-        - packages/typo3/Classes/
+        - packages/typo3-oidcauth/Classes/
 
 comment:
   layout: "condensed_header, diff, flags, files"

@@ -1,0 +1,14 @@
+services:
+  oidcauth.http_client:
+    class: Sritterkh\OAuthTestKit\Provider\FakeOpenIdProvider
+    factory: ['Sritterkh\OidcAuth\Tests\Functional\Fixtures\Extensions\OidcauthTest\TestProvider', 'get']
+    public: true
+
+  oidcauth.clock:
+    class: Sritterkh\OAuthTestKit\Clock\FrozenClock
+    factory: ['Sritterkh\OidcAuth\Tests\Functional\Fixtures\Extensions\OidcauthTest\TestProvider', 'clock']
+    public: true
+
+  Sritterkh\OidcAuth\Tests\Functional\Fixtures\Extensions\OidcauthTest\LinksController:
+    public: true
+    arguments: ['@Sritterkh\OidcAuth\StepUp\StepUp', '@TYPO3\CMS\Backend\Routing\UriBuilder']

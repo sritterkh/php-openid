@@ -1,6 +1,6 @@
 # Code of conduct
 
-Authwerk adopts the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)
+This project adopts the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)
 as its code of conduct.
 
 In short: we are committed to providing a friendly, safe and welcoming environment for everyone, regardless of
@@ -15,7 +15,7 @@ which someone represents the project.
 ## Reporting
 
 Report unacceptable behaviour privately to the maintainers via
-[GitHub private vulnerability reporting](https://github.com/authwerk/authwerk/security/advisories/new) (select
+[GitHub private vulnerability reporting](https://github.com/sritterkh/php-oauth-oidc/security/advisories/new) (select
 "code of conduct" in the title) or by contacting a maintainer directly. All reports are reviewed promptly and handled
 confidentially. Enforcement follows the
 [Contributor Covenant enforcement guidelines](https://www.contributor-covenant.org/version/2/1/code_of_conduct/#enforcement-guidelines).

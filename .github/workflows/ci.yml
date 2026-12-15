@@ -82,7 +82,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [jose, jose-web-token, oauth-client, openid-connect, test-kit, typo3]
+        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, typo3-oidcauth]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -127,7 +127,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [jose, jose-web-token, oauth-client, openid-connect, test-kit, typo3]
+        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, typo3-oidcauth]
         php: ['8.4', '8.5', '8.6']
         dependencies: [lowest, highest]
     defaults:
@@ -147,7 +147,7 @@ jobs:
       - name: Resolve sibling packages from the monorepo
         # Sibling packages have the version dev-main; prefer-stable keeps third-party packages on stable releases.
         run: |
-          composer config repositories.authwerk '{"type": "path", "url": "../*", "options": {"symlink": false}}'
+          composer config repositories.monorepo '{"type": "path", "url": "../*", "options": {"symlink": false}}'
           composer config minimum-stability dev
           composer config prefer-stable true
 
@@ -182,7 +182,7 @@ jobs:
       - name: Render the TYPO3 extension documentation
         # The official renderer of docs.typo3.org; --minimal-test fails on warnings (broken references, invalid reST).
         run: |
-          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/packages/typo3:/project" \
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/packages/typo3-oidcauth:/project" \
             ghcr.io/typo3-documentation/render-guides:latest --config=Documentation --no-progress --minimal-test
 
   ci-passed:

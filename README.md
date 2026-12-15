@@ -1,23 +1,23 @@
-# Authwerk
+# OAuth 2.x and OpenID Connect for PHP
 
 **Standards-compliant OAuth 2.x and OpenID Connect for PHP — secure by default, framework-agnostic, profile-driven.**
 
-[![CI](https://github.com/authwerk/authwerk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/authwerk/authwerk/actions/workflows/ci.yml)
-[![Mutation testing](https://github.com/authwerk/authwerk/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/authwerk/authwerk/actions/workflows/mutation.yml)
-[![Security](https://github.com/authwerk/authwerk/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/authwerk/authwerk/actions/workflows/security.yml)
-[![Coverage](https://codecov.io/gh/authwerk/authwerk/graph/badge.svg)](https://codecov.io/gh/authwerk/authwerk)
+[![CI](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml)
+[![Mutation testing](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/mutation.yml)
+[![Security](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/security.yml)
+[![Coverage](https://codecov.io/gh/sritterkh/php-oauth-oidc/graph/badge.svg)](https://codecov.io/gh/sritterkh/php-oauth-oidc)
 [![PHPStan](https://img.shields.io/badge/PHPStan-level%20max-brightgreen.svg)](phpstan.neon.dist)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%208.4-777bb4.svg?logo=php&logoColor=white)](composer.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > [!IMPORTANT]
-> Authwerk is in early development (milestone M2 completed: OpenID Connect relying party). APIs are not stable yet and
+> This project is in early development (milestone M2 completed: OpenID Connect relying party). APIs are not stable yet and
 > nothing has been released. See the [roadmap](#roadmap).
 
-## Why Authwerk?
+## Why?
 
 PHP lacks a complete, maintained implementation of modern OAuth and OpenID Connect. Existing libraries cover small
-subsets of the standards, lag behind current security best practice, or are tied to a single framework. Authwerk aims
+subsets of the standards, lag behind current security best practice, or are tied to a single framework. This project aims
 to change that:
 
 - **Complete** — OAuth 2.0/2.1 including PKCE, PAR, JAR, DPoP, mTLS, RAR, Token Exchange, Device Flow and Step-up;
@@ -25,7 +25,7 @@ to change that:
 - **Secure by default** — a baseline profile based on [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) is always
   active. Security profiles such as OAuth 2.1 and FAPI 2.0 restrict the configuration and are verified at build time and
   at runtime. Profiles are extensible.
-- **Framework-agnostic** — only PSR interfaces. Your framework does routing, sessions and user management; Authwerk does
+- **Framework-agnostic** — only PSR interfaces. Your framework does routing, sessions and user management; these libraries do
   the protocol. Any number of independently configured clients can run in one application.
 - **Verified** — every validation rule is traceable to its specification section and tested, with conformance testing
   against the OpenID Foundation suite as a goal.
@@ -55,14 +55,14 @@ A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](ex
 
 | Package | Description | Version |
 |---|---|---|
-| [`authwerk/jose`](packages/jose) | Backend-independent JOSE contracts: JWK, JWS, JWE, algorithm policies, key selection | [![Packagist](https://img.shields.io/packagist/v/authwerk/jose.svg)](https://packagist.org/packages/authwerk/jose) |
-| [`authwerk/jose-web-token`](packages/jose-web-token) | JOSE backend based on [web-token/jwt-library](https://github.com/web-token/jwt-framework) | [![Packagist](https://img.shields.io/packagist/v/authwerk/jose-web-token.svg)](https://packagist.org/packages/authwerk/jose-web-token) |
-| [`authwerk/oauth-client`](packages/oauth-client) | OAuth 2.x client: authorization code + PKCE, metadata, `private_key_jwt`, RFC 9207, revocation, introspection, security profiles | [![Packagist](https://img.shields.io/packagist/v/authwerk/oauth-client.svg)](https://packagist.org/packages/authwerk/oauth-client) |
-| [`authwerk/openid-connect`](packages/openid-connect) | OpenID Connect relying party: complete ID token validation, UserInfo, claims, `prompt=create`, EAP ACR | [![Packagist](https://img.shields.io/packagist/v/authwerk/openid-connect.svg)](https://packagist.org/packages/authwerk/openid-connect) |
-| [`authwerk/test-kit`](packages/test-kit) | In-process OpenID Provider and test doubles for end-to-end tests | [![Packagist](https://img.shields.io/packagist/v/authwerk/test-kit.svg)](https://packagist.org/packages/authwerk/test-kit) |
-| [`authwerk/typo3`](packages/typo3) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/authwerk/typo3.svg)](https://packagist.org/packages/authwerk/typo3) |
-| `authwerk/symfony-bundle` | Symfony bundle | planned (I2) |
-| `authwerk/wordpress` | WordPress plugin | planned (I3) |
+| [`sritterkh/jose`](packages/jose) | Backend-independent JOSE contracts: JWK, JWS, JWE, algorithm policies, key selection | [![Packagist](https://img.shields.io/packagist/v/sritterkh/jose.svg)](https://packagist.org/packages/sritterkh/jose) |
+| [`sritterkh/jose-web-token`](packages/jose-web-token) | JOSE backend based on [web-token/jwt-library](https://github.com/web-token/jwt-framework) | [![Packagist](https://img.shields.io/packagist/v/sritterkh/jose-web-token.svg)](https://packagist.org/packages/sritterkh/jose-web-token) |
+| [`sritterkh/oauth-client`](packages/oauth-client) | OAuth 2.x client: authorization code + PKCE, metadata, `private_key_jwt`, RFC 9207, revocation, introspection, security profiles | [![Packagist](https://img.shields.io/packagist/v/sritterkh/oauth-client.svg)](https://packagist.org/packages/sritterkh/oauth-client) |
+| [`sritterkh/openid-connect`](packages/openid-connect) | OpenID Connect relying party: complete ID token validation, UserInfo, claims, `prompt=create`, EAP ACR | [![Packagist](https://img.shields.io/packagist/v/sritterkh/openid-connect.svg)](https://packagist.org/packages/sritterkh/openid-connect) |
+| [`sritterkh/oauth-test-kit`](packages/oauth-test-kit) | In-process OpenID Provider and test doubles for end-to-end tests | [![Packagist](https://img.shields.io/packagist/v/sritterkh/oauth-test-kit.svg)](https://packagist.org/packages/sritterkh/oauth-test-kit) |
+| [`sritterkh/typo3-oidcauth`](packages/typo3-oidcauth) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/sritterkh/typo3-oidcauth.svg)](https://packagist.org/packages/sritterkh/typo3-oidcauth) |
+| `sritterkh/symfony-bundle` | Symfony bundle | planned (I2) |
+| `sritterkh/wordpress` | WordPress plugin | planned (I3) |
 
 All packages are developed in this monorepository and published as read-only split repositories.
 
@@ -102,4 +102,4 @@ Please do not report vulnerabilities in public issues. See [SECURITY.md](SECURIT
 
 ## License
 
-Authwerk is released under the [MIT License](LICENSE).
+All packages are released under the [MIT License](LICENSE).

@@ -11,8 +11,8 @@ body:
     attributes:
       label: Package
       options:
-        - authwerk/jose
-        - authwerk/jose-web-token
+        - sritterkh/jose
+        - sritterkh/jose-web-token
         - other / not sure
     validations:
       required: true

@@ -1,8 +1,0 @@
-<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
-<div id="viewhelpers">
-<authwerk:loginProviders as="list" returnUrl="/account"><f:for each="{list}" as="provider"><a class="vh-login" href="{provider.url}">{provider.label}</a></f:for></authwerk:loginProviders>
-<span class="vh-satisfied">{f:if(condition: '{authwerk:stepUp.satisfied(acr: \'phr\')}', then: 'yes', else: 'no')}</span>
-<a class="vh-stepup" href="{authwerk:stepUp.url(acr: 'phr', maxAge: 300, returnUrl: '/secure')}">step-up</a>
-<a class="vh-action" href="{authwerk:account.actionUrl(name: 'UPDATE_PASSWORD', returnUrl: '/account')}">password</a>
-</div>
-</html>

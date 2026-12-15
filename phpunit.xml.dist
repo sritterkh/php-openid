@@ -25,18 +25,18 @@
         <testsuite name="openid-connect">
             <directory>packages/openid-connect/tests</directory>
         </testsuite>
-        <testsuite name="test-kit">
-            <directory>packages/test-kit/tests</directory>
+        <testsuite name="oauth-test-kit">
+            <directory>packages/oauth-test-kit/tests</directory>
         </testsuite>
-        <testsuite name="typo3">
-            <directory>packages/typo3/Tests/Unit</directory>
+        <testsuite name="typo3-oidcauth">
+            <directory>packages/typo3-oidcauth/Tests/Unit</directory>
         </testsuite>
     </testsuites>
 
     <source>
         <include>
             <directory>packages/*/src</directory>
-            <directory>packages/typo3/Classes</directory>
+            <directory>packages/typo3-oidcauth/Classes</directory>
         </include>
     </source>
 </phpunit>

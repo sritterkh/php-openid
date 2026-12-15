@@ -4,7 +4,7 @@ name: Release TYPO3 extension
 #
 # Required configuration (repository settings):
 #   - variable TER_PUBLISH: "true" to enable publishing
-#   - secret TYPO3_API_TOKEN: TER access token with the scopes "extension:publish" for the extension key "authwerk"
+#   - secret TYPO3_API_TOKEN: TER access token with the scopes "extension:publish" for the extension key "oidcauth"
 # Composer users receive the release through the split repository and Packagist (see split.yml).
 
 on:
@@ -28,7 +28,7 @@ jobs:
     environment: ter
     defaults:
       run:
-        working-directory: packages/typo3
+        working-directory: packages/typo3-oidcauth
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,4 +63,4 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           tailor set-version "$VERSION"
-          tailor ter:publish --comment "Release $VERSION — see https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG" "$VERSION" authwerk
+          tailor ter:publish --comment "Release $VERSION — see https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG" "$VERSION" oidcauth

@@ -9,11 +9,11 @@ parameters:
         - packages/oauth-client/tests
         - packages/openid-connect/src
         - packages/openid-connect/tests
-        - packages/test-kit/src
-        - packages/test-kit/tests
-        - packages/typo3/Classes
-        - packages/typo3/Configuration
-        - packages/typo3/Tests
+        - packages/oauth-test-kit/src
+        - packages/oauth-test-kit/tests
+        - packages/typo3-oidcauth/Classes
+        - packages/typo3-oidcauth/Configuration
+        - packages/typo3-oidcauth/Tests
     tmpDir: build/phpstan
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true

@@ -1,0 +1,4 @@
+name: oidcauth-test/page
+label: 'OIDC Auth tests: page rendering'
+dependencies:
+  - oidcauth/frontend

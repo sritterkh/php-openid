@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sritterkh\OidcAuth\Backend;
+
+use Psr\Http\Message\ServerRequestInterface;
+use Sritterkh\OidcAuth\Configuration\LoginContext;
+use Sritterkh\OidcAuth\Configuration\ProviderDefinition;
+use Sritterkh\OidcAuth\Http\FrontendLoginEndpoint;
+use Sritterkh\OidcAuth\Http\FrontendPaths;
+use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Routing\BackendEntryPointResolver;
+use TYPO3\CMS\Core\Site\SiteFinder;
+
+/**
+ * The redirect URIs to register at a provider: one per site offering it, and one for the backend.
+ */
+final class RedirectUris
+{
+    public function __construct(
+        private readonly SiteFinder $sites,
+        private readonly FrontendPaths $paths,
+        private readonly BackendEntryPointResolver $entryPoint,
+    ) {}
+
+    /**
+     * @param ServerRequestInterface|null $request the current request (host of relative site bases); null on the CLI
+     *
+     * @return list<array{context: string, label: string, uri: string}>
+     */
+    public function forProvider(ProviderDefinition $provider, ?ServerRequestInterface $request): array
+    {
+        $uris = [];
+        $hostRequest = $request;
+        foreach ($this->sites->getAllSites() as $site) {
+            $siteRequest = $request ?? self::requestFor((string) $site->getBase());
+            $hostRequest ??= $siteRequest;
+            if (!FrontendLoginEndpoint::isAvailable($provider, $site)) {
+                continue;
+            }
+            if ($siteRequest !== null) {
+                $uris[] = ['context' => LoginContext::Frontend->value, 'label' => $site->getIdentifier(), 'uri' => $this->paths->redirectUri($siteRequest, $site, $provider)];
+            }
+        }
+
+        if ($provider->supports(LoginContext::Backend)) {
+            // On the CLI, the host of the first site with an absolute base stands in for the backend's host.
+            if ($hostRequest !== null) {
+                $uris[] = ['context' => LoginContext::Backend->value, 'label' => 'Backend', 'uri' => (string) $this->entryPoint->getUriFromRequest($hostRequest, '/oidcauth/' . $provider->identifier . '/callback')];
+            }
+        }
+
+        return $uris;
+    }
+
+    private static function requestFor(string $url): ?ServerRequestInterface
+    {
+        $parts = parse_url($url);
+        if (!\is_array($parts) || !isset($parts['host'])) {
+            return null;
+        }
+        $https = ($parts['scheme'] ?? 'https') === 'https';
+
+        return new ServerRequest($url, 'GET', null, [], ['HTTP_HOST' => $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : ''), 'HTTPS' => $https ? 'on' : 'off', 'SCRIPT_NAME' => '/index.php']);
+    }
+}

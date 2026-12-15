@@ -1,6 +1,6 @@
 {
-    "name": "authwerk/authwerk",
-    "description": "Monorepo of Authwerk: standards-compliant OAuth 2.x and OpenID Connect client libraries and framework integrations for PHP.",
+    "name": "sritterkh/php-oauth-oidc",
+    "description": "Monorepo of standards-compliant OAuth 2.x and OpenID Connect client libraries and framework integrations for PHP.",
     "license": "MIT",
     "type": "project",
     "keywords": [
@@ -13,8 +13,8 @@
     ],
     "authors": [
         {
-            "name": "Authwerk contributors",
-            "homepage": "https://github.com/authwerk/authwerk/graphs/contributors"
+            "name": "php-oauth-oidc contributors",
+            "homepage": "https://github.com/sritterkh/php-oauth-oidc/graphs/contributors"
         }
     ],
     "require": {
@@ -48,32 +48,32 @@
         "typo3/testing-framework": "^9.7"
     },
     "replace": {
-        "authwerk/jose": "self.version",
-        "authwerk/jose-web-token": "self.version",
-        "authwerk/oauth-client": "self.version",
-        "authwerk/openid-connect": "self.version",
-        "authwerk/test-kit": "self.version"
+        "sritterkh/jose": "self.version",
+        "sritterkh/jose-web-token": "self.version",
+        "sritterkh/oauth-client": "self.version",
+        "sritterkh/openid-connect": "self.version",
+        "sritterkh/oauth-test-kit": "self.version"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
     "autoload": {
         "psr-4": {
-            "Authwerk\\Jose\\": "packages/jose/src/",
-            "Authwerk\\Jose\\WebToken\\": "packages/jose-web-token/src/",
-            "Authwerk\\OAuth\\": "packages/oauth-client/src/",
-            "Authwerk\\OpenIdConnect\\": "packages/openid-connect/src/",
-            "Authwerk\\TestKit\\": "packages/test-kit/src/",
-            "Authwerk\\Typo3\\": "packages/typo3/Classes/"
+            "Sritterkh\\Jose\\": "packages/jose/src/",
+            "Sritterkh\\Jose\\WebToken\\": "packages/jose-web-token/src/",
+            "Sritterkh\\OAuth\\": "packages/oauth-client/src/",
+            "Sritterkh\\OpenIdConnect\\": "packages/openid-connect/src/",
+            "Sritterkh\\OAuthTestKit\\": "packages/oauth-test-kit/src/",
+            "Sritterkh\\OidcAuth\\": "packages/typo3-oidcauth/Classes/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Authwerk\\Jose\\Tests\\": "packages/jose/tests/",
-            "Authwerk\\Jose\\WebToken\\Tests\\": "packages/jose-web-token/tests/",
-            "Authwerk\\OAuth\\Tests\\": "packages/oauth-client/tests/",
-            "Authwerk\\OpenIdConnect\\Tests\\": "packages/openid-connect/tests/",
-            "Authwerk\\TestKit\\Tests\\": "packages/test-kit/tests/",
-            "Authwerk\\Typo3\\Tests\\": "packages/typo3/Tests/"
+            "Sritterkh\\Jose\\Tests\\": "packages/jose/tests/",
+            "Sritterkh\\Jose\\WebToken\\Tests\\": "packages/jose-web-token/tests/",
+            "Sritterkh\\OAuth\\Tests\\": "packages/oauth-client/tests/",
+            "Sritterkh\\OpenIdConnect\\Tests\\": "packages/openid-connect/tests/",
+            "Sritterkh\\OAuthTestKit\\Tests\\": "packages/oauth-test-kit/tests/",
+            "Sritterkh\\OidcAuth\\Tests\\": "packages/typo3-oidcauth/Tests/"
         }
     },
     "config": {

@@ -1,0 +1,13 @@
+page = PAGE
+page.10 = CONTENT
+page.10 {
+    table = tt_content
+    select.orderBy = sorting
+}
+
+tt_content = CASE
+tt_content.key.field = CType
+
+# Renders the OIDC Auth view helpers.
+tt_content.oidcauth_test = FLUIDTEMPLATE
+tt_content.oidcauth_test.file = EXT:oidcauth_test/Resources/Private/Templates/ViewHelpers.html

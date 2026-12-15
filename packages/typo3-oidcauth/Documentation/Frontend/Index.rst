@@ -1,0 +1,103 @@
+..  _frontend:
+
+==============
+Frontend login
+==============
+
+..  _frontend-site-set:
+
+Enable the login on a site
+==========================
+
+Add the site set :guilabel:`OIDC Auth: OpenID Connect frontend login` to the
+site. The login is opt-in per site; the setting
+:confval:`oidcauth.frontend.providers <site-providers>` limits it to some
+providers.
+
+..  _frontend-endpoints:
+
+Endpoints
+=========
+
+The endpoints live below the base of the site's default language. Their path
+segment is `_oidcauth` by default and :confval:`configurable
+<oidcauth-frontendpathsegment>`.
+
+..  list-table::
+    :header-rows: 1
+
+    *   -   Endpoint
+        -   Purpose
+    *   -   :samp:`_oidcauth/{provider}/login?return_url=/account`
+        -   Starts the login. `register=1` asks the provider for sign-up
+            (`prompt=create`).
+    *   -   :samp:`_oidcauth/{provider}/callback`
+        -   The redirect URI to register at the provider; one per site, used
+            for all flows.
+    *   -   :samp:`_oidcauth/{provider}/initiate`
+        -   Login initiated by the provider (`initiate_login_uri`).
+    *   -   :samp:`_oidcauth/{provider}/stepup`
+        -   :ref:`Step-up <developer-step-up>` for the signed-in user.
+    *   -   :samp:`_oidcauth/{provider}/action`
+        -   :ref:`Account action <developer-account-actions>` for the signed-in
+            user.
+
+Return URLs must point to the same host; other values are replaced by the site
+base, so the login cannot be abused as an open redirect.
+
+..  _frontend-content-element:
+
+Content element
+===============
+
+The content element :guilabel:`Login with OpenID Connect` shows a button per
+provider. Signed-in users see the account actions of their provider (if
+supported) and a logout link. Override the template with the site setting
+:confval:`oidcauth.frontend.templateRootPath <site-templaterootpath>`.
+
+..  _frontend-view-helpers:
+
+View helpers
+============
+
+The namespace `oidcauth` is registered globally.
+
+..  code-block:: html
+    :caption: Custom login buttons
+
+    <oidcauth:loginProviders as="providers" returnUrl="/account">
+        <f:for each="{providers}" as="provider">
+            <a href="{provider.url}" class="btn btn-{provider.type}">{provider.label}</a>
+        </f:for>
+    </oidcauth:loginProviders>
+
+Each provider has `identifier`, `label`, `title`, `type`, `url` and
+`registerUrl`. See :ref:`developer` for the step-up and account action view
+helpers.
+
+..  _frontend-errors:
+
+Error codes
+===========
+
+After a failed login, the user returns to the return URL with
+`oidcauth_error`:
+
+`user_not_linked`
+    The account is not linked to a TYPO3 user, and the provider does not
+    create users.
+
+`user_disabled`
+    The TYPO3 user is disabled or not active.
+
+`provisioning_not_allowed`
+    No storage folder for new frontend users is configured.
+
+`protocol.access_denied`
+    The user cancelled or the provider denied the login.
+
+`transaction.not_found`, `transaction.expired`
+    The login was started in another browser or took too long.
+
+`security.*`
+    The response failed validation; details are logged.

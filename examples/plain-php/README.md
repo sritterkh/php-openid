@@ -1,7 +1,7 @@
-# Authwerk example: plain PHP
+# OAuth/OpenID Connect example: plain PHP
 
 A framework-free application showing login, registration (`prompt=create`), callback, claims, token refresh, local
-logout and the security assessment with `authwerk/openid-connect`. About 120 lines in `public/index.php` and
+logout and the security assessment with `sritterkh/openid-connect`. About 120 lines in `public/index.php` and
 `bootstrap.php`.
 
 ## Run with Keycloak
@@ -14,9 +14,9 @@ docker compose up --build
 Open <http://localhost:8080> and sign in as `alice` / `alice`. The Keycloak admin console is at
 <http://localhost:8081> (`admin` / `admin`).
 
-The realm in `keycloak/realm-authwerk.json` registers the client for `client_secret_jwt` with PKCE (S256). Authwerk
+The realm in `keycloak/realm-example.json` registers the client for `client_secret_jwt` with PKCE (S256). The client
 negotiates this method automatically from the client secret, and Keycloak includes `iss` in authorization responses
-(RFC 9207), which Authwerk then requires. The page "Security assessment" shows what was negotiated and how the setup
+(RFC 9207), which the client then requires. The page "Security assessment" shows what was negotiated and how the setup
 is rated.
 
 ## Run against another provider

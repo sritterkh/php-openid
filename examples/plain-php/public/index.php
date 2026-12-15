@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Authwerk\OAuth\Exception\AuthwerkException;
-use Authwerk\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
-use Authwerk\OAuth\Token\TokenSet;
-use Authwerk\OpenIdConnect\AuthenticationResult;
-use Authwerk\OpenIdConnect\IdToken\IdToken;
-use Authwerk\OpenIdConnect\RelyingParty;
-use Authwerk\OpenIdConnect\Request\AuthenticationRequest;
+use Sritterkh\OAuth\Exception\OAuthException;
+use Sritterkh\OAuth\Grant\AuthorizationCode\ArrayTransactionStore;
+use Sritterkh\OAuth\Token\TokenSet;
+use Sritterkh\OpenIdConnect\AuthenticationResult;
+use Sritterkh\OpenIdConnect\IdToken\IdToken;
+use Sritterkh\OpenIdConnect\RelyingParty;
+use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7Server\ServerRequestCreator;
 
@@ -34,7 +34,7 @@ $redirect = static function (string $url): never {
 };
 $page = static function (string $title, string $body): never {
     echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">',
-        '<title>', htmlspecialchars($title), ' – Authwerk example</title>',
+        '<title>', htmlspecialchars($title), ' – OAuth/OpenID Connect example</title>',
         '<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}pre{background:#f4f4f4;padding:1rem;overflow:auto}a.button{display:inline-block;padding:.5rem 1rem;border:1px solid #333;border-radius:.3rem;text-decoration:none;margin-right:.5rem}</style>',
         '<h1>', htmlspecialchars($title), '</h1>', $body;
     exit;
@@ -89,14 +89,14 @@ try {
         default:
             $user = $_SESSION['user'] ?? null;
             if ($user === null) {
-                $page('Authwerk example', '<p>You are not signed in.</p><p><a class="button" href="/login">Sign in</a><a class="button" href="/register">Create account</a><a class="button" href="/security">Security assessment</a></p>');
+                $page('OAuth/OpenID Connect example', '<p>You are not signed in.</p><p><a class="button" href="/login">Sign in</a><a class="button" href="/register">Create account</a><a class="button" href="/security">Security assessment</a></p>');
             }
             $page('Hello ' . ($user['claims']['name'] ?? $user['claims']['sub'] ?? ''), '<p><a class="button" href="/refresh">Refresh tokens</a><a class="button" href="/logout">Sign out</a><a class="button" href="/security">Security assessment</a></p>'
                 . '<h2>Claims</h2><pre>' . $e($user['claims']) . '</pre><h2>Session binding</h2><pre>' . $e($user['session']) . '</pre>'
                 . '<h2>Tokens</h2><p>Access token expires at ' . $e(date(DATE_ATOM, (int) $user['tokens']['expires_at'])) . '.</p>');
     }
-} catch (AuthwerkException $exception) {
-    error_log(sprintf('[authwerk] %s %s', $exception->getMessage(), json_encode($exception->context())));
+} catch (OAuthException $exception) {
+    error_log(sprintf('[oauth] %s %s', $exception->getMessage(), json_encode($exception->context())));
     http_response_code($exception->isUserFacing() ? 400 : 500);
     $page('Sign-in failed', '<p>' . $e($exception->publicMessage()) . '</p><p><small>Error code: ' . $e($exception->errorCode()->value) . '</small></p><p><a href="/">Back</a></p>');
 }

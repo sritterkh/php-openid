@@ -1,10 +1,10 @@
-# Authwerk – Architekturkonzept
+# OAuth 2.x und OpenID Connect für PHP – Architekturkonzept
 
 > Status: **Abgestimmt (2026-12-14)** · Sprache: Deutsch (wird bei Übernahme in die Projektdokumentation / ADRs ins Englische überführt)
 
 ## 1. Ziel und Abgrenzung
 
-Authwerk ist eine Sammlung von PHP-Bibliotheken, mit der sich OAuth 2.x und OpenID Connect **vollständig und nach aktuellen
+Dieses Projekt ist eine Sammlung von PHP-Bibliotheken, mit der sich OAuth 2.x und OpenID Connect **vollständig und nach aktuellen
 Best Practices** in beliebige PHP-Anwendungen integrieren lassen. Die Bibliotheken implementieren und testen die Protokolle;
 HTTP-Terminierung, Routing, Sessions, Benutzerverwaltung und UI bleiben Aufgabe des einbettenden Frameworks.
 
@@ -23,7 +23,7 @@ HTTP-Terminierung, Routing, Sessions, Benutzerverwaltung und UI bleiben Aufgabe 
 6. **Spezifikations-Rückverfolgbarkeit** – jede Validierungsregel ist mit Spezifikation und Abschnitt annotiert und
    getestet; daraus wird eine Compliance-Matrix generiert.
 
-**Fokus:** Authwerk ist ein **Client**, der **echte Benutzer authentifiziert** und mit den dabei erhaltenen Tokens arbeitet.
+**Fokus:** Das Projekt ist ein **Client**, der **echte Benutzer authentifiziert** und mit den dabei erhaltenen Tokens arbeitet.
 
 **Nicht im Umfang (vorerst):**
 - Authorization-Server-Funktionalität
@@ -38,7 +38,7 @@ Alle Punkte lassen sich später über den Erweiterungsmechanismus (Abschnitt 5.2
 
 ## 2. Unterstützte Spezifikationen
 
-### OAuth-Schicht (`authwerk/oauth-client`)
+### OAuth-Schicht (`sritterkh/oauth-client`)
 
 | Spezifikation | Inhalt | Modul |
 |---|---|---|
@@ -66,7 +66,7 @@ die Spezifikation ist deshalb nicht Teil der Client-Bibliothek. Von RFC 9470 (St
 Eine `insufficient_user_authentication`-Challenge einer aufgerufenen API wird erkannt und in einen neuen
 Authorization Request mit den geforderten `acr_values`/`max_age` übersetzt.
 
-### OpenID-Connect-Schicht (`authwerk/openid-connect`)
+### OpenID-Connect-Schicht (`sritterkh/openid-connect`)
 
 | Spezifikation | Inhalt |
 |---|---|
@@ -91,17 +91,17 @@ Release festgelegt).
 Alle Pakete werden gemeinsam versioniert (Modell Symfony).
 
 ```
-authwerk/
+oauth/
 ├── packages/
-│   ├── jose/                  authwerk/jose              JOSE-Interfaces und Value Objects, keine Abhängigkeiten
-│   ├── jose-web-token/        authwerk/jose-web-token    Adapter auf web-token/jwt-framework
-│   ├── oauth-client/          authwerk/oauth-client      OAuth 2.x Client
-│   ├── openid-connect/        authwerk/openid-connect    OIDC Relying Party
-│   ├── integration-kit/       authwerk/integration-kit   Gemeinsame Bausteine für Framework-Integrationen
-│   ├── test-kit/              authwerk/test-kit          Fake Authorization Server, Fixtures, Key-Generatoren für Integrations-Tests
-│   ├── symfony-bundle/        authwerk/symfony-bundle
-│   ├── typo3/                 authwerk/typo3             TYPO3-Extension (Extension Key: authwerk)
-│   └── wordpress/             authwerk/wordpress         WordPress-Plugin (scoped Build)
+│   ├── jose/                  sritterkh/jose              JOSE-Interfaces und Value Objects, keine Abhängigkeiten
+│   ├── jose-web-token/        sritterkh/jose-web-token    Adapter auf web-token/jwt-framework
+│   ├── oauth-client/          sritterkh/oauth-client      OAuth 2.x Client
+│   ├── openid-connect/        sritterkh/openid-connect    OIDC Relying Party
+│   ├── integration-kit/       sritterkh/integration-kit   Gemeinsame Bausteine für Framework-Integrationen
+│   ├── test-kit/              sritterkh/oauth-test-kit          Fake Authorization Server, Fixtures, Key-Generatoren für Integrations-Tests
+│   ├── symfony-bundle/        sritterkh/symfony-bundle
+│   ├── typo3/                 sritterkh/typo3-oidcauth             TYPO3-Extension (Extension Key: oauth)
+│   └── wordpress/             sritterkh/wordpress         WordPress-Plugin (scoped Build)
 ├── examples/
 │   ├── plain-php/             Minimalbeispiel ohne Framework (php -S)
 │   ├── multi-client/          Zwei IdPs parallel
@@ -113,11 +113,11 @@ authwerk/
 
 ```mermaid
 graph TD
-    jose[authwerk/jose]
-    jwt[authwerk/jose-web-token] --> jose
-    oauth[authwerk/oauth-client] --> jose
-    oidc[authwerk/openid-connect] --> oauth
-    kit[authwerk/integration-kit] --> oidc
+    jose[sritterkh/jose]
+    jwt[sritterkh/jose-web-token] --> jose
+    oauth[sritterkh/oauth-client] --> jose
+    oidc[sritterkh/openid-connect] --> oauth
+    kit[sritterkh/integration-kit] --> oidc
     sf[symfony-bundle] --> kit
     t3[typo3] --> kit
     wp[wordpress] --> kit
@@ -162,17 +162,17 @@ gemeinsam genutztem Cache-Backend nie überschneiden.
 ### 4.1 Konfiguration per Builder
 
 ```php
-use Authwerk\OAuth\ClientAuth\PrivateKeyJwt;
-use Authwerk\OAuth\Extension\{Dpop, PushedAuthorizationRequests};
-use Authwerk\OAuth\Key\KeyReference;
-use Authwerk\OAuth\Profile\Profiles;
-use Authwerk\OpenIdConnect\RelyingParty;
-use Authwerk\OpenIdConnect\RelyingPartyConfiguration;
+use Sritterkh\OAuth\ClientAuth\PrivateKeyJwt;
+use Sritterkh\OAuth\Extension\{Dpop, PushedAuthorizationRequests};
+use Sritterkh\OAuth\Key\KeyReference;
+use Sritterkh\OAuth\Profile\Profiles;
+use Sritterkh\OpenIdConnect\RelyingParty;
+use Sritterkh\OpenIdConnect\RelyingPartyConfiguration;
 
 $config = RelyingPartyConfiguration::builder('frontend')
     ->issuer('https://id.example.com/realms/main')          // Discovery (OIDC Discovery / RFC 8414)
     ->clientId('website-frontend')
-    ->clientAuthentication(new PrivateKeyJwt(KeyReference::file('/etc/authwerk/frontend.jwk')))
+    ->clientAuthentication(new PrivateKeyJwt(KeyReference::file('/etc/oidcauth/frontend.jwk')))
     ->redirectUri('https://www.example.com/auth/callback')
     ->postLogoutRedirectUri('https://www.example.com/')
     ->backChannelLogoutUri('https://www.example.com/auth/backchannel-logout')
@@ -194,7 +194,7 @@ $config = RelyingPartyConfiguration::fromArray('frontend', [
     'issuer'   => 'https://id.example.com/realms/main',
     'client'   => [
         'id'             => 'website-frontend',
-        'authentication' => ['method' => 'private_key_jwt', 'key' => 'file:///etc/authwerk/frontend.jwk'],
+        'authentication' => ['method' => 'private_key_jwt', 'key' => 'file:///etc/oidcauth/frontend.jwk'],
     ],
     'redirect_uri' => 'https://www.example.com/auth/callback',
     'profiles'     => ['fapi2-security'],
@@ -227,7 +227,7 @@ des Clients liefert `$rp->publicJwks()`, damit das Framework einen `jwks_uri` be
 ### 5.1 Namespaces
 
 ```
-Authwerk\OAuth\
+Sritterkh\OAuth\
 ├── Client\            OAuthClient (Fassade), ClientConfiguration, Builder
 ├── Metadata\          AuthorizationServerMetadata, MetadataResolver (Discovery, Static, Cached)
 ├── Grant\             AuthorizationCode, RefreshToken, ClientCredentials, DeviceCode, TokenExchange, JwtBearer
@@ -243,7 +243,7 @@ Authwerk\OAuth\
 ├── Http\              Environment, Transport (Request-Bau, Antwort-Parsing, DPoP-Nonce-Retry)
 └── Exception\
 
-Authwerk\OpenIdConnect\
+Sritterkh\OpenIdConnect\
 ├── RelyingParty, RelyingPartyConfiguration
 ├── Discovery\         ProviderMetadata, WebFinger
 ├── IdToken\           IdToken, IdTokenValidator (Core §3.1.3.7 vollständig)
@@ -341,7 +341,7 @@ PSR-7 `ServerRequestInterface` an den passenden Handler.
 sequenceDiagram
     participant B as Browser
     participant F as Framework
-    participant L as Authwerk
+    participant L as php-oauth-oidc
     participant OP as OpenID Provider
     B->>F: GET /login
     F->>L: authorize(AuthenticationRequest)
@@ -364,14 +364,14 @@ sequenceDiagram
 ### 7.1 Exceptions als primärer Vertrag
 
 Alle Methoden der Kernbibliotheken werfen bei Fehlern typisierte Exceptions. Alle implementieren das Marker-Interface
-`Authwerk\OAuth\Exception\AuthwerkException` und liefern:
+`Sritterkh\OAuth\Exception\OAuthException` und liefern:
 
 - `errorCode(): ErrorCode` – stabiler, maschinenlesbarer Enum (Teil der BC-Zusage)
 - `isUserFacing(): bool` und `publicMessage(): string` – was gefahrlos dem Endnutzer gezeigt werden darf
 - `context(): array` – Details fürs Logging (nie Tokens oder Secrets)
 
 ```
-AuthwerkException (Interface)
+OAuthException (Interface)
 ├── ConfigurationException
 │   ├── ProfileViolationException        Liste aller Verstöße, nicht nur des ersten
 │   └── ProviderIncompatibleException    z. B. FAPI verlangt PAR, OP bietet keinen PAR-Endpoint
@@ -394,13 +394,13 @@ Ergebnis-Objekte bzw. intern behandelt, nicht als Exceptions.
 
 ### 7.2 Registrierbare Fehlerfunktion für Endpunkte
 
-Für die Endpunkt-Handler bietet `authwerk/integration-kit` einen `EndpointDispatcher`, der Exceptions an eine vom
+Für die Endpunkt-Handler bietet `sritterkh/integration-kit` einen `EndpointDispatcher`, der Exceptions an eine vom
 Framework registrierte Funktion übergibt und deren Ergebnis zurückgibt. So bleibt die Kern-API typsicher, und Frameworks,
 die nicht exception-zentriert arbeiten (WordPress mit `WP_Error`), bekommen ihr natives Format.
 
 ```php
 $dispatcher = new EndpointDispatcher(
-    onError: fn (AuthwerkException $e, ServerRequestInterface $r) => new WP_Error($e->errorCode()->value, $e->publicMessage()),
+    onError: fn (OAuthException $e, ServerRequestInterface $r) => new WP_Error($e->errorCode()->value, $e->publicMessage()),
 );
 
 $response = $dispatcher->callback($rp, $request, $store,
@@ -554,13 +554,13 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
 2. **Symfony**
 3. **WordPress**
 
-Gemeinsame Bausteine liegen in `authwerk/integration-kit`: `EndpointDispatcher`, Claim-Mapping-Regeln (Claim →
+Gemeinsame Bausteine liegen in `sritterkh/integration-kit`: `EndpointDispatcher`, Claim-Mapping-Regeln (Claim →
 Benutzerfeld, Gruppen → Rollen), Basisklassen für `TransactionStore` und Session-Bindung, JSON-Schema für Formular-UIs.
 
 | | TYPO3 (FE + BE) | Symfony | WordPress |
 |---|---|---|---|
 | Versionen | 13 LTS, 14 | 6.4 LTS, 7.x | 6.x |
-| Konfiguration | Site Sets und Site-Config (FE), Records bzw. Extension-Config (BE) | Bundle-Config (`authwerk.clients.<name>`) | Einstellungsseite, mehrere Provider |
+| Konfiguration | Site Sets und Site-Config (FE), Records bzw. Extension-Config (BE) | Bundle-Config (`oauth.clients.<name>`) | Einstellungsseite, mehrere Provider |
 | Login | Authentication-Service + Backend-`LoginProvider` | Security-Authenticator | `authenticate`-Filter |
 | Endpunkte | PSR-15-Middleware | Route-Loader | Rewrite-Rules / REST-Routes |
 | HTTP | Guzzle aus dem Core (PSR-18) | Symfony HttpClient (PSR-18, mTLS) | eigener scoped HTTP-Client oder `wp_remote_*`-Adapter |
@@ -586,7 +586,7 @@ das jeweilige Ökosystem haben. Konkret heißt das:
   Upgrade-Guide und Troubleshooting.
 - **Barrierefreiheit und i18n:** Alle Oberflächen und Meldungen mindestens auf Deutsch und Englisch, Formulare nach WCAG 2.2.
 
-### 11.3 TYPO3-Extension (`authwerk/typo3`, Extension Key `authwerk`)
+### 11.3 TYPO3-Extension (`sritterkh/typo3-oidcauth`, Extension Key `oauth`)
 
 **Entscheidungen:** TYPO3 13 LTS und 14; Provider als Datensätze mit eigenem Backend-Modul **und** zusätzlich
 nur lesbar „as code“; Benutzeranlage pro Provider konfigurierbar; OIDC-Login im Backend neben dem Passwort-Login, der
@@ -596,9 +596,9 @@ global oder pro Benutzergruppe abschaltbar ist; PAR wird unterstützt (ausgehand
 
 | Quelle | Inhalt | Bearbeitung |
 |---|---|---|
-| Tabelle `tx_authwerk_provider` (Root-Ebene) | Issuer, Client-ID, Authentifizierung (Standard `auto`), Secret/Schlüssel, Profile, Sicherheitseinstellungen, Scopes, Kontext (Frontend/Backend/beides), Provisioning, Claim- und Gruppen-Mapping, Button-Beschriftung | Backend-Modul „Authwerk“ (FormEngine) |
-| `config/system/authwerk.yaml` (Pfad konfigurierbar) | dieselben Provider im Array-Schema von `openid-connect` plus TYPO3-Schlüssel | nur lesbar, im Modul als „as code“ gekennzeichnet |
-| Site Set `authwerk/frontend` | welche Provider eine Site im Frontend anbietet, Zielseiten nach Login/Logout | Site-Settings-Editor |
+| Tabelle `tx_oidcauth_provider` (Root-Ebene) | Issuer, Client-ID, Authentifizierung (Standard `auto`), Secret/Schlüssel, Profile, Sicherheitseinstellungen, Scopes, Kontext (Frontend/Backend/beides), Provisioning, Claim- und Gruppen-Mapping, Button-Beschriftung | Backend-Modul „php-oauth-oidc“ (FormEngine) |
+| `config/system/oidcauth.yaml` (Pfad konfigurierbar) | dieselben Provider im Array-Schema von `openid-connect` plus TYPO3-Schlüssel | nur lesbar, im Modul als „as code“ gekennzeichnet |
+| Site Set `oidcauth/frontend` | welche Provider eine Site im Frontend anbietet, Zielseiten nach Login/Logout | Site-Settings-Editor |
 
 Ein `ProviderRepository` führt beide Quellen zusammen (eindeutiger `identifier`) und erzeugt daraus pro Provider eine
 `RelyingPartyConfiguration`. Secrets in Datensätzen werden mit einem aus dem TYPO3-`encryptionKey` abgeleiteten
@@ -608,12 +608,12 @@ löst beides auf. Schlüssel liegen als Dateien (`file://`) oder in Umgebungsvar
 #### Umgebung
 
 PSR-18 über den Guzzle-Client des Cores (`GuzzleClientFactory`), PSR-17 über die Factories des Cores, PSR-16 über einen
-Adapter auf einen eigenen Cache `authwerk` des Caching-Frameworks, PSR-3 über das Logging-Framework.
+Adapter auf einen eigenen Cache `oauth` des Caching-Frameworks, PSR-3 über das Logging-Framework.
 
 #### Abläufe
 
-- **Endpunkte Frontend:** PSR-15-Middleware unter `/_authwerk/{provider}/login|callback|initiate` relativ zur Site-Basis.
-  Redirect-URI je Site: `https://<site>/_authwerk/{provider}/callback`.
+- **Endpunkte Frontend:** PSR-15-Middleware unter `/_oidcauth/{provider}/login|callback|initiate` relativ zur Site-Basis.
+  Redirect-URI je Site: `https://<site>/_oidcauth/{provider}/callback`.
 - **Endpunkte Backend:** eigene Backend-Routen (öffentlich, vor der Authentifizierung) für Login-Start und Callback.
 - **Transaktionen:** Im Backend gibt es vor dem Login keine Session. Deshalb werden Transaktionen in Frontend und
   Backend einheitlich in einem verschlüsselten, HttpOnly-, Secure-, SameSite=Lax-Cookie gehalten, an den Browser
@@ -627,20 +627,20 @@ Adapter auf einen eigenen Cache `authwerk` des Caching-Frameworks, PSR-3 über d
 
 #### Benutzer und Identitäten
 
-- Tabelle `tx_authwerk_identity`: Kontext, Benutzer-UID, Provider, **Issuer + Subject** (eindeutig), letzte Anmeldung.
+- Tabelle `tx_oidcauth_identity`: Kontext, Benutzer-UID, Provider, **Issuer + Subject** (eindeutig), letzte Anmeldung.
   Die Zuordnung erfolgt ausschließlich darüber; Zuordnung über eine *verifizierte* E-Mail ist pro Provider optional
   (Standard: aus) und wird beim ersten Treffer dauerhaft als Identität gespeichert.
 - Provisioning pro Provider: `create`, `link` oder `create_and_link`; Frontend mit Speicherordner und Standardgruppen,
   Backend mit Standardgruppen. Claim-Mapping auf eine Positivliste von Feldern; sicherheitskritische Felder (`admin`,
   `password`, `disable`, Mount-Points, …) sind nie über Claims setzbar. Gruppen-Mapping: Claim-Wert → Gruppen-UID,
   wahlweise ergänzend oder synchronisierend.
-- `tx_authwerk_session`: Session-Bindung (Issuer, Subject, `sid`, Session-ID-Hash) für Front-/Back-Channel-Logout (M5).
+- `tx_oidcauth_session`: Session-Bindung (Issuer, Subject, `sid`, Session-ID-Hash) für Front-/Back-Channel-Logout (M5).
 
 #### Backend-Modul und Werkzeuge
 
 Liste aller Provider (Datensätze und „as code“) mit Note des Security-Scorers, ausgehandelten Optionen, Findings mit
 Empfehlungen, Verbindungstest (Discovery), angezeigten Redirect-URIs und öffentlichen Client-Schlüsseln zum
-Registrieren. Zusätzlich CLI-Befehl `authwerk:assess` (z. B. für CI/Monitoring) und Eintrag im Reports-Modul.
+Registrieren. Zusätzlich CLI-Befehl `oidcauth:assess` (z. B. für CI/Monitoring) und Eintrag im Reports-Modul.
 
 #### Aufbau
 
@@ -649,7 +649,7 @@ typo3/
 ├── Classes/
 │   ├── Authentication/      Authentication-Services (FE, BE), Passwort-Login-Sperre
 │   ├── Backend/             LoginProvider, Controller des Moduls
-│   ├── Command/             authwerk:assess
+│   ├── Command/             oidcauth:assess
 │   ├── Configuration/       ProviderRepository, Datensatz- und YAML-Quelle, Mapping auf RelyingPartyConfiguration
 │   ├── Environment/         Factory für Environment, Cache-Adapter, Typo3KeyProvider, Secret-Verschlüsselung
 │   ├── Http/                Middlewares (Frontend-Endpunkte), Backend-Routen-Controller, Transaktions-Cookie
@@ -658,7 +658,7 @@ typo3/
 ├── Configuration/
 │   ├── Backend/             Modules.php, Routes.php
 │   ├── Sets/Frontend/       config.yaml, settings.definitions.yaml
-│   ├── TCA/                 tx_authwerk_provider, tx_authwerk_identity, Overrides für be_groups/fe_users
+│   ├── TCA/                 tx_oidcauth_provider, tx_oidcauth_identity, Overrides für be_groups/fe_users
 │   ├── RequestMiddlewares.php, Services.yaml, Icons.php
 ├── Resources/Private/{Language,Templates,Layouts,Partials}, Resources/Public/Icons
 ├── Tests/{Unit,Functional}  typo3/testing-framework, Login-Abläufe gegen den FakeOpenIdProvider
@@ -669,13 +669,13 @@ typo3/
 Veröffentlichung in TER über `typo3/tailor` in der Release-Pipeline. Coding Guidelines und Konventionen des TYPO3-Cores
 werden eingehalten, soweit sie nicht im Widerspruch zu PER-CS stehen.
 
-### 11.4 Symfony-Bundle (`authwerk/symfony-bundle`)
+### 11.4 Symfony-Bundle (`sritterkh/symfony-bundle`)
 
 Aufbau nach den *Symfony Bundle Best Practices*: `AbstractBundle` mit `configure()`/`loadExtension()`, `config/`
 (`services.php`, `routes.php`), `src/`, `tests/` (Unit sowie funktional mit Test-Kernel), `docs/index.rst` im
 Symfony-Dokumentationsformat, Flex-Recipe in `symfony/recipes-contrib`.
 
-### 11.5 WordPress-Plugin (`authwerk/wordpress`)
+### 11.5 WordPress-Plugin (`sritterkh/wordpress`)
 
 Aufbau nach dem *WordPress Plugin Handbook*: Haupt-Plugin-Datei mit Header, `readme.txt` im wordpress.org-Format
 (zusätzlich `README.md` für GitHub), `uninstall.php`, `languages/` mit Text-Domain, Einstellungsseite über die
@@ -759,7 +759,7 @@ try {
     redirect('/');
 } catch (StepUpRequiredException $e) {
     redirect('/login?' . http_build_query($e->requirements()->toQuery()));
-} catch (AuthwerkException $e) {
+} catch (OAuthException $e) {
     $logger->warning('Login failed', $e->context());
     render('error', ['message' => $e->publicMessage()]);
 }
@@ -787,11 +787,11 @@ bevor diese mit 1.0 stabil wird.
 
 | Thema | Entscheidung |
 |---|---|
-| Projektname | Authwerk, Composer-Vendor `authwerk`, Namespace `Authwerk\` |
+| Projektname | Beschreibende Namen: Monorepo `sritterkh/php-oauth-oidc`, Repos mit Präfix `php-`, Composer-Vendor `sritterkh`, Namespace `Sritterkh\`; TYPO3-Extension `oidcauth` |
 | Lizenz | MIT |
 | PHP | ≥ 8.4 (zunächst 8.2; angehoben, um aktuelle Sprach- und ext-openssl-Funktionen wie Ed25519 nutzen zu können) |
 | Repository | Monorepo mit Subtree-Split. Der lokale Ordnername bleibt unverändert; das Ziel der Split-Repos wird vor dem ersten Release festgelegt |
-| JOSE | Eigene Interfaces (`authwerk/jose`), Standard-Adapter auf web-token/jwt-framework |
+| JOSE | Eigene Interfaces (`sritterkh/jose`), Standard-Adapter auf web-token/jwt-framework |
 | Zusätzliche Spezifikationen | RFC 7636, 9449, 9101, 9207, 8705 (als Modul) |
 | JARM / FAPI 2.0 Message Signing | Vorerst nicht |
 | Resource-Server-Komponenten | Nicht im Umfang, Fokus auf Benutzer-Authentifizierung als Client |

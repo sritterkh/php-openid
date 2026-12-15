@@ -1,12 +1,12 @@
 {
-    "name": "authwerk/example-plain-php",
-    "description": "Framework-free example application for authwerk/openid-connect.",
+    "name": "sritterkh/example-plain-php",
+    "description": "Framework-free example application for sritterkh/openid-connect.",
     "license": "MIT",
     "type": "project",
     "require": {
         "php": ">=8.4",
-        "authwerk/jose-web-token": "dev-main",
-        "authwerk/openid-connect": "dev-main",
+        "sritterkh/jose-web-token": "dev-main",
+        "sritterkh/openid-connect": "dev-main",
         "nyholm/psr7": "^1.8.2",
         "nyholm/psr7-server": "^1.1",
         "symfony/cache": "^7.4 || ^8.0",
