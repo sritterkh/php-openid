@@ -27,7 +27,9 @@ final class RecordMapper
             $authentication['secret'] = self::secretReference($string('client_secret'));
         }
         if ($string('client_key') !== '') {
-            $authentication['key'] = $string('client_key');
+            $key = $string('client_key');
+            // Pasted key material (normally encrypted on save) becomes an inline reference.
+            $authentication['key'] = str_starts_with($key, '-----BEGIN') || str_starts_with($key, '{') ? 'inline:' . $key : $key;
             if ($string('client_key_passphrase') !== '') {
                 $authentication['key_passphrase'] = self::secretReference($string('client_key_passphrase'));
             }

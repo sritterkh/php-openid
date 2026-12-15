@@ -24,6 +24,12 @@ final class Typo3KeyProvider implements KeyProvider
 
     public function keys(KeyReference $reference): JwkSet
     {
+        if ($reference->scheme() === 'typo3-encrypted') {
+            // Key material stored encrypted in a provider record (PEM or JWK, see EncryptSecretsOnSave).
+            $material = $this->encryption->create()->decrypt($reference->uri);
+            $decrypted = KeyReference::fromString(str_starts_with($material, 'inline:') ? $material : 'inline:' . $material);
+            $reference = $reference->passphrase !== null ? $decrypted->withPassphrase($reference->passphrase) : $decrypted;
+        }
         if ($reference->passphrase !== null && $reference->passphrase->scheme() === 'typo3-encrypted') {
             $reference = KeyReference::fromString($reference->uri)->withPassphrase(SecretReference::plain($this->secret($reference->passphrase)));
         }

@@ -25,5 +25,8 @@ All notable changes to `authwerk/typo3` are documented in this file. The format 
 - Step-up API (`StepUp`, `StepUpRequirement`, view helpers) for stronger or fresher authentication in frontend and
   backend; the session keeps `acr`, `amr` and `auth_time`.
 - Account actions for Bare.ID and Keycloak (application-initiated actions) in frontend and backend; provider types.
+- Backend module "OpenID Connect": provider list with warnings, presets (Bare.ID, Keycloak, Entra ID, AD FS, Google,
+  generic), redirect URIs, connection test, negotiated configuration, security grade and findings, public client keys.
+- Encryption of secrets and inline private keys on save; command `authwerk:assess` for pipelines.
 - User provisioning per provider: link by issuer and subject, optional linking by verified e-mail, user creation,
   claim and group mapping with optional group synchronisation; identities in table `tx_authwerk_identity`.

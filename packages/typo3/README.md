@@ -14,8 +14,7 @@ security profiles, provider records and configuration as code.**
 Part of [Authwerk](https://github.com/authwerk/authwerk). Extension key: `authwerk`.
 
 > [!WARNING]
-> Under development. Provider configuration, frontend and backend login are in place; the backend module and the
-> full documentation (docs.typo3.org) follow.
+> Under development. The full documentation (docs.typo3.org) and the TER release follow.
 
 > [!NOTE]
 > This is a read-only split of the Authwerk monorepository. Please open issues and pull requests
@@ -25,6 +24,25 @@ Part of [Authwerk](https://github.com/authwerk/authwerk). Extension key: `authwe
 
 ```bash
 composer require authwerk/typo3
+```
+
+## Backend module
+
+**System › OpenID Connect** (administrators):
+
+- all providers from records and YAML, with warnings for invalid providers and the risk of being locked out
+- **Add provider** with presets for Bare.ID, Keycloak, Microsoft Entra ID, AD FS, Google and any other OpenID Provider
+- per provider: the redirect URIs to register, a connection test (discovery and metadata validation), the negotiated
+  configuration (client authentication, PAR, PKCE, RFC 9207, signature algorithms), the security grade with
+  findings and recommendations, and the public client keys for `private_key_jwt`
+
+Client secrets, key passphrases and pasted private keys are encrypted when saved (key derived from the TYPO3
+encryption key); references such as `env://OIDC_CLIENT_SECRET` or `file:///run/secrets/oidc` are stored as they are.
+
+For deployment pipelines:
+
+```bash
+vendor/bin/typo3 authwerk:assess --min-grade=B   # fails if a provider is unreachable or graded worse than B
 ```
 
 ## Providers as code

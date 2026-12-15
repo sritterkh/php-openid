@@ -47,3 +47,6 @@ if (($GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['authwerk']['backendPasswordLogin
 
 // <authwerk:loginProviders>, <authwerk:stepUp.url>, <authwerk:account.actionUrl>, … without namespace declaration.
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['fluid']['namespaces']['authwerk'] ??= ['Authwerk\\Typo3\\ViewHelpers'];
+
+// Encrypts secrets and inline keys of provider records on save.
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['authwerk'] = Authwerk\Typo3\Hooks\EncryptSecretsOnSave::class;

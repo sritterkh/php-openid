@@ -17,7 +17,10 @@ use TYPO3\CMS\Core\Http\JsonResponse;
 #[AsController]
 final class LinksController
 {
-    public function __construct(private readonly StepUp $stepUp) {}
+    public function __construct(
+        private readonly StepUp $stepUp,
+        private readonly \TYPO3\CMS\Backend\Routing\UriBuilder $uriBuilder,
+    ) {}
 
     public function __invoke(ServerRequestInterface $request): ResponseInterface
     {
@@ -28,6 +31,24 @@ final class LinksController
             'stepUp' => $this->stepUp->url($request, $requirement, 'https://website.test/typo3/done'),
             'action' => $this->stepUp->accountActionUrl($request, 'UPDATE_PASSWORD', 'https://website.test/typo3/done'),
             'acr' => $this->stepUp->state($request)?->acr,
+            'module' => $this->moduleUrls(),
         ]);
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    private function moduleUrls(): ?array
+    {
+        if (!($GLOBALS['BE_USER'] ?? null) instanceof \TYPO3\CMS\Core\Authentication\BackendUserAuthentication || !\is_array($GLOBALS['BE_USER']->user)) {
+            return null;
+        }
+
+        return [
+            'index' => (string) $this->uriBuilder->buildUriFromRoute('authwerk_providers'),
+            'new' => (string) $this->uriBuilder->buildUriFromRoute('authwerk_providers.new'),
+            'show' => (string) $this->uriBuilder->buildUriFromRoute('authwerk_providers.show', ['provider' => 'company']),
+            'broken' => (string) $this->uriBuilder->buildUriFromRoute('authwerk_providers.show', ['provider' => 'broken']),
+        ];
     }
 }

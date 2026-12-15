@@ -71,6 +71,10 @@ providers:
     provisioning:
       frontend: { storage_pid: 2 }
       backend: { groups: [1] }
+  broken:
+    contexts: [backend]
+    issuer: https://broken.test
+    client: { id: typo3 }
   backendonly:
     contexts: [backend]
     issuer: https://op.test

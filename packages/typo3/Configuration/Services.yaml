@@ -63,3 +63,7 @@ services:
   # Created by TypoScript (USER_INT).
   Authwerk\Typo3\Frontend\LoginContentElement:
     public: true
+
+  # Created by DataHandler through GeneralUtility::makeInstance().
+  Authwerk\Typo3\Hooks\EncryptSecretsOnSave:
+    public: true
