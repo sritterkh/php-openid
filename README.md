@@ -60,7 +60,7 @@ A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](ex
 | [`authwerk/oauth-client`](packages/oauth-client) | OAuth 2.x client: authorization code + PKCE, metadata, `private_key_jwt`, RFC 9207, revocation, introspection, security profiles | [![Packagist](https://img.shields.io/packagist/v/authwerk/oauth-client.svg)](https://packagist.org/packages/authwerk/oauth-client) |
 | [`authwerk/openid-connect`](packages/openid-connect) | OpenID Connect relying party: complete ID token validation, UserInfo, claims, `prompt=create`, EAP ACR | [![Packagist](https://img.shields.io/packagist/v/authwerk/openid-connect.svg)](https://packagist.org/packages/authwerk/openid-connect) |
 | [`authwerk/test-kit`](packages/test-kit) | In-process OpenID Provider and test doubles for end-to-end tests | [![Packagist](https://img.shields.io/packagist/v/authwerk/test-kit.svg)](https://packagist.org/packages/authwerk/test-kit) |
-| `authwerk/typo3` | TYPO3 extension for frontend and backend login | planned (I1) |
+| [`authwerk/typo3`](packages/typo3) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/authwerk/typo3.svg)](https://packagist.org/packages/authwerk/typo3) |
 | `authwerk/symfony-bundle` | Symfony bundle | planned (I2) |
 | `authwerk/wordpress` | WordPress plugin | planned (I3) |
 
@@ -77,7 +77,8 @@ All packages are developed in this monorepository and published as read-only spl
 | M4 | Device flow, client credentials, token exchange, JWT bearer, RAR, step-up |
 | M5 | Dynamic registration, RP-initiated / front-channel / back-channel logout, session management, `prompt=create`, EAP ACR values |
 | M6 | Conformance suite, release 1.0 |
-| I1–I3 | TYPO3 (first, in parallel to M2), Symfony, WordPress |
+| I1 | TYPO3 ✓ (release pending) |
+| I2–I3 | Symfony, WordPress |
 
 The architecture is described in the [concept document](docs/concept/architecture.md) (German).
 

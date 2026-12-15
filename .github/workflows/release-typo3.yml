@@ -1,0 +1,66 @@
+name: Release TYPO3 extension
+
+# Publishes the TYPO3 extension to the TYPO3 Extension Repository (TER) for release tags vX.Y.Z.
+#
+# Required configuration (repository settings):
+#   - variable TER_PUBLISH: "true" to enable publishing
+#   - secret TYPO3_API_TOKEN: TER access token with the scopes "extension:publish" for the extension key "authwerk"
+# Composer users receive the release through the split repository and Packagist (see split.yml).
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to TER
+    if: ${{ vars.TER_PUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    environment: ter
+    defaults:
+      run:
+        working-directory: packages/typo3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Determine the version
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "TER accepts versions X.Y.Z only; skipping $TAG."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        if: ${{ steps.version.outputs.publish == 'true' }}
+        with:
+          php-version: '8.4'
+          tools: typo3/tailor
+          coverage: none
+
+      - name: Set the version and publish
+        if: ${{ steps.version.outputs.publish == 'true' }}
+        env:
+          TYPO3_API_TOKEN: ${{ secrets.TYPO3_API_TOKEN }}
+          TYPO3_EXCLUDE_FROM_PACKAGING: Build/tailor/ExcludeFromPackaging.php
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          tailor set-version "$VERSION"
+          tailor ter:publish --comment "Release $VERSION — see https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG" "$VERSION" authwerk

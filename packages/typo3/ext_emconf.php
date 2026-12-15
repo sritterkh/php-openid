@@ -1,17 +1,15 @@
 <?php
 
-declare(strict_types=1);
-
-/**
- * Metadata for the TYPO3 Extension Repository (TER) and classic mode installations.
- * Composer installations use composer.json.
+/*
+ * Kept for the TYPO3 Extension Repository and non-Composer installations; the version is set by the release
+ * workflow (typo3/tailor). Composer installations use composer.json.
  */
 $EM_CONF[$_EXTKEY] = [
-    'title' => 'Authwerk – OpenID Connect login',
-    'description' => 'OpenID Connect login for TYPO3 frontend and backend users: secure by default, PAR, security profiles, provider records and configuration as code.',
+    'title' => 'Authwerk: OpenID Connect',
+    'description' => 'Single sign-on for TYPO3 frontend and backend users with OpenID Connect: secure by default with PAR and PKCE, security profiles, step-up authentication, account actions (Bare.ID, Keycloak) and a backend module assessing every provider.',
     'category' => 'services',
+    'author' => 'The Authwerk contributors',
     'state' => 'beta',
-    'author' => 'Authwerk contributors',
     'version' => '0.1.0',
     'constraints' => [
         'depends' => [

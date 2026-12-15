@@ -168,11 +168,28 @@ jobs:
           typo3DatabaseDriver: pdo_sqlite
         run: .Build/bin/phpunit -c Build/phpunit/FunctionalTests.xml
 
+  documentation:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Render the TYPO3 extension documentation
+        # The official renderer of docs.typo3.org; --minimal-test fails on warnings (broken references, invalid reST).
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/packages/typo3:/project" \
+            ghcr.io/typo3-documentation/render-guides:latest --config=Documentation --no-progress --minimal-test
+
   ci-passed:
     # Single required status check for branch protection, independent of matrix changes.
     name: CI passed
     if: ${{ always() }}
-    needs: [coding-style, static-analysis, coverage, packages]
+    needs: [coding-style, static-analysis, coverage, packages, documentation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 $finder = new PhpCsFixer\Finder()
     ->in([__DIR__ . '/packages'])
     ->exclude(['vendor', '.Build'])
+    ->notName('ext_emconf.php')
     ->append([__FILE__, __DIR__ . '/monorepo-builder.php']);
 
 return new PhpCsFixer\Config()

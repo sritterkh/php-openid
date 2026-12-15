@@ -9,12 +9,14 @@ security profiles, provider records and configuration as code.**
 [![TYPO3 14](https://img.shields.io/badge/TYPO3-14-orange.svg?logo=typo3)](https://get.typo3.org/version/14)
 [![Packagist Version](https://img.shields.io/packagist/v/authwerk/typo3.svg)](https://packagist.org/packages/authwerk/typo3)
 [![TER](https://img.shields.io/badge/TER-authwerk-orange.svg)](https://extensions.typo3.org/extension/authwerk)
+[![Documentation](https://img.shields.io/badge/docs-docs.typo3.org-orange.svg)](https://docs.typo3.org/p/authwerk/typo3/main/en-us/)
 [![License](https://img.shields.io/packagist/l/authwerk/typo3.svg)](LICENSE)
 
 Part of [Authwerk](https://github.com/authwerk/authwerk). Extension key: `authwerk`.
 
 > [!WARNING]
-> Under development. The full documentation (docs.typo3.org) and the TER release follow.
+> Under development, not yet released. The complete manual is in [`Documentation/`](Documentation/Index.rst) and
+> will be published on [docs.typo3.org](https://docs.typo3.org/p/authwerk/typo3/main/en-us/).
 
 > [!NOTE]
 > This is a read-only split of the Authwerk monorepository. Please open issues and pull requests
