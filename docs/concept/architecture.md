@@ -502,7 +502,8 @@ WP-Einstellungsseite) unzulässige Optionen ausgrauen und begründen, statt erst
 Nach der Discovery wählt der `SecurityNegotiator` aus den Schnittmengen von Konfiguration, Profilen, vorhandenen
 Zugangsdaten und Server-Metadaten jeweils die stärkste Option: Client-Authentifizierung (z. B. `private_key_jwt` vor
 `client_secret_jwt` vor `client_secret_basic`), Assertion-Algorithmus, PKCE-Methode und RFC-9207-Pflicht. Grundlage ist
-ein zentrales `SecurityRanking` (0–100 je Option). Mit `AutomaticClientAuthentication` (Array-Methode `auto`) hinterlegen
+ein zentrales `SecurityRanking` (0–100 je Option). PAR (RFC 9126) wird verwendet, sobald der Server es anbietet
+(abschaltbar über `pushed_authorization_requests`, erzwingbar über `require_pushed_authorization_requests`). Mit `AutomaticClientAuthentication` (Array-Methode `auto`) hinterlegen
 Administratoren nur Zugangsdaten; die Methode wird ausgehandelt. Erweiterungen (PAR, DPoP, …) tragen ihre
 Entscheidungen in `NegotiatedSecurity::$extensions` ein.
 
@@ -721,7 +722,7 @@ try {
 | M0 | Monorepo, CI, QA-Tooling, Subtree-Split, `jose` + `jose-web-token` | Leeres, grünes Projekt mit JOSE-Basis |
 | M1 | OAuth-Kern: Metadaten (8414), Authorization Code + PKCE, Client-Auth (Secret, `private_key_jwt`), Refresh, RFC 9207, Bearer, Revocation, Introspection, **Profil-Mechanismus** mit Baseline und OAuth 2.1 | Nutzbarer OAuth-Client |
 | M2 | OIDC Core + Discovery, ID Token, UserInfo, Claims, `examples/plain-php` | Nutzbare OIDC-RP |
-| M3 | PAR, JAR, DPoP, mTLS, FAPI-2.0-Profile | FAPI-fähig |
+| M3 | PAR (vorgezogen, umgesetzt), JAR, DPoP, mTLS, FAPI-2.0-Profile | FAPI-fähig |
 | M4 | Device Flow, Client Credentials, Token Exchange, JWT Bearer, RAR, Step-up (Client-Seite) | Vollständige OAuth-Abdeckung |
 | M5 | Dynamic Registration (7591 + OIDC), RP-Initiated/Front-/Back-Channel Logout, Session Management, `prompt=create`, EAP ACR | Vollständige OIDC-Abdeckung |
 | M6 | Conformance-Suite in CI, Zertifizierungs-Vorbereitung, Release 1.0 | 1.0 |

@@ -23,7 +23,7 @@ use Psr\Http\Message\ResponseInterface;
  * An in-process OpenID Provider for end-to-end tests, used as PSR-18 HTTP client of the relying party.
  *
  * It checks requests like a strict provider (redirect URI, PKCE verifier, client authentication incl. JWT
- * assertions, single-use codes) and issues signed tokens. {@see authorize()} plays the role of the user agent and the
+ * assertions, single-use codes and pushed request URIs) and issues signed tokens. {@see authorize()} plays the role of the user agent and the
  * login page: it takes the authorization URL and returns the callback URL.
  *
  *     $provider = new FakeOpenIdProvider();
@@ -56,6 +56,11 @@ final class FakeOpenIdProvider implements ClientInterface
 
     /** @var array<string, true> */
     private array $usedAssertionIds = [];
+
+    /** @var array<string, array{client_id: string, parameters: array<string, string>, expires: int}> */
+    private array $pushedRequests = [];
+
+    private bool $requirePushedAuthorizationRequests = false;
 
     /** @var array<string, mixed> */
     private array $metadataOverrides = [];
@@ -101,6 +106,16 @@ final class FakeOpenIdProvider implements ClientInterface
         return $this;
     }
 
+    /**
+     * Rejects authorization requests that were not pushed (RFC 9126, section 5).
+     */
+    public function requirePushedAuthorizationRequests(bool $require = true): self
+    {
+        $this->requirePushedAuthorizationRequests = $require;
+
+        return $this;
+    }
+
     public function signWith(SignatureAlgorithm $algorithm): self
     {
         $this->signingAlgorithm = $algorithm;
@@ -130,6 +145,8 @@ final class FakeOpenIdProvider implements ClientInterface
             'userinfo_endpoint' => $this->issuer . '/userinfo',
             'jwks_uri' => $this->issuer . '/jwks',
             'revocation_endpoint' => $this->issuer . '/revoke',
+            'pushed_authorization_request_endpoint' => $this->issuer . '/par',
+            'require_pushed_authorization_requests' => $this->requirePushedAuthorizationRequests,
             'introspection_endpoint' => $this->issuer . '/introspect',
             'response_types_supported' => ['code'],
             'response_modes_supported' => ['query', 'form_post'],
@@ -153,12 +170,16 @@ final class FakeOpenIdProvider implements ClientInterface
      */
     public function authorize(string $authorizationUrl, ?string $subject = null): string
     {
-        $parameters = self::query($authorizationUrl);
+        [$parameters, $pushed] = $this->resolveRequest($authorizationUrl);
+
         $clientId = $parameters['client_id'] ?? '';
         $client = $this->clients[$clientId] ?? throw new LogicException('Unknown client.');
         $redirectUri = $parameters['redirect_uri'] ?? '';
         if (!\in_array($redirectUri, $client['redirect_uris'], true)) {
             throw new LogicException(\sprintf('The redirect URI "%s" is not registered.', $redirectUri));
+        }
+        if (!$pushed && $this->requirePushedAuthorizationRequests) {
+            return $this->callback($redirectUri, ['error' => 'invalid_request', 'error_description' => 'Pushed authorization requests are required.', 'state' => $parameters['state'] ?? '', 'iss' => $this->issuer]);
         }
         if (($parameters['response_type'] ?? null) !== 'code') {
             throw new LogicException('Only response_type=code is supported.');
@@ -188,9 +209,30 @@ final class FakeOpenIdProvider implements ClientInterface
      */
     public function deny(string $authorizationUrl, string $error = 'access_denied'): string
     {
-        $parameters = self::query($authorizationUrl);
+        [$parameters] = $this->resolveRequest($authorizationUrl);
 
         return $this->callback($parameters['redirect_uri'] ?? '', ['error' => $error, 'state' => $parameters['state'] ?? '', 'iss' => $this->issuer]);
+    }
+
+    /**
+     * The parameters of an authorization request, resolving (and consuming) a pushed request URI.
+     *
+     * @return array{0: array<string, string>, 1: bool} the parameters and whether they were pushed
+     */
+    private function resolveRequest(string $authorizationUrl): array
+    {
+        $parameters = self::query($authorizationUrl);
+        if (!isset($parameters['request_uri'])) {
+            return [$parameters, false];
+        }
+
+        $request = $this->pushedRequests[$parameters['request_uri']] ?? throw new LogicException('The request_uri is unknown or was already used.');
+        unset($this->pushedRequests[$parameters['request_uri']]);
+        if ($request['client_id'] !== ($parameters['client_id'] ?? null) || $request['expires'] <= $this->clock->now()->getTimestamp()) {
+            throw new LogicException('The request_uri belongs to another client or has expired.');
+        }
+
+        return [$request['parameters'], true];
     }
 
     public function sendRequest(RequestInterface $request): ResponseInterface
@@ -202,11 +244,35 @@ final class FakeOpenIdProvider implements ClientInterface
             'GET ' . $this->issuer . '/.well-known/openid-configuration' => RoutingHttpClient::response(200, $this->metadata()),
             'GET ' . $this->issuer . '/jwks' => RoutingHttpClient::response(200, $this->tokens->publicKeys()->toArray()),
             'POST ' . $this->issuer . '/token' => $this->token($request),
+            'POST ' . $this->issuer . '/par' => $this->pushAuthorizationRequest($request),
             'GET ' . $this->issuer . '/userinfo' => $this->userInfo($request),
             'POST ' . $this->issuer . '/revoke' => $this->revoke($request),
             'POST ' . $this->issuer . '/introspect' => $this->introspect($request),
             default => RoutingHttpClient::response(404, ''),
         };
+    }
+
+    /**
+     * RFC 9126, section 2.
+     */
+    private function pushAuthorizationRequest(RequestInterface $request): ResponseInterface
+    {
+        $parameters = self::form($request);
+        $clientId = $this->authenticateClient($request, $parameters);
+        if ($clientId === null) {
+            return self::error(401, 'invalid_client');
+        }
+        unset($parameters['client_secret'], $parameters['client_assertion'], $parameters['client_assertion_type']);
+        $parameters['client_id'] = $clientId;
+
+        if (isset($parameters['request_uri']) || ($parameters['response_type'] ?? null) !== 'code' || !\in_array($parameters['redirect_uri'] ?? '', $this->clients[$clientId]['redirect_uris'] ?? [], true)) {
+            return self::error(400, 'invalid_request');
+        }
+
+        $requestUri = 'urn:ietf:params:oauth:request_uri:' . $this->id('par');
+        $this->pushedRequests[$requestUri] = ['client_id' => $clientId, 'parameters' => $parameters, 'expires' => $this->clock->now()->getTimestamp() + 60];
+
+        return RoutingHttpClient::response(201, ['request_uri' => $requestUri, 'expires_in' => 60], ['Cache-Control' => 'no-store']);
     }
 
     private function token(RequestInterface $request): ResponseInterface

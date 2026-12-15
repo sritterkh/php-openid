@@ -142,6 +142,53 @@ final class FakeOpenIdProviderTest extends TestCase
     }
 
     #[Test]
+    public function pushedRequestsAreAuthenticatedValidatedAndSingleUse(): void
+    {
+        $push = fn(array $overrides = [], string $authorization = 'Basic Y29uZmlkZW50aWFsOnNlY3JldA=='): ResponseInterface => $this->provider->sendRequest(new Request(
+            'POST',
+            'https://op.test/par',
+            ['Authorization' => $authorization],
+            http_build_query($overrides + $this->authorizationParameters('confidential')),
+        ));
+
+        self::assertSame(401, $push([], 'Basic ' . base64_encode('confidential:wrong'))->getStatusCode());
+        self::assertSame(400, $push(['redirect_uri' => 'https://evil.test/cb'])->getStatusCode());
+        self::assertSame(400, $push(['request_uri' => 'urn:x'])->getStatusCode());
+
+        $response = $this->json($push());
+        self::assertSame(60, $response['expires_in']);
+        self::assertIsString($response['request_uri']);
+        $url = 'https://op.test/authorize?' . http_build_query(['client_id' => 'confidential', 'request_uri' => $response['request_uri']]);
+        self::assertStringContainsString('code=', $this->provider->authorize($url));
+
+        $this->expectException(LogicException::class);
+        $this->provider->authorize($url);
+    }
+
+    #[Test]
+    public function pushedRequestsExpireAndBelongToTheirClient(): void
+    {
+        $requestUri = $this->json($this->provider->sendRequest(new Request('POST', 'https://op.test/par', ['Authorization' => 'Basic Y29uZmlkZW50aWFsOnNlY3JldA=='], http_build_query($this->authorizationParameters('confidential')))))['request_uri'];
+        self::assertIsString($requestUri);
+
+        try {
+            $this->provider->authorize('https://op.test/authorize?' . http_build_query(['client_id' => 'public', 'request_uri' => $requestUri]));
+            self::fail('Expected an exception.');
+        } catch (LogicException $e) {
+            self::assertStringContainsString('another client', $e->getMessage());
+        }
+    }
+
+    #[Test]
+    public function parCanBeRequired(): void
+    {
+        $this->provider->requirePushedAuthorizationRequests();
+
+        self::assertTrue($this->json($this->provider->sendRequest(new Request('GET', 'https://op.test/.well-known/openid-configuration')))['require_pushed_authorization_requests']);
+        self::assertStringContainsString('error=invalid_request', $this->provider->authorize($this->authorizationUrl('confidential')));
+    }
+
+    #[Test]
     public function aUserIsRequired(): void
     {
         $this->expectException(LogicException::class);
@@ -163,7 +210,15 @@ final class FakeOpenIdProviderTest extends TestCase
      */
     private function authorizationUrl(string $clientId, array $overrides = []): string
     {
-        return 'https://op.test/authorize?' . http_build_query($overrides + [
+        return 'https://op.test/authorize?' . http_build_query($overrides + $this->authorizationParameters($clientId));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function authorizationParameters(string $clientId): array
+    {
+        return [
             'response_type' => 'code',
             'client_id' => $clientId,
             'redirect_uri' => self::REDIRECT,
@@ -172,7 +227,7 @@ final class FakeOpenIdProviderTest extends TestCase
             'nonce' => 'n-1',
             'code_challenge' => Base64Url::encode(hash('sha256', self::VERIFIER, true)),
             'code_challenge_method' => 'S256',
-        ]);
+        ];
     }
 
     /**
