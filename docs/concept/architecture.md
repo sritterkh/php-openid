@@ -588,32 +588,82 @@ das jeweilige Ökosystem haben. Konkret heißt das:
 
 ### 11.3 TYPO3-Extension (`authwerk/typo3`, Extension Key `authwerk`)
 
-Aufbau nach *TYPO3 Explained – Extension Development*:
+**Entscheidungen:** TYPO3 13 LTS und 14; Provider als Datensätze mit eigenem Backend-Modul **und** zusätzlich
+nur lesbar „as code“; Benutzeranlage pro Provider konfigurierbar; OIDC-Login im Backend neben dem Passwort-Login, der
+global oder pro Benutzergruppe abschaltbar ist; PAR wird unterstützt (ausgehandelt durch `oauth-client`).
+
+#### Provider-Quellen
+
+| Quelle | Inhalt | Bearbeitung |
+|---|---|---|
+| Tabelle `tx_authwerk_provider` (Root-Ebene) | Issuer, Client-ID, Authentifizierung (Standard `auto`), Secret/Schlüssel, Profile, Sicherheitseinstellungen, Scopes, Kontext (Frontend/Backend/beides), Provisioning, Claim- und Gruppen-Mapping, Button-Beschriftung | Backend-Modul „Authwerk“ (FormEngine) |
+| `config/system/authwerk.yaml` (Pfad konfigurierbar) | dieselben Provider im Array-Schema von `openid-connect` plus TYPO3-Schlüssel | nur lesbar, im Modul als „as code“ gekennzeichnet |
+| Site Set `authwerk/frontend` | welche Provider eine Site im Frontend anbietet, Zielseiten nach Login/Logout | Site-Settings-Editor |
+
+Ein `ProviderRepository` führt beide Quellen zusammen (eindeutiger `identifier`) und erzeugt daraus pro Provider eine
+`RelyingPartyConfiguration`. Secrets in Datensätzen werden mit einem aus dem TYPO3-`encryptionKey` abgeleiteten
+Schlüssel (libsodium) verschlüsselt gespeichert oder als `env://`-Referenz hinterlegt; ein `Typo3KeyProvider`
+löst beides auf. Schlüssel liegen als Dateien (`file://`) oder in Umgebungsvariablen, nie im Klartext in der Datenbank.
+
+#### Umgebung
+
+PSR-18 über den Guzzle-Client des Cores (`GuzzleClientFactory`), PSR-17 über die Factories des Cores, PSR-16 über einen
+Adapter auf einen eigenen Cache `authwerk` des Caching-Frameworks, PSR-3 über das Logging-Framework.
+
+#### Abläufe
+
+- **Endpunkte Frontend:** PSR-15-Middleware unter `/_authwerk/{provider}/login|callback|initiate` relativ zur Site-Basis.
+  Redirect-URI je Site: `https://<site>/_authwerk/{provider}/callback`.
+- **Endpunkte Backend:** eigene Backend-Routen (öffentlich, vor der Authentifizierung) für Login-Start und Callback.
+- **Transaktionen:** Im Backend gibt es vor dem Login keine Session. Deshalb werden Transaktionen in Frontend und
+  Backend einheitlich in einem verschlüsselten, HttpOnly-, Secure-, SameSite=Lax-Cookie gehalten, an den Browser
+  gebunden, einmal verwendbar und zeitlich begrenzt.
+- **Login:** Der Callback validiert alles mit `openid-connect` und übergibt das Ergebnis an einen TYPO3-
+  Authentication-Service (`getUserFE/authUserFE`, `getUserBE/authUserBE`). So durchläuft der Login die regulären
+  TYPO3-Mechanismen (Session-Fixation-Schutz, Hooks, Logging, Rate Limiting), statt sie zu umgehen.
+- **Backend-LoginProvider:** zeigt die Provider-Buttons neben dem Passwort-Login. Der Passwort-Login ist abschaltbar:
+  global (Extension-Einstellung) oder für Benutzer bestimmter Gruppen (Feld an `be_groups`). Pro Provider lässt sich für
+  das Backend eine Mindest-Authentifizierungsstärke (`acr`, z. B. EAP `phr`) erzwingen.
+
+#### Benutzer und Identitäten
+
+- Tabelle `tx_authwerk_identity`: Kontext, Benutzer-UID, Provider, **Issuer + Subject** (eindeutig), letzte Anmeldung.
+  Die Zuordnung erfolgt ausschließlich darüber; Zuordnung über eine *verifizierte* E-Mail ist pro Provider optional
+  (Standard: aus) und wird beim ersten Treffer dauerhaft als Identität gespeichert.
+- Provisioning pro Provider: `create`, `link` oder `create_and_link`; Frontend mit Speicherordner und Standardgruppen,
+  Backend mit Standardgruppen. Claim-Mapping auf eine Positivliste von Feldern; sicherheitskritische Felder (`admin`,
+  `password`, `disable`, Mount-Points, …) sind nie über Claims setzbar. Gruppen-Mapping: Claim-Wert → Gruppen-UID,
+  wahlweise ergänzend oder synchronisierend.
+- `tx_authwerk_session`: Session-Bindung (Issuer, Subject, `sid`, Session-ID-Hash) für Front-/Back-Channel-Logout (M5).
+
+#### Backend-Modul und Werkzeuge
+
+Liste aller Provider (Datensätze und „as code“) mit Note des Security-Scorers, ausgehandelten Optionen, Findings mit
+Empfehlungen, Verbindungstest (Discovery), angezeigten Redirect-URIs und öffentlichen Client-Schlüsseln zum
+Registrieren. Zusätzlich CLI-Befehl `authwerk:assess` (z. B. für CI/Monitoring) und Eintrag im Reports-Modul.
+
+#### Aufbau
 
 ```
 typo3/
-├── Classes/                      PSR-4, Namespace Authwerk\Typo3\
-│   ├── Authentication/           Authentication-Services (FE, BE), LoginProvider
-│   ├── Configuration/            Laden der Clients aus Site-Config / Records
-│   ├── Middleware/               PSR-15-Endpunkte (Callback, Logout-Kanäle)
-│   ├── Session/                  Session-Bindung an fe_sessions/be_sessions
-│   └── …
+├── Classes/
+│   ├── Authentication/      Authentication-Services (FE, BE), Passwort-Login-Sperre
+│   ├── Backend/             LoginProvider, Controller des Moduls
+│   ├── Command/             authwerk:assess
+│   ├── Configuration/       ProviderRepository, Datensatz- und YAML-Quelle, Mapping auf RelyingPartyConfiguration
+│   ├── Environment/         Factory für Environment, Cache-Adapter, Typo3KeyProvider, Secret-Verschlüsselung
+│   ├── Http/                Middlewares (Frontend-Endpunkte), Backend-Routen-Controller, Transaktions-Cookie
+│   ├── Provisioning/        IdentityRepository, UserProvisioner, Claim- und Gruppen-Mapping
+│   └── Report/              Status-Provider für das Reports-Modul
 ├── Configuration/
-│   ├── Backend/                  Backend-Module, Routen
-│   ├── RequestMiddlewares.php
-│   ├── Services.yaml
-│   ├── Sets/                     Site Sets inkl. settings.definitions.yaml
-│   ├── TCA/                      Provider-Records, Felder an fe_users/be_users
-│   └── Icons.php
-├── Resources/
-│   ├── Private/Language/         XLIFF (en, de)
-│   ├── Private/Templates/        Fluid
-│   └── Public/Icons/Extension.svg
-├── Tests/{Unit,Functional,Acceptance}   typo3/testing-framework
-├── Documentation/                reStructuredText, guides.xml, gerendert auf docs.typo3.org
-├── composer.json                 extra.typo3/cms.extension-key = authwerk
-├── ext_emconf.php                für TER und Classic Mode
-└── README.md
+│   ├── Backend/             Modules.php, Routes.php
+│   ├── Sets/Frontend/       config.yaml, settings.definitions.yaml
+│   ├── TCA/                 tx_authwerk_provider, tx_authwerk_identity, Overrides für be_groups/fe_users
+│   ├── RequestMiddlewares.php, Services.yaml, Icons.php
+├── Resources/Private/{Language,Templates,Layouts,Partials}, Resources/Public/Icons
+├── Tests/{Unit,Functional}  typo3/testing-framework, Login-Abläufe gegen den FakeOpenIdProvider
+├── Documentation/           reStructuredText für docs.typo3.org
+├── composer.json, ext_emconf.php, ext_localconf.php, ext_tables.sql
 ```
 
 Veröffentlichung in TER über `typo3/tailor` in der Release-Pipeline. Coding Guidelines und Konventionen des TYPO3-Cores
@@ -747,6 +797,9 @@ bevor diese mit 1.0 stabil wird.
 | Resource-Server-Komponenten | Nicht im Umfang, Fokus auf Benutzer-Authentifizierung als Client |
 | RFC 8707, RFC 7592 | Vorerst nicht |
 | Framework-Versionen | Symfony 6.4 LTS / 7.x, TYPO3 13 LTS / 14, WordPress 6.x |
+| TYPO3: Konfiguration | Datensätze mit Backend-Modul plus nur lesbare Provider „as code“ (YAML), Site Set fürs Frontend |
+| TYPO3: Benutzer | Provisioning pro Provider (`create`/`link`/`create_and_link`), Zuordnung über Issuer + Subject, optional verifizierte E-Mail |
+| TYPO3: Backend-Login | Provider-Buttons neben dem Passwort-Login; Passwort-Login global oder pro Gruppe abschaltbar |
 | Vorgehen | Konzept, dann Implementierung ab M0 |
 | Integrations-Priorität | TYPO3, dann Symfony, dann WordPress |
 | Qualitätsanspruch Integrationen | Aushängeschild: Framework-konformer Aufbau, native Konfiguration und Dokumentation, ≥ 90 % Abdeckung, E2E-Tests |
