@@ -3,6 +3,7 @@
 **Standards-compliant OAuth 2.x and OpenID Connect for PHP — secure by default, framework-agnostic, profile-driven.**
 
 [![CI](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml)
+[![OpenID conformance](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/conformance.yml/badge.svg?branch=main)](conformance/README.md)
 [![Mutation testing](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/mutation.yml)
 [![Security](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/security.yml)
 [![Coverage](https://codecov.io/gh/sritterkh/php-oauth-oidc/graph/badge.svg)](https://codecov.io/gh/sritterkh/php-oauth-oidc)
@@ -11,8 +12,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > [!IMPORTANT]
-> This project is in early development (milestone M2 completed: OpenID Connect relying party). APIs are not stable yet and
-> nothing has been released. See the [roadmap](#roadmap).
+> Release 1.0 is in preparation: OAuth and OpenID Connect coverage is complete apart from JAR, DPoP, mTLS and FAPI 2.0
+> (milestone M3), and the relying party passes the OpenID Foundation conformance tests. Nothing has been released yet.
+> See the [roadmap](#roadmap).
 
 ## Why?
 
@@ -27,8 +29,9 @@ to change that:
   at runtime. Profiles are extensible.
 - **Framework-agnostic** — only PSR interfaces. Your framework does routing, sessions and user management; these libraries do
   the protocol. Any number of independently configured clients can run in one application.
-- **Verified** — every validation rule is traceable to its specification section and tested, with conformance testing
-  against the OpenID Foundation suite as a goal.
+- **Verified** — every validation rule is traceable to its specification section and tested. The relying party is tested
+  against the [OpenID Foundation conformance suite](conformance/README.md) on every change: Basic, Form Post, Config,
+  dynamic registration, refresh, third-party initiated login and all logout plans.
 
 ## A first look
 
@@ -76,7 +79,7 @@ All packages are developed in this monorepository and published as read-only spl
 | M3 | PAR ✓ (brought forward for TYPO3), JAR, DPoP, mTLS, FAPI 2.0 |
 | M4 ✓ | Device flow, client credentials, token exchange, JWT bearer, RAR, step-up |
 | M5 ✓ | Dynamic registration, RP-initiated / front-channel / back-channel logout, session management, `prompt=create`, EAP ACR values |
-| M6 | Conformance suite, release 1.0 |
+| M6 | Conformance suite in CI ✓, release 1.0 (pending) |
 | I1 | TYPO3 ✓ (release pending) |
 | I2–I3 | Symfony, WordPress |
 

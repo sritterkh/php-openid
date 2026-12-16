@@ -1,0 +1,46 @@
+# OpenID Foundation conformance suite (prebuilt images) plus the relying party under test.
+# See README.md: docker compose up -d, then docker compose exec rp php bin/run.php
+name: php-oauth-oidc-conformance
+
+services:
+  mongodb:
+    image: mongo:6.0.13
+    tmpfs:
+      - /data/db
+
+  nginx:
+    image: registry.gitlab.com/openid/conformance-suite/nginx:${CONFORMANCE_SUITE_TAG:-release-v5.3.5}
+    ports:
+      - "8443:8443"
+    networks:
+      default:
+        aliases:
+          # The suite and the relying party reach the suite under its public host name.
+          - localhost.emobix.co.uk
+    depends_on:
+      - server
+
+  server:
+    image: registry.gitlab.com/openid/conformance-suite:${CONFORMANCE_SUITE_TAG:-release-v5.3.5}
+    environment:
+      BASE_URL: https://localhost.emobix.co.uk:8443
+      BASE_MTLS_URL: https://localhost.emobix.co.uk:8444
+      MONGODB_HOST: mongodb
+      SPRING_PROFILES_ACTIVE: dev
+      # The suite signs in its own users with Google or GitLab; the dev profile needs only placeholders.
+      OIDC_GOOGLE_CLIENTID: google-client
+      OIDC_GOOGLE_SECRET: google-secret
+      OIDC_GITLAB_CLIENTID: gitlab-client
+      OIDC_GITLAB_SECRET: gitlab-secret
+    depends_on:
+      - mongodb
+
+  # The relying party under test. It serves the back- and front-channel logout endpoints the suite calls; the
+  # runner (bin/run.php) executes in the same container.
+  rp:
+    build: .
+    volumes:
+      - ..:/app
+    command: php -S 0.0.0.0:8080 -t public
+    depends_on:
+      - nginx

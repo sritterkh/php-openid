@@ -21,3 +21,8 @@
 # TYPO3 extension (isolated installation)
 /packages/typo3-oidcauthentication/.Build/
 /packages/typo3-oidcauthentication/composer.lock
+
+# Conformance harness
+/conformance/vendor/
+/conformance/composer.lock
+/conformance/var/

@@ -540,7 +540,9 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
   - Mutation Testing (Infection) für alle Validatoren mit hohem MSI-Ziel.
   - Integrationstests gegen Keycloak und `node-oidc-provider` (deckt FAPI 2.0, DPoP, PAR, JAR, Logout-Specs ab) in Docker.
   - **OpenID Foundation Conformance Suite** in CI für RP-Profile (Basic, Config, Dynamic, Form Post, Logout) und FAPI 2.0
-    RP. Ziel ist eine offizielle OpenID-RP-Zertifizierung.
+    RP. Ziel ist eine offizielle OpenID-RP-Zertifizierung. Umgesetzt in `conformance/` (M6): vollautomatisch ohne Browser,
+    Erwartungen je Testmodul versioniert; der Dynamic-RP-Plan folgt mit JAR (M3), Session Management braucht einen
+    echten Browser.
 - **BC-Zusage:** SemVer. Alles ohne `@internal` ist öffentliche API. `ErrorCode`-Werte und das Array-Schema sind
   versioniert.
 - **Plattform:** PHP ≥ 8.4, getestet gegen alle unterstützten Minor-Versionen.

@@ -1,0 +1,34 @@
+{
+    "name": "sritterkh/conformance",
+    "description": "Runs the relying party test plans of the OpenID Foundation conformance suite against sritterkh/openid-connect.",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": ">=8.4",
+        "sritterkh/jose-web-token": "dev-main",
+        "sritterkh/openid-connect": "dev-main",
+        "nyholm/psr7": "^1.8.2",
+        "nyholm/psr7-server": "^1.1",
+        "symfony/cache": "^7.4 || ^8.0",
+        "symfony/http-client": "^7.4 || ^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sritterkh\\Conformance\\": "src/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../packages/*",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}

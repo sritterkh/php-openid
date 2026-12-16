@@ -1,0 +1,71 @@
+name: Conformance
+
+# Runs the relying party test plans of the OpenID Foundation conformance suite (conformance/README.md).
+# Weekly, the latest suite release runs as well, so new or changed tests show up before they matter.
+
+on:
+  push:
+    branches: [main]
+    paths: ['packages/jose/**', 'packages/jose-web-token/**', 'packages/oauth-client/**', 'packages/openid-connect/**', 'conformance/**', '.github/workflows/conformance.yml']
+  pull_request:
+    paths: ['packages/jose/**', 'packages/jose-web-token/**', 'packages/oauth-client/**', 'packages/openid-connect/**', 'conformance/**', '.github/workflows/conformance.yml']
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      suite-tag:
+        description: Image tag of the conformance suite (default from conformance/docker-compose.yml)
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  relying-party:
+    name: Relying party · suite ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # "pinned" is the tag in docker-compose.yml; "latest" only runs on the weekly schedule.
+        suite: ${{ github.event_name == 'schedule' && fromJSON('["pinned", "latest"]') || fromJSON('["pinned"]') }}
+    defaults:
+      run:
+        working-directory: conformance
+    env:
+      CONFORMANCE_SUITE_TAG: ${{ matrix.suite == 'latest' && 'latest' || inputs.suite-tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start the suite and the relying party
+        run: |
+          [ -n "$CONFORMANCE_SUITE_TAG" ] || unset CONFORMANCE_SUITE_TAG
+          docker compose up -d --build
+          for _ in $(seq 1 90); do
+            if curl -skf -o /dev/null https://localhost:8443/api/plan/available; then exit 0; fi
+            sleep 5
+          done
+          docker compose logs server | tail -50
+          exit 1
+
+      - name: Install the relying party
+        run: docker compose exec -T rp composer install --no-interaction --no-progress
+
+      - name: Run the test plans
+        run: docker compose exec -T rp php bin/run.php --summary=var/summary.md
+
+      - name: Write the job summary
+        if: ${{ !cancelled() }}
+        run: cat var/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Show logs of the relying party
+        if: ${{ failure() }}
+        run: docker compose logs rp | tail -100

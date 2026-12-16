@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 $finder = new PhpCsFixer\Finder()
-    ->in([__DIR__ . '/packages'])
-    ->exclude(['vendor', '.Build'])
+    ->in([__DIR__ . '/packages', __DIR__ . '/conformance'])
+    ->exclude(['vendor', '.Build', 'var'])
     ->notName('ext_emconf.php')
     ->append([__FILE__, __DIR__ . '/monorepo-builder.php']);
 
