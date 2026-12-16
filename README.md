@@ -12,7 +12,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > [!IMPORTANT]
-> Release 1.0 is in preparation: OAuth and OpenID Connect coverage is complete apart from mTLS and FAPI 2.0
+> Release 1.0 is in preparation: OAuth and OpenID Connect coverage is complete apart from the FAPI 2.0 profile
 > (milestone M3), and the relying party passes the OpenID Foundation conformance tests. Nothing has been released yet.
 > See the [roadmap](#roadmap).
 
@@ -76,7 +76,7 @@ All packages are developed in this monorepository and published as read-only spl
 | M0 ✓ | Monorepo, CI, quality tooling, JOSE layer |
 | M1 ✓ | OAuth core: metadata (RFC 8414), authorization code + PKCE, client authentication incl. `private_key_jwt`, refresh, RFC 9207, revocation, introspection, security profiles |
 | M2 ✓ | OpenID Connect Core, Discovery, ID token, UserInfo, PEM keys, negotiation, security scorer, test kit, framework-free example |
-| M3 | PAR ✓ (brought forward for TYPO3), JAR ✓, DPoP ✓, mTLS, FAPI 2.0 |
+| M3 | PAR ✓ (brought forward for TYPO3), JAR ✓, DPoP ✓, mTLS ✓, FAPI 2.0 |
 | M4 ✓ | Device flow, client credentials, token exchange, JWT bearer, RAR, step-up |
 | M5 ✓ | Dynamic registration, RP-initiated / front-channel / back-channel logout, session management, `prompt=create`, EAP ACR values |
 | M6 | Conformance suite in CI ✓, release 1.0 (pending) |
