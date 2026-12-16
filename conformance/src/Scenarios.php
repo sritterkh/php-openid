@@ -60,6 +60,10 @@ final class Scenarios
             $request = $request->withParameter('response_mode', 'form_post');
         }
 
+        if ($test->fapi) {
+            return [...$notes, ...$this->fapi($rp, $test, $request)];
+        }
+
         return [...$notes, ...match (true) {
             str_contains($module, 'signing-key-rotation') && !str_contains($module, 'just-before') => $this->loginTwice($rp, $request),
             str_contains($module, 'refresh-token') => $this->refresh($rp, $request),
@@ -84,6 +88,30 @@ final class Scenarios
         $result = $rp->handleCallback($callback, new ArrayTransactionStore($session));
 
         return [$result, [\sprintf('logged in as "%s"%s', $result->subject(), $result->userInfo === null ? '' : ' with UserInfo')]];
+    }
+
+    /**
+     * FAPI 2.0: log in, refresh where the module asks for it, and call the protected resource with the DPoP-bound
+     * access token.
+     *
+     * @return list<string>
+     */
+    private function fapi(RelyingParty $rp, TestContext $test, AuthenticationRequest $request): array
+    {
+        [$result, $notes] = $this->login($rp, $request);
+        $tokens = $result->tokens;
+        if (str_contains($test->module, 'refresh-token')) {
+            $tokens = $rp->refresh($result)->tokens;
+            $notes[] = 'refreshed the tokens';
+        }
+        $resource = rtrim($test->issuer, '/') . '/open-banking/v1.1/accounts';
+        $response = $rp->oauth->resources()->send(RelyingParties::environment()->requestFactory->createRequest('GET', $resource), $tokens);
+        if ($response->getStatusCode() !== 200) {
+            throw new RuntimeException(\sprintf('The resource answered HTTP %d: %s', $response->getStatusCode(), substr((string) $response->getBody(), 0, 200)));
+        }
+        $notes[] = \sprintf('called the resource with %s token', $tokens->tokenType);
+
+        return $notes;
     }
 
     /**

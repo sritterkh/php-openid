@@ -30,6 +30,7 @@ final class TestContext
         public readonly array $registrationMetadata,
         private readonly Closure $browserUrls,
         public readonly ?Jar $jar = null,
+        public readonly bool $fapi = false,
     ) {}
 
     /**
@@ -41,6 +42,9 @@ final class TestContext
     public function relyingParty(bool $fetchUserInfo = true, ?string $issuer = null, bool $register = true): RelyingParty
     {
         $issuer ??= $this->issuer;
+        if ($this->fapi) {
+            return RelyingParties::fapi($issuer);
+        }
         if ($this->dynamicRegistration && $register) {
             $this->registered ??= RelyingParties::register($issuer, $this->registrationMetadata, $this->jar);
         }

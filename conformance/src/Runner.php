@@ -26,7 +26,7 @@ final class Runner
     ) {}
 
     /**
-     * @param array{plan: string, variant: array<string, string>, client?: array<string, string|bool>, registration?: array<string, array<string, mixed>>, request_objects?: bool, expected: array<string, array{string, string}>} $definition
+     * @param array{plan: string, variant: array<string, string>, client?: array<string, string|bool>, registration?: array<string, array<string, mixed>>, request_objects?: bool, fapi?: bool, expected: array<string, array{string, string}>} $definition
      * @param list<string>                                                                                                                       $onlyModules
      */
     public function runPlan(string $name, array $definition, array $onlyModules = []): void
@@ -36,7 +36,9 @@ final class Runner
             'alias' => $alias,
             'description' => 'sritterkh/openid-connect ' . $name,
             'waitTimeoutSeconds' => self::WAIT_TIMEOUT,
-            'client' => [...RelyingParties::registration(), ...($definition['client'] ?? [])],
+            'client' => ($definition['fapi'] ?? false)
+                ? ['client_id' => RelyingParties::CLIENT_ID, 'redirect_uri' => RelyingParties::REDIRECT_URI, 'scope' => 'openid', 'jwks' => RelyingParties::fapiJwks()]
+                : [...RelyingParties::registration(), ...($definition['client'] ?? [])],
         ]);
         $this->line(\sprintf("\n== %s (%s, plan %s)", $name, $definition['plan'], $plan['id']));
 
@@ -64,6 +66,7 @@ final class Runner
                     ($definition['variant']['request_type'] ?? null) === 'request_uri' || ($definition['request_objects'] ?? false)
                         ? RelyingParties::requestObjects(str_contains($moduleName, 'signed-none'))
                         : null,
+                    $definition['fapi'] ?? false,
                 ));
             } catch (Throwable $e) {
                 $notes[] = \sprintf('rejected: %s: %s', new ReflectionClass($e)->getShortName(), $e->getMessage());

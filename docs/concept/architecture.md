@@ -541,8 +541,8 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
   - Integrationstests gegen Keycloak und `node-oidc-provider` (deckt FAPI 2.0, DPoP, PAR, JAR, Logout-Specs ab) in Docker.
   - **OpenID Foundation Conformance Suite** in CI für RP-Profile (Basic, Config, Dynamic, Form Post, Logout) und FAPI 2.0
     RP. Ziel ist eine offizielle OpenID-RP-Zertifizierung. Umgesetzt in `conformance/` (M6): vollautomatisch ohne Browser,
-    Erwartungen je Testmodul versioniert; der Dynamic-RP-Plan folgt mit JAR (M3), Session Management braucht einen
-    echten Browser.
+    Erwartungen je Testmodul versioniert. Abgedeckt sind Basic, Form Post, Config, Dynamic (mit JAR per Referenz),
+    die Logout-Pläne und der FAPI-2.0-Security-Profile-RP-Plan (DPoP); Session Management braucht einen echten Browser.
 - **BC-Zusage:** SemVer. Alles ohne `@internal` ist öffentliche API. `ErrorCode`-Werte und das Array-Schema sind
   versioniert.
 - **Plattform:** PHP ≥ 8.4, getestet gegen alle unterstützten Minor-Versionen.
@@ -774,7 +774,7 @@ try {
 | M0 | Monorepo, CI, QA-Tooling, Subtree-Split, `jose` + `jose-web-token` | Leeres, grünes Projekt mit JOSE-Basis |
 | M1 | OAuth-Kern: Metadaten (8414), Authorization Code + PKCE, Client-Auth (Secret, `private_key_jwt`), Refresh, RFC 9207, Bearer, Revocation, Introspection, **Profil-Mechanismus** mit Baseline und OAuth 2.1 | Nutzbarer OAuth-Client |
 | M2 | OIDC Core + Discovery, ID Token, UserInfo, Claims, `examples/plain-php` | Nutzbare OIDC-RP |
-| M3 | PAR (vorgezogen, umgesetzt), JAR, DPoP, mTLS, FAPI-2.0-Profile | FAPI-fähig |
+| M3 ✓ | PAR (vorgezogen), JAR, DPoP, mTLS, FAPI-2.0-Security-Profile | FAPI-fähig |
 | M4 | Device Flow, Client Credentials, Token Exchange, JWT Bearer, RAR, Step-up (Client-Seite) | Vollständige OAuth-Abdeckung |
 | M5 | Dynamic Registration (7591 + OIDC), RP-Initiated/Front-/Back-Channel Logout, Session Management, `prompt=create`, EAP ACR | Vollständige OIDC-Abdeckung |
 | M6 | Conformance-Suite in CI, Zertifizierungs-Vorbereitung, Release 1.0 | 1.0 |

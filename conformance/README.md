@@ -41,6 +41,7 @@ every test. `docker compose down` removes everything; the database lives in a tm
 | `config` | Config RP certification | all PASSED, `idtoken-sig-none` SKIPPED¹ |
 | `dynamic-certification` | Dynamic RP certification (dynamic registration, WebFinger, request objects by reference) | all PASSED, `idtoken-sig-none` SKIPPED¹ |
 | `dynamic` | Comprehensive RP test plan with dynamic registration, WebFinger, signed UserInfo, aggregated and distributed claims | all PASSED except `idtoken-sig-none` SKIPPED¹ and `userinfo-bearer-body`² |
+| `fapi2` | FAPI 2.0 Security Profile (final) RP: `private_key_jwt`, PAR, DPoP, protected resource | all PASSED |
 | `third-party-initiated-login` | Third-party initiated login | PASSED |
 | `refresh-token` | Refresh token | all PASSED |
 | `rp-initiated-logout` | RP-initiated logout | all PASSED |

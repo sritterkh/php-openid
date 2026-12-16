@@ -10,8 +10,10 @@ use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
 use Sritterkh\Jose\WebToken\WebTokenJoseProvider;
 use Sritterkh\Jose\WebToken\WebTokenKeyGenerator;
 use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
+use Sritterkh\OAuth\ClientAuth\PrivateKeyJwt;
 use Sritterkh\OAuth\Credential\KeyReference;
 use Sritterkh\OAuth\Credential\SecretReference;
+use Sritterkh\OAuth\Dpop\Dpop;
 use Sritterkh\OAuth\Http\Environment;
 use Sritterkh\OAuth\Http\SystemClock;
 use Sritterkh\OAuth\Jar\CacheRequestObjectPublisher;
@@ -19,6 +21,7 @@ use Sritterkh\OAuth\Jar\Jar;
 use Sritterkh\OAuth\Jwks\KeySetProvider;
 use Sritterkh\OAuth\Jwks\RemoteKeySetProvider;
 use Sritterkh\OAuth\Metadata\DiscoveryMode;
+use Sritterkh\OAuth\Profile\Profiles;
 use Sritterkh\OAuth\Registration\ClientRegistration;
 use Sritterkh\OAuth\Registration\RegisteredClient;
 use Sritterkh\OpenIdConnect\Claims\ClaimSourceResolver;
@@ -101,6 +104,45 @@ final class RelyingParties
             cache: $cache,
             jose: new WebTokenJoseProvider(),
         );
+    }
+
+    /**
+     * A FAPI 2.0 client: private_key_jwt with an ES256 key, DPoP-bound tokens, PAR (FAPI 2.0 Security Profile).
+     */
+    public static function fapi(string $issuer, CacheInterface $cache = new Psr16Cache(new ArrayAdapter())): RelyingParty
+    {
+        $configuration = RelyingPartyConfiguration::builder('conformance-fapi')
+            ->issuer($issuer)
+            ->clientId(self::CLIENT_ID)
+            ->clientAuthentication(new PrivateKeyJwt(self::fapiKey()))
+            ->redirectUri(self::REDIRECT_URI)
+            ->profile(Profiles::fapi2Security())
+            ->enable(Dpop::create())
+            ->build();
+
+        return RelyingParty::create($configuration, self::environment($cache));
+    }
+
+    /**
+     * The public key of the FAPI client for the plan configuration.
+     *
+     * @return array{keys: list<array<string, mixed>>}
+     */
+    public static function fapiJwks(): array
+    {
+        /** @var array{keys: list<array<string, mixed>>} */
+        return self::environment()->keys->keys(self::fapiKey())->toPublic()->toArray();
+    }
+
+    private static function fapiKey(): KeyReference
+    {
+        $file = self::VAR . '/fapi-client-key.json';
+        if (!is_file($file)) {
+            is_dir(self::VAR) || mkdir(self::VAR, 0o777, true);
+            file_put_contents($file, json_encode(new WebTokenKeyGenerator()->generateSigningKey(SignatureAlgorithm::ES256, 'fapi-client')->toArray(), \JSON_THROW_ON_ERROR));
+        }
+
+        return KeyReference::file($file);
     }
 
     /**

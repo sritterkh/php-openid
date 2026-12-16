@@ -11,7 +11,7 @@ namespace Sritterkh\Conformance;
 final class Plans
 {
     /**
-     * @return array<string, array{plan: string, variant: array<string, string>, client?: array<string, string|bool>, registration?: array<string, array<string, mixed>>, request_objects?: bool, expected: array<string, array{string, string}>}>
+     * @return array<string, array{plan: string, variant: array<string, string>, client?: array<string, string|bool>, registration?: array<string, array<string, mixed>>, request_objects?: bool, fapi?: bool, expected: array<string, array{string, string}>}>
      */
     public static function all(): array
     {
@@ -83,6 +83,20 @@ final class Plans
                 'expected' => [
                     'oidcc-client-test-idtoken-sig-none' => $unsignedIdToken,
                 ],
+            ],
+            'fapi2' => [
+                // FAPI 2.0 Security Profile: private_key_jwt, PAR, DPoP-bound tokens and a protected resource.
+                'plan' => 'fapi2-security-profile-final-client-test-plan',
+                'variant' => [
+                    'fapi_profile' => 'plain_fapi',
+                    'authorization_request_type' => 'simple',
+                    'client_auth_type' => 'private_key_jwt',
+                    'fapi_client_type' => 'oidc',
+                    'grant_management' => 'disabled',
+                    'sender_constrain' => 'dpop',
+                ],
+                'fapi' => true,
+                'expected' => [],
             ],
             'third-party-initiated-login' => [
                 'plan' => 'oidcc-client-test-3rd-party-init-login-test-plan',
