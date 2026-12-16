@@ -71,6 +71,28 @@ git checkout composer.json
   style, static analysis, coverage and the per-package test matrix, plus **Workflow analysis (zizmor)** and
   **Composer audit**.
 
+## Backward compatibility
+
+From 1.0 on, all packages follow [Semantic Versioning](https://semver.org/). The public API is everything that is not
+marked `@internal`:
+
+- Classes, interfaces, enums and their public methods and constants. Interfaces meant for implementation by users
+  (`TransactionStore`, `KeyProvider`, `ClientAuthentication`, `SecurityProfile`, `SecurityCheck`, `Extension`, the
+  pipeline contributors, `ClaimSourceResolver`, the JOSE interfaces) get no new methods in minor releases.
+- `ErrorCode` values, the array configuration schema of `ClientConfiguration::fromArray()` (versioned via its `schema` key) and the TYPO3 configuration
+  (YAML, site settings, TCA fields) are stable.
+- Security fixes may make validation stricter in minor and patch releases; such changes are listed under "Security"
+  in the changelog.
+- Classes marked `@internal` (e.g. `TokenEndpoint`, `IdTokenValidator`, `UserInfoClient`) are shared between the
+  packages of this repository and may change in any release. They require each other with `self.version`, so only
+  matching versions are installed together.
+
+## Conformance
+
+Changes to the libraries are tested against the OpenID Foundation conformance suite ([conformance/](conformance/README.md)).
+A new deviation from the expected results fails CI; an intended one is recorded with its reason in
+`conformance/src/Plans.php`.
+
 ## Releases
 
 1. Update the `CHANGELOG.md` files of the changed packages.
