@@ -11,7 +11,7 @@ namespace Sritterkh\Conformance;
 final class Plans
 {
     /**
-     * @return array<string, array{plan: string, variant: array<string, string>, client?: array<string, string|bool>, registration?: array<string, array<string, mixed>>, expected: array<string, array{string, string}>}>
+     * @return array<string, array{plan: string, variant: array<string, string>, client?: array<string, string|bool>, registration?: array<string, array<string, mixed>>, request_objects?: bool, expected: array<string, array{string, string}>}>
      */
     public static function all(): array
     {
@@ -70,6 +70,18 @@ final class Plans
                         'INTERRUPTED',
                         'Access tokens are only sent in the Authorization header (RFC 6750, section 2.1); the optional form body method is not offered.',
                     ],
+                ],
+            ],
+            'dynamic-certification' => [
+                // Every module registers a client and passes the request by reference ("request_uri", RFC 9101).
+                'plan' => 'oidcc-client-dynamic-certification-test-plan',
+                'variant' => ['client_auth_type' => 'client_secret_basic', 'response_mode' => 'default'],
+                'request_objects' => true,
+                'registration' => [
+                    'oidcc-client-test-userinfo-signed' => ['userinfo_signed_response_alg' => 'RS256'],
+                ],
+                'expected' => [
+                    'oidcc-client-test-idtoken-sig-none' => $unsignedIdToken,
                 ],
             ],
             'third-party-initiated-login' => [

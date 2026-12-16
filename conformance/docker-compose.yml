@@ -41,6 +41,8 @@ services:
     build: .
     volumes:
       - ..:/app
-    command: php -S 0.0.0.0:8080 -t public
+    command: >
+      sh -c "socat OPENSSL-LISTEN:443,fork,reuseaddr,cert=/etc/ssl/private/rp.pem,verify=0 TCP:127.0.0.1:8080 &
+      exec php -S 0.0.0.0:8080 -t public"
     depends_on:
       - nginx

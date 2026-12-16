@@ -26,7 +26,7 @@ final class Runner
     ) {}
 
     /**
-     * @param array{plan: string, variant: array<string, string>, client?: array<string, string|bool>, registration?: array<string, array<string, mixed>>, expected: array<string, array{string, string}>} $definition
+     * @param array{plan: string, variant: array<string, string>, client?: array<string, string|bool>, registration?: array<string, array<string, mixed>>, request_objects?: bool, expected: array<string, array{string, string}>} $definition
      * @param list<string>                                                                                                                       $onlyModules
      */
     public function runPlan(string $name, array $definition, array $onlyModules = []): void
@@ -61,6 +61,9 @@ final class Runner
                     ($definition['variant']['client_registration'] ?? 'dynamic_client') === 'dynamic_client',
                     $definition['registration'][$moduleName] ?? [],
                     fn(): array => $this->suite->visitBrowserUrls($test['id']),
+                    ($definition['variant']['request_type'] ?? null) === 'request_uri' || ($definition['request_objects'] ?? false)
+                        ? RelyingParties::requestObjects(str_contains($moduleName, 'signed-none'))
+                        : null,
                 ));
             } catch (Throwable $e) {
                 $notes[] = \sprintf('rejected: %s: %s', new ReflectionClass($e)->getShortName(), $e->getMessage());

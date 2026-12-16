@@ -8,9 +8,14 @@ use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\SimpleCache\CacheInterface;
 use Sritterkh\Jose\Algorithm\SignatureAlgorithm;
 use Sritterkh\Jose\WebToken\WebTokenJoseProvider;
+use Sritterkh\Jose\WebToken\WebTokenKeyGenerator;
 use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
+use Sritterkh\OAuth\Credential\KeyReference;
 use Sritterkh\OAuth\Credential\SecretReference;
 use Sritterkh\OAuth\Http\Environment;
+use Sritterkh\OAuth\Http\SystemClock;
+use Sritterkh\OAuth\Jar\CacheRequestObjectPublisher;
+use Sritterkh\OAuth\Jar\Jar;
 use Sritterkh\OAuth\Jwks\KeySetProvider;
 use Sritterkh\OAuth\Jwks\RemoteKeySetProvider;
 use Sritterkh\OAuth\Metadata\DiscoveryMode;
@@ -21,6 +26,7 @@ use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
 use Sritterkh\OpenIdConnect\Registration\RegistrationMetadata;
 use Sritterkh\OpenIdConnect\RelyingParty;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Symfony\Component\Cache\Psr16Cache;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpClient\Psr18Client;
@@ -41,15 +47,20 @@ final class RelyingParties
     public const BACKCHANNEL_LOGOUT_URI = 'http://rp:8080/backchannel-logout';
     public const FRONTCHANNEL_LOGOUT_URI = self::ORIGIN . '/frontchannel-logout';
     public const INITIATE_LOGIN_URI = self::ORIGIN . '/initiate-login';
+    /** Served by public/index.php behind the TLS endpoint of the container; the suite fetches request objects there. */
+    public const REQUEST_OBJECT_BASE_URL = 'https://rp/request-objects/';
+
+    private const VAR = __DIR__ . '/../var';
 
     /**
      * @param bool                  $fetchUserInfo false for modules that end before the UserInfo request
      * @param RegisteredClient|null $client        a dynamically registered client instead of the static one
+     * @param Jar|null              $jar           request objects (RFC 9101)
      */
-    public static function create(string $issuer, CacheInterface $cache = new Psr16Cache(new ArrayAdapter()), bool $fetchUserInfo = true, ?RegisteredClient $client = null): RelyingParty
+    public static function create(string $issuer, CacheInterface $cache = new Psr16Cache(new ArrayAdapter()), bool $fetchUserInfo = true, ?RegisteredClient $client = null, ?Jar $jar = null): RelyingParty
     {
         $environment = self::environment($cache);
-        $rp = RelyingParty::create(self::configuration($issuer, $fetchUserInfo, $client), $environment);
+        $rp = RelyingParty::create(self::configuration($issuer, $fetchUserInfo, $client, $jar), $environment);
 
         // Aggregated and distributed claims are only used from explicitly trusted claims providers; here the provider
         // under test is its own claims provider.
@@ -71,9 +82,10 @@ final class RelyingParties
      *
      * @param array<string, mixed> $extra further client metadata
      */
-    public static function register(string $issuer, array $extra = []): RegisteredClient
+    public static function register(string $issuer, array $extra = [], ?Jar $jar = null): RegisteredClient
     {
-        $metadata = RegistrationMetadata::fromConfiguration(self::configuration($issuer), extra: ['client_name' => 'sritterkh/openid-connect conformance', ...$extra]);
+        $jwks = $jar?->key === null ? null : self::environment()->keys->keys($jar->key)->toPublic()->toArray();
+        $metadata = RegistrationMetadata::fromConfiguration(self::configuration($issuer, jar: $jar), $jwks, ['client_name' => 'sritterkh/openid-connect conformance', ...$extra]);
 
         return ClientRegistration::forIssuer($issuer, self::environment(new Psr16Cache(new ArrayAdapter())), DiscoveryMode::OpenIdConnect)->register($metadata);
     }
@@ -91,9 +103,37 @@ final class RelyingParties
         );
     }
 
-    private static function configuration(string $issuer, bool $fetchUserInfo = true, ?RegisteredClient $client = null): RelyingPartyConfiguration
+    /**
+     * Request objects by reference, signed with RS256 (required by the suite) or unsigned for the module that asks
+     * for it.
+     */
+    public static function requestObjects(bool $unsigned = false): Jar
     {
-        return RelyingPartyConfiguration::builder('conformance')
+        return $unsigned ? Jar::unsigned(self::publisher()) : Jar::byReference(self::publisher(), self::requestObjectKey(), SignatureAlgorithm::RS256);
+    }
+
+    /**
+     * Shared by the runner and the web server (public/index.php), hence a filesystem cache.
+     */
+    public static function publisher(): CacheRequestObjectPublisher
+    {
+        return new CacheRequestObjectPublisher(new Psr16Cache(new FilesystemAdapter('request-objects', 600, self::VAR . '/cache')), self::REQUEST_OBJECT_BASE_URL, new SystemClock());
+    }
+
+    private static function requestObjectKey(): KeyReference
+    {
+        $file = self::VAR . '/request-object-key.json';
+        if (!is_file($file)) {
+            is_dir(self::VAR) || mkdir(self::VAR, 0o777, true);
+            file_put_contents($file, json_encode(new WebTokenKeyGenerator()->generateSigningKey(SignatureAlgorithm::RS256, 'request-objects')->toArray(), \JSON_THROW_ON_ERROR));
+        }
+
+        return KeyReference::file($file);
+    }
+
+    private static function configuration(string $issuer, bool $fetchUserInfo = true, ?RegisteredClient $client = null, ?Jar $jar = null): RelyingPartyConfiguration
+    {
+        $builder = RelyingPartyConfiguration::builder('conformance')
             ->issuer($issuer)
             ->clientId($client->clientId ?? self::CLIENT_ID)
             ->clientAuthentication(new AutomaticClientAuthentication(SecretReference::plain($client === null ? self::CLIENT_SECRET : (string) $client->clientSecret)))
@@ -103,8 +143,12 @@ final class RelyingParties
             // The registered "id_token_signed_response_alg" (default RS256, OpenID Connect Dynamic Client Registration
             // 1.0, section 2); also binds logout tokens to it.
             ->idTokenSigningAlgorithm(SignatureAlgorithm::RS256)
-            ->fetchUserInfo($fetchUserInfo)
-            ->build();
+            ->fetchUserInfo($fetchUserInfo);
+        if ($jar !== null) {
+            $builder->enable($jar);
+        }
+
+        return $builder->build();
     }
 
     /**

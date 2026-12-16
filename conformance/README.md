@@ -15,7 +15,8 @@ The harness plays application and browser:
 - `src/Scenarios.php` performs what an application does in each test module (log in, refresh, log out, …).
 - `src/Browser.php` follows the redirects of the provider and hands the navigation back to the relying party, including
   `form_post` responses and the front-channel logout page.
-- `public/index.php` is the back-channel logout endpoint the suite calls inside the Docker network.
+- `public/index.php` serves the back-channel logout endpoint and the request objects passed by reference
+  (`https://rp/request-objects/…`, TLS via socat with a self-signed certificate) inside the Docker network.
 - `src/Plans.php` lists the plans and every result that deviates from PASSED, with the reason. Any other deviation fails the run.
 
 ## Running
@@ -38,6 +39,7 @@ every test. `docker compose down` removes everything; the database lives in a tm
 | `basic` | Basic RP certification | all PASSED, `idtoken-sig-none` SKIPPED¹ |
 | `form-post-basic` | Form Post Basic RP certification | all PASSED, `idtoken-sig-none` SKIPPED¹ |
 | `config` | Config RP certification | all PASSED, `idtoken-sig-none` SKIPPED¹ |
+| `dynamic-certification` | Dynamic RP certification (dynamic registration, WebFinger, request objects by reference) | all PASSED, `idtoken-sig-none` SKIPPED¹ |
 | `dynamic` | Comprehensive RP test plan with dynamic registration, WebFinger, signed UserInfo, aggregated and distributed claims | all PASSED except `idtoken-sig-none` SKIPPED¹ and `userinfo-bearer-body`² |
 | `third-party-initiated-login` | Third-party initiated login | PASSED |
 | `refresh-token` | Refresh token | all PASSED |
@@ -52,8 +54,6 @@ every test. `docker compose down` removes everything; the database lives in a tm
 
 Not covered yet:
 
-- **Dynamic RP certification:** the plan passes request objects by reference (`request_uri`, JAR) in every module. JAR
-  comes with milestone M3. All other modules of that plan are covered by `dynamic` above.
 - **Session Management:** the tests need JavaScript in a real browser (`postMessage` to the check-session iframe).
   The suite's own CI does not automate them either.
 - **Implicit and hybrid flows:** deliberately not supported (OAuth 2.0 Security BCP).

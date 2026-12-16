@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sritterkh\Conformance;
 
 use Closure;
+use Sritterkh\OAuth\Jar\Jar;
 use Sritterkh\OAuth\Registration\RegisteredClient;
 use Sritterkh\OpenIdConnect\RelyingParty;
 
@@ -28,6 +29,7 @@ final class TestContext
         public readonly bool $dynamicRegistration,
         public readonly array $registrationMetadata,
         private readonly Closure $browserUrls,
+        public readonly ?Jar $jar = null,
     ) {}
 
     /**
@@ -40,10 +42,10 @@ final class TestContext
     {
         $issuer ??= $this->issuer;
         if ($this->dynamicRegistration && $register) {
-            $this->registered ??= RelyingParties::register($issuer, $this->registrationMetadata);
+            $this->registered ??= RelyingParties::register($issuer, $this->registrationMetadata, $this->jar);
         }
 
-        return RelyingParties::create($issuer, fetchUserInfo: $fetchUserInfo, client: $this->registered);
+        return RelyingParties::create($issuer, fetchUserInfo: $fetchUserInfo, client: $this->registered, jar: $this->jar);
     }
 
     /**
