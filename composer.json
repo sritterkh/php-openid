@@ -17,6 +17,20 @@
             "homepage": "https://github.com/sritterkh/php-oauth-oidc/graphs/contributors"
         }
     ],
+    "repositories": [
+        {
+            "type": "package",
+            "package": {
+                "name": "wordpress/sqlite-database-integration",
+                "version": "3.2.1",
+                "type": "wordpress-plugin",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://downloads.wordpress.org/plugin/sqlite-database-integration.3.2.1.zip"
+                }
+            }
+        }
+    ],
     "require": {
         "php": ">=8.4",
         "ext-json": "*",
@@ -40,12 +54,15 @@
         "phpstan/phpstan-phpunit": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
         "phpunit/phpunit": "^12.5 || ^13.5",
+        "roots/wordpress-no-content": "^7.2",
         "saschaegerer/phpstan-typo3": "^2.0",
         "symplify/monorepo-builder": "^12.7",
+        "szepeviktor/phpstan-wordpress": "^2.0",
         "typo3/cms-backend": "^13.4 || ^14.3",
         "typo3/cms-core": "^13.4 || ^14.3",
         "typo3/cms-frontend": "^13.4 || ^14.3",
-        "typo3/testing-framework": "^9.7"
+        "typo3/testing-framework": "^9.7",
+        "wordpress/sqlite-database-integration": "3.2.1"
     },
     "replace": {
         "sritterkh/jose": "self.version",
@@ -63,7 +80,8 @@
             "Sritterkh\\OAuth\\": "packages/oauth-client/src/",
             "Sritterkh\\OpenIdConnect\\": "packages/openid-connect/src/",
             "Sritterkh\\OAuthTestKit\\": "packages/oauth-test-kit/src/",
-            "Sritterkh\\OidcAuthentication\\": "packages/typo3-oidcauthentication/Classes/"
+            "Sritterkh\\OidcAuthentication\\": "packages/typo3-oidcauthentication/Classes/",
+            "Sritterkh\\WordPressOidcAuthentication\\": "packages/wordpress-oidcauthentication/src/"
         }
     },
     "autoload-dev": {
@@ -73,7 +91,8 @@
             "Sritterkh\\OAuth\\Tests\\": "packages/oauth-client/tests/",
             "Sritterkh\\OpenIdConnect\\Tests\\": "packages/openid-connect/tests/",
             "Sritterkh\\OAuthTestKit\\Tests\\": "packages/oauth-test-kit/tests/",
-            "Sritterkh\\OidcAuthentication\\Tests\\": "packages/typo3-oidcauthentication/Tests/"
+            "Sritterkh\\OidcAuthentication\\Tests\\": "packages/typo3-oidcauthentication/Tests/",
+            "Sritterkh\\WordPressOidcAuthentication\\Tests\\": "packages/wordpress-oidcauthentication/tests/"
         }
     },
     "config": {

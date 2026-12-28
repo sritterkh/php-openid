@@ -66,7 +66,7 @@ A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](ex
 | [`sritterkh/oauth-test-kit`](packages/oauth-test-kit) | In-process OpenID Provider and test doubles for end-to-end tests | [![Packagist](https://img.shields.io/packagist/v/sritterkh/oauth-test-kit.svg)](https://packagist.org/packages/sritterkh/oauth-test-kit) |
 | [`sritterkh/typo3-oidcauthentication`](packages/typo3-oidcauthentication) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/sritterkh/typo3-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/typo3-oidcauthentication) |
 | `sritterkh/symfony-bundle` | Symfony bundle | planned (I2) |
-| `sritterkh/wordpress` | WordPress plugin | planned (I3) |
+| [`sritterkh/wordpress-oidcauthentication`](packages/wordpress-oidcauthentication) | WordPress plugin: login page and shortcode, several providers, provisioning, role mapping, single logout, password login policy | in development (I3) |
 
 All packages are developed in this monorepository and published as read-only split repositories.
 
@@ -82,7 +82,8 @@ All packages are developed in this monorepository and published as read-only spl
 | M5 ✓ | Dynamic registration, RP-initiated / front-channel / back-channel logout, session management, `prompt=create`, EAP ACR values |
 | M6 | Conformance suite in CI ✓, release 1.0 (pending) |
 | I1 | TYPO3 ✓ (release pending) |
-| I2–I3 | Symfony, WordPress |
+| I2 | Symfony |
+| I3 | WordPress: core functionality ✓, settings page and release archive pending |
 
 The architecture is described in the [concept document](docs/concept/architecture.md) (German).
 

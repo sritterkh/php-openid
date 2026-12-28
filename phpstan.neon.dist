@@ -14,6 +14,10 @@ parameters:
         - packages/typo3-oidcauthentication/Classes
         - packages/typo3-oidcauthentication/Configuration
         - packages/typo3-oidcauthentication/Tests
+        - packages/wordpress-oidcauthentication/src
+        - packages/wordpress-oidcauthentication/tests
+        - packages/wordpress-oidcauthentication/oidcauthentication.php
+        - packages/wordpress-oidcauthentication/uninstall.php
     tmpDir: build/phpstan
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true

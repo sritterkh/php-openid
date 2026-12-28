@@ -27,6 +27,9 @@ flag_management:
     - name: typo3-oidcauthentication
       paths:
         - packages/typo3-oidcauthentication/Classes/
+    - name: wordpress-oidcauthentication
+      paths:
+        - packages/wordpress-oidcauthentication/src/
 
 comment:
   layout: "condensed_header, diff, flags, files"
