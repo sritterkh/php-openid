@@ -27,6 +27,9 @@ flag_management:
     - name: integration-kit
       paths:
         - packages/integration-kit/src/
+    - name: symfony-bundle
+      paths:
+        - packages/symfony-bundle/src/
     - name: typo3-oidcauthentication
       paths:
         - packages/typo3-oidcauthentication/Classes/

@@ -66,7 +66,7 @@ A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](ex
 | [`sritterkh/oauth-test-kit`](packages/oauth-test-kit) | In-process OpenID Provider and test doubles for end-to-end tests | [![Packagist](https://img.shields.io/packagist/v/sritterkh/oauth-test-kit.svg)](https://packagist.org/packages/sritterkh/oauth-test-kit) |
 | [`sritterkh/integration-kit`](packages/integration-kit) | Building blocks of the integrations: access conditions, mapping rules, encrypted transaction and state cookies | unreleased |
 | [`sritterkh/typo3-oidcauthentication`](packages/typo3-oidcauthentication) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/sritterkh/typo3-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/typo3-oidcauthentication) |
-| `sritterkh/symfony-bundle` | Symfony bundle | planned |
+| [`sritterkh/symfony-bundle`](packages/symfony-bundle) | Symfony 7.4/8 bundle: security authenticator, several providers, access conditions, users from claims or your own loader, RP-initiated logout | in development |
 | [`sritterkh/wordpress-oidcauthentication`](packages/wordpress-oidcauthentication) | WordPress plugin: login page and shortcode, several providers, provisioning, role mapping, single logout, password login policy | in development |
 
 All packages are developed in this monorepository and published as read-only split repositories.
@@ -77,8 +77,8 @@ In the order of the expected effort and benefit ("lowest hanging fruit first"):
 
 | # | Integration | Basis | Status |
 |---|---|---|---|
-| 1 | WordPress | own plugin API | in development: settings page and release archive missing |
-| 2 | Symfony | bundle, security authenticator | planned |
+| 1 | WordPress | own plugin API | in development |
+| 2 | Symfony | bundle, security authenticator | in development |
 | 3 | Laravel | service provider, guard | planned |
 | 4 | Contao | Symfony bundle (frontend members, backend users) | planned |
 | 5 | Shopware 6 | Symfony bundle (customers, administration users) | planned |

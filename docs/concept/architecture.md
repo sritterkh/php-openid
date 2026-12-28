@@ -540,7 +540,7 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
 ### 11.1 Priorität
 
 1. **TYPO3** (Frontend- und Backend-Benutzer) – umgesetzt; hat die Integrations-API vor 1.0 validiert.
-2. Danach nach Aufwand und Nutzen („lowest hanging fruit first“): WordPress (Kern umgesetzt), Symfony, Laravel, Contao,
+2. Danach nach Aufwand und Nutzen („lowest hanging fruit first“): WordPress (umgesetzt), Symfony (Kern umgesetzt), Laravel, Contao,
    Shopware, Drupal, Mautic, Magento, Matomo, Nextcloud. Symfony zuerst unter den neuen, weil Contao, Shopware und
    Mautic darauf aufbauen und Drupal dieselben Komponenten nutzt.
 
@@ -664,6 +664,13 @@ werden eingehalten, soweit sie nicht im Widerspruch zu PER-CS stehen.
 Aufbau nach den *Symfony Bundle Best Practices*: `AbstractBundle` mit `configure()`/`loadExtension()`, `config/`
 (`services.php`, `routes.php`), `src/`, `tests/` (Unit sowie funktional mit Test-Kernel), `docs/index.rst` im
 Symfony-Dokumentationsformat, Flex-Recipe in `symfony/recipes-contrib`.
+
+Umgesetzt (Symfony 7.4 und 8): Provider im Array-Schema von `openid-connect` unter `sritterkh_openid.providers`, eine
+Authenticator-Factory `openid` für `security.yaml` (auch Entry Point), Routen für Login, Callback, Third-Party-Login,
+Rückkehr vom Logout und Request Objects per Referenz, Transaktionen im verschlüsselten Cookie (Schlüssel aus
+`kernel.secret`), Zugangsbedingungen aus dem Integration-Kit, Benutzer über den User-Provider der Firewall, einen
+eigenen `OpenIdUserLoader` oder rein aus Claims mit Rollen-Mapping, RP-initiierter Logout und der Befehl
+`sritterkh:openid:assess`. Offen: Back- und Front-Channel-Logout (Session-Registry), Flex-Recipe.
 
 ### 11.5 WordPress-Plugin (`sritterkh/wordpress-oidcauthentication`)
 

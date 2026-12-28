@@ -30,6 +30,9 @@
         <testsuite name="oauth-test-kit">
             <directory>packages/oauth-test-kit/tests</directory>
         </testsuite>
+        <testsuite name="symfony-bundle">
+            <directory>packages/symfony-bundle/tests</directory>
+        </testsuite>
         <testsuite name="typo3-oidcauthentication">
             <directory>packages/typo3-oidcauthentication/Tests/Unit</directory>
         </testsuite>

@@ -13,6 +13,9 @@ parameters:
         - packages/integration-kit/src
         - packages/integration-kit/tests
         - packages/oauth-test-kit/tests
+        - packages/symfony-bundle/src
+        - packages/symfony-bundle/config
+        - packages/symfony-bundle/tests
         - packages/typo3-oidcauthentication/Classes
         - packages/typo3-oidcauthentication/Configuration
         - packages/typo3-oidcauthentication/Tests

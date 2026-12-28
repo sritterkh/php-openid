@@ -17,7 +17,9 @@ body:
         - sritterkh/jose
         - sritterkh/jose-web-token
         - sritterkh/oauth-test-kit
+        - sritterkh/integration-kit
         - sritterkh/typo3-oidcauthentication (TYPO3 extension)
+        - sritterkh/symfony-bundle (Symfony bundle)
         - sritterkh/wordpress-oidcauthentication (WordPress plugin)
         - conformance test harness
         - examples

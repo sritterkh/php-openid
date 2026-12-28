@@ -82,7 +82,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, integration-kit, typo3-oidcauthentication, wordpress-oidcauthentication]
+        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, integration-kit, symfony-bundle, typo3-oidcauthentication, wordpress-oidcauthentication]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -135,7 +135,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, integration-kit, typo3-oidcauthentication, wordpress-oidcauthentication]
+        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, integration-kit, symfony-bundle, typo3-oidcauthentication, wordpress-oidcauthentication]
         php: ['8.4', '8.5', '8.6']
         dependencies: [lowest, highest]
     defaults:
