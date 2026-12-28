@@ -1,5 +1,5 @@
 {
-    "name": "sritterkh/php-oauth-oidc",
+    "name": "sritterkh/php-openid",
     "description": "Monorepo of standards-compliant OAuth 2.x and OpenID Connect client libraries and framework integrations for PHP.",
     "license": "MIT",
     "type": "project",
@@ -13,8 +13,8 @@
     ],
     "authors": [
         {
-            "name": "php-oauth-oidc contributors",
-            "homepage": "https://github.com/sritterkh/php-oauth-oidc/graphs/contributors"
+            "name": "php-openid contributors",
+            "homepage": "https://github.com/sritterkh/php-openid/graphs/contributors"
         }
     ],
     "repositories": [

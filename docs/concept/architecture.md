@@ -85,9 +85,9 @@ vollständig ersetzt). Sie können bei Bedarf später als Legacy-Modul ergänzt 
 
 ## 3. Paketstruktur (Monorepo)
 
-Ein Monorepo unter `packages/*`, das per Subtree-Split (GitHub Action, z. B. `symplify/monorepo-split`) in
-Read-only-Repositories und als einzelne Packagist-Pakete veröffentlicht wird (Ziel-Organisation wird vor dem ersten
-Release festgelegt).
+Ein Monorepo `sritterkh/php-openid` unter `packages/*`, das per Subtree-Split (`git subtree split` in `split.yml`,
+Push mit einem Deploy-Key pro Ziel-Repository) in die Read-only-Repositories `sritterkh/php-openid-<paket>` und als
+einzelne Packagist-Pakete veröffentlicht wird.
 Alle Pakete werden gemeinsam versioniert (Modell Symfony).
 
 ```
@@ -341,7 +341,7 @@ PSR-7 `ServerRequestInterface` an den passenden Handler.
 sequenceDiagram
     participant B as Browser
     participant F as Framework
-    participant L as php-oauth-oidc
+    participant L as php-openid
     participant OP as OpenID Provider
     B->>F: GET /login
     F->>L: authorize(AuthenticationRequest)
@@ -598,7 +598,7 @@ global oder pro Benutzergruppe abschaltbar ist; PAR wird unterstützt (ausgehand
 
 | Quelle | Inhalt | Bearbeitung |
 |---|---|---|
-| Tabelle `tx_oidcauthentication_provider` (Root-Ebene) | Issuer, Client-ID, Authentifizierung (Standard `auto`), Secret/Schlüssel, Profile, Sicherheitseinstellungen, Scopes, Kontext (Frontend/Backend/beides), Provisioning, Claim- und Gruppen-Mapping, Button-Beschriftung | Backend-Modul „php-oauth-oidc“ (FormEngine) |
+| Tabelle `tx_oidcauthentication_provider` (Root-Ebene) | Issuer, Client-ID, Authentifizierung (Standard `auto`), Secret/Schlüssel, Profile, Sicherheitseinstellungen, Scopes, Kontext (Frontend/Backend/beides), Provisioning, Claim- und Gruppen-Mapping, Button-Beschriftung | Backend-Modul „php-openid“ (FormEngine) |
 | `config/system/oidcauthentication.yaml` (Pfad konfigurierbar) | dieselben Provider im Array-Schema von `openid-connect` plus TYPO3-Schlüssel | nur lesbar, im Modul als „as code“ gekennzeichnet |
 | Site Set `oidcauthentication/frontend` | welche Provider eine Site im Frontend anbietet, Zielseiten nach Login/Logout | Site-Settings-Editor |
 
@@ -789,7 +789,7 @@ bevor diese mit 1.0 stabil wird.
 
 | Thema | Entscheidung |
 |---|---|
-| Projektname | Beschreibende Namen: Monorepo `sritterkh/php-oauth-oidc`, Repos mit Präfix `php-`, Composer-Vendor `sritterkh`, Namespace `Sritterkh\`; TYPO3-Extension `oidcauthentication` |
+| Projektname | Beschreibende Namen: Monorepo `sritterkh/php-openid`, Repos mit Präfix `php-`, Composer-Vendor `sritterkh`, Namespace `Sritterkh\`; TYPO3-Extension `oidcauthentication` |
 | Lizenz | MIT |
 | PHP | ≥ 8.4 (zunächst 8.2; angehoben, um aktuelle Sprach- und ext-openssl-Funktionen wie Ed25519 nutzen zu können) |
 | Repository | Monorepo mit Subtree-Split. Der lokale Ordnername bleibt unverändert; das Ziel der Split-Repos wird vor dem ersten Release festgelegt |

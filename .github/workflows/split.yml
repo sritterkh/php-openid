@@ -1,16 +1,22 @@
 name: Split packages
 
-# Publishes every package under packages/ to its own read-only repository, from which Packagist reads it.
+# Publishes every package under packages/ to its own read-only repository ({owner}/php-openid-{package}), from which
+# Packagist reads it.
 #
-# Required configuration (repository settings):
-#   - variable SPLIT_ORGANIZATION: GitHub organization or user owning the split repositories
-#   - secret SPLIT_ACCESS_TOKEN:   fine-grained token with "contents: write" on those repositories only
+# Configuration (repository settings of the monorepository):
+#   - variable SPLIT_ORGANIZATION:      GitHub organization or user owning the split repositories
+#   - secrets SPLIT_DEPLOY_KEY_{KEY}:   private SSH key per split repository; its public key is a deploy key with write
+#                                       access on that repository only (KEY: see the matrix below)
 # Until SPLIT_ORGANIZATION is set, the workflow is skipped.
+#
+# The split history is derived deterministically from the monorepository (git subtree split). The split repositories
+# are mirrors, so their branch is force-updated: after a rewrite of the monorepository history they follow it.
 
 on:
   push:
     branches: [main]
     tags: ['v*']
+  workflow_dispatch:
 
 permissions: {}
 
@@ -29,21 +35,53 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, typo3-oidcauthentication]
+        include:
+          - { package: jose, key: JOSE }
+          - { package: jose-web-token, key: JOSE_WEB_TOKEN }
+          - { package: oauth-client, key: OAUTH_CLIENT }
+          - { package: openid-connect, key: OPENID_CONNECT }
+          - { package: oauth-test-kit, key: OAUTH_TEST_KIT }
+          - { package: typo3-oidcauthentication, key: TYPO3_OIDCAUTHENTICATION }
+          - { package: wordpress-oidcauthentication, key: WORDPRESS_OIDCAUTHENTICATION }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893 # v2.4.5
+      - name: Split the package history
+        id: split
         env:
-          GITHUB_TOKEN: ${{ secrets.SPLIT_ACCESS_TOKEN }}
-        with:
-          package_directory: packages/${{ matrix.package }}
-          repository_organization: ${{ vars.SPLIT_ORGANIZATION }}
-          repository_name: php-${{ matrix.package }}
-          branch: main
-          tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          user_name: github-actions[bot]
-          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          sha="$(git subtree split --prefix="packages/$PACKAGE" HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Split of packages/$PACKAGE: $sha"
+
+      - name: Push to the split repository
+        env:
+          DEPLOY_KEY: ${{ secrets[format('SPLIT_DEPLOY_KEY_{0}', matrix.key)] }}
+          REPOSITORY: ${{ vars.SPLIT_ORGANIZATION }}/php-openid-${{ matrix.package }}
+          SHA: ${{ steps.split.outputs.sha }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::The secret SPLIT_DEPLOY_KEY_${{ matrix.key }} is missing."
+            exit 1
+          fi
+          ssh_dir="$RUNNER_TEMP/split-ssh"
+          mkdir -m 700 "$ssh_dir"
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
+          chmod 600 "$ssh_dir/key"
+          # GitHub's published host key (https://api.github.com/meta), pinned instead of trusting the first connection.
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$ssh_dir/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $ssh_dir/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ssh_dir/known_hosts"
+
+          remote="git@github.com:$REPOSITORY.git"
+          if [ "$REF_TYPE" = "tag" ]; then
+            git push "$remote" "$SHA:refs/tags/$REF_NAME"
+          else
+            git push --force "$remote" "$SHA:refs/heads/main"
+          fi
+          rm -rf "$ssh_dir"

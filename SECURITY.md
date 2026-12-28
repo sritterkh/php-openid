@@ -12,7 +12,7 @@ previous minor release receives fixes for critical issues for six months after t
 **Please do not open public issues, discussions or pull requests for security problems.**
 
 Report vulnerabilities privately via
-[GitHub private vulnerability reporting](https://github.com/sritterkh/php-oauth-oidc/security/advisories/new). Please include:
+[GitHub private vulnerability reporting](https://github.com/sritterkh/php-openid/security/advisories/new). Please include:
 
 - the affected package(s) and version or commit,
 - a description of the issue and its impact,

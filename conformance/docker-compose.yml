@@ -1,6 +1,6 @@
 # OpenID Foundation conformance suite (prebuilt images) plus the relying party under test.
 # See README.md: docker compose up -d, then docker compose exec rp php bin/run.php
-name: php-oauth-oidc-conformance
+name: php-openid-conformance
 
 services:
   mongodb:

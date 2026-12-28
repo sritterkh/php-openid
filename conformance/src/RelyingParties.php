@@ -41,7 +41,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  */
 final class RelyingParties
 {
-    public const CLIENT_ID = 'php-oauth-oidc';
+    public const CLIENT_ID = 'php-openid';
     public const CLIENT_SECRET = 'conformance-secret-with-more-than-32-bytes-of-entropy';
     public const ORIGIN = 'https://rp.example';
     public const REDIRECT_URI = self::ORIGIN . '/callback';

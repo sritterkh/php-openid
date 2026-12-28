@@ -2,11 +2,11 @@
 
 **Standards-compliant OAuth 2.x and OpenID Connect for PHP — secure by default, framework-agnostic, profile-driven.**
 
-[![CI](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/ci.yml)
-[![OpenID conformance](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/conformance.yml/badge.svg?branch=main)](conformance/README.md)
-[![Mutation testing](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/mutation.yml)
-[![Security](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-oauth-oidc/actions/workflows/security.yml)
-[![Coverage](https://codecov.io/gh/sritterkh/php-oauth-oidc/graph/badge.svg)](https://codecov.io/gh/sritterkh/php-oauth-oidc)
+[![CI](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml)
+[![OpenID conformance](https://github.com/sritterkh/php-openid/actions/workflows/conformance.yml/badge.svg?branch=main)](conformance/README.md)
+[![Mutation testing](https://github.com/sritterkh/php-openid/actions/workflows/mutation.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/mutation.yml)
+[![Security](https://github.com/sritterkh/php-openid/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/security.yml)
+[![Coverage](https://codecov.io/gh/sritterkh/php-openid/graph/badge.svg)](https://codecov.io/gh/sritterkh/php-openid)
 [![PHPStan](https://img.shields.io/badge/PHPStan-level%20max-brightgreen.svg)](phpstan.neon.dist)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%208.4-777bb4.svg?logo=php&logoColor=white)](composer.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

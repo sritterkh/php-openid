@@ -31,7 +31,7 @@ final class Runner
      */
     public function runPlan(string $name, array $definition, array $onlyModules = []): void
     {
-        $alias = 'php-oauth-oidc-' . $this->runId . '-' . $name;
+        $alias = 'php-openid-' . $this->runId . '-' . $name;
         $plan = $this->suite->createPlan($definition['plan'], $definition['variant'], [
             'alias' => $alias,
             'description' => 'sritterkh/openid-connect ' . $name,
