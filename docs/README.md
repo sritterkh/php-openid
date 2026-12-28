@@ -2,7 +2,7 @@
 
 | Document | Content |
 |---|---|
-| [Architecture concept](concept/architecture.md) | Package structure, configuration model, extension pipeline, security profiles, integration contract, quality and repository standards, roadmap (German) |
+| [Architecture concept](concept/architecture.md) | Package structure, configuration model, extension pipeline, security profiles, integration contract, quality and repository standards, decisions (German) |
 | [`sritterkh/jose`](../packages/jose/README.md) | JOSE contracts: keys, algorithms, signatures, encryption |
 | [`sritterkh/jose-web-token`](../packages/jose-web-token/README.md) | Default JOSE backend |
 | [`sritterkh/oauth-client`](../packages/oauth-client/README.md) | OAuth client: quick start, configuration reference, security profiles, negotiation, security scorer, error handling |

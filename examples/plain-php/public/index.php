@@ -71,7 +71,7 @@ try {
             $redirect('/');
 
         case '/logout':
-            // Local logout. RP-initiated, front-channel and back-channel logout follow in milestone M5.
+            // Local logout only; see the openid-connect README for RP-initiated, front- and back-channel logout.
             $_SESSION = [];
             session_destroy();
             $redirect('/');

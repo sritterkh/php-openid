@@ -65,25 +65,15 @@ A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](ex
 | [`sritterkh/openid-connect`](packages/openid-connect) | OpenID Connect relying party: complete ID token validation, UserInfo, claims, `prompt=create`, EAP ACR | [![Packagist](https://img.shields.io/packagist/v/sritterkh/openid-connect.svg)](https://packagist.org/packages/sritterkh/openid-connect) |
 | [`sritterkh/oauth-test-kit`](packages/oauth-test-kit) | In-process OpenID Provider and test doubles for end-to-end tests | [![Packagist](https://img.shields.io/packagist/v/sritterkh/oauth-test-kit.svg)](https://packagist.org/packages/sritterkh/oauth-test-kit) |
 | [`sritterkh/typo3-oidcauthentication`](packages/typo3-oidcauthentication) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/sritterkh/typo3-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/typo3-oidcauthentication) |
-| `sritterkh/symfony-bundle` | Symfony bundle | planned (I2) |
-| [`sritterkh/wordpress-oidcauthentication`](packages/wordpress-oidcauthentication) | WordPress plugin: login page and shortcode, several providers, provisioning, role mapping, single logout, password login policy | in development (I3) |
+| `sritterkh/symfony-bundle` | Symfony bundle | planned |
+| [`sritterkh/wordpress-oidcauthentication`](packages/wordpress-oidcauthentication) | WordPress plugin: login page and shortcode, several providers, provisioning, role mapping, single logout, password login policy | in development |
 
 All packages are developed in this monorepository and published as read-only split repositories.
 
-## Roadmap
+## Planned
 
-| Milestone | Scope |
-|---|---|
-| M0 ✓ | Monorepo, CI, quality tooling, JOSE layer |
-| M1 ✓ | OAuth core: metadata (RFC 8414), authorization code + PKCE, client authentication incl. `private_key_jwt`, refresh, RFC 9207, revocation, introspection, security profiles |
-| M2 ✓ | OpenID Connect Core, Discovery, ID token, UserInfo, PEM keys, negotiation, security scorer, test kit, framework-free example |
-| M3 ✓ | PAR (brought forward for TYPO3), JAR, DPoP, mTLS, FAPI 2.0 Security Profile |
-| M4 ✓ | Device flow, client credentials, token exchange, JWT bearer, RAR, step-up |
-| M5 ✓ | Dynamic registration, RP-initiated / front-channel / back-channel logout, session management, `prompt=create`, EAP ACR values |
-| M6 | Conformance suite in CI ✓, release 1.0 (pending) |
-| I1 | TYPO3 ✓ (release pending) |
-| I2 | Symfony |
-| I3 | WordPress: core functionality ✓, settings page and release archive pending |
+- **Symfony bundle** (`sritterkh/symfony-bundle`)
+- **WordPress plugin:** the settings page in the WordPress admin and a release archive for installations without Composer
 
 The architecture is described in the [concept document](docs/concept/architecture.md) (German).
 

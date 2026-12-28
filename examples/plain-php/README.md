@@ -37,4 +37,5 @@ loopback addresses such as `localhost`.
 ## What the example deliberately leaves out
 
 - It stores tokens in the PHP session; production applications should encrypt or not persist tokens they do not need.
-- RP-initiated, front-channel and back-channel logout follow in milestone M5.
+- It only ends the local session. RP-initiated, front-channel and back-channel logout are described in the
+  [`sritterkh/openid-connect` documentation](../../packages/openid-connect/README.md#logout).

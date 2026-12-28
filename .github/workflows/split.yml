@@ -42,7 +42,8 @@ jobs:
           - { package: openid-connect, key: OPENID_CONNECT }
           - { package: oauth-test-kit, key: OAUTH_TEST_KIT }
           - { package: typo3-oidcauthentication, key: TYPO3_OIDCAUTHENTICATION }
-          - { package: wordpress-oidcauthentication, key: WORDPRESS_OIDCAUTHENTICATION }
+          # Not released yet: its branch is mirrored, release tags are not.
+          - { package: wordpress-oidcauthentication, key: WORDPRESS_OIDCAUTHENTICATION, unreleased: true }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,7 +67,12 @@ jobs:
           SHA: ${{ steps.split.outputs.sha }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
+          UNRELEASED: ${{ matrix.unreleased && 'true' || 'false' }}
         run: |
+          if [ "$REF_TYPE" = "tag" ] && [ "$UNRELEASED" = "true" ]; then
+            echo "Skipping the release tag for the unreleased package."
+            exit 0
+          fi
           if [ -z "$DEPLOY_KEY" ]; then
             echo "::error::The deploy key secret of $REPOSITORY is missing."
             exit 1

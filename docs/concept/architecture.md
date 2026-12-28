@@ -91,23 +91,19 @@ einzelne Packagist-Pakete veröffentlicht wird.
 Alle Pakete werden gemeinsam versioniert (Modell Symfony).
 
 ```
-oauth/
+php-openid/
 ├── packages/
-│   ├── jose/                  sritterkh/jose              JOSE-Interfaces und Value Objects, keine Abhängigkeiten
-│   ├── jose-web-token/        sritterkh/jose-web-token    Adapter auf web-token/jwt-framework
-│   ├── oauth-client/          sritterkh/oauth-client      OAuth 2.x Client
-│   ├── openid-connect/        sritterkh/openid-connect    OIDC Relying Party
-│   ├── integration-kit/       sritterkh/integration-kit   Gemeinsame Bausteine für Framework-Integrationen
-│   ├── test-kit/              sritterkh/oauth-test-kit          Fake Authorization Server, Fixtures, Key-Generatoren für Integrations-Tests
-│   ├── symfony-bundle/        sritterkh/symfony-bundle
-│   ├── typo3/                 sritterkh/typo3-oidcauthentication             TYPO3-Extension (Extension Key: oauth)
-│   └── wordpress/             sritterkh/wordpress         WordPress-Plugin (scoped Build)
+│   ├── jose/                          sritterkh/jose                          JOSE-Interfaces und Value Objects, keine Abhängigkeiten
+│   ├── jose-web-token/                sritterkh/jose-web-token                Adapter auf web-token/jwt-library
+│   ├── oauth-client/                  sritterkh/oauth-client                  OAuth 2.x Client
+│   ├── openid-connect/                sritterkh/openid-connect                OIDC Relying Party
+│   ├── oauth-test-kit/                sritterkh/oauth-test-kit                Fake OpenID Provider und Test-Doubles für Integrations-Tests
+│   ├── typo3-oidcauthentication/      sritterkh/typo3-oidcauthentication      TYPO3-Extension (Extension Key: oidcauthentication)
+│   └── wordpress-oidcauthentication/  sritterkh/wordpress-oidcauthentication  WordPress-Plugin (in Entwicklung)
 ├── examples/
-│   ├── plain-php/             Minimalbeispiel ohne Framework (php -S)
-│   ├── multi-client/          Zwei IdPs parallel
-│   ├── device-flow-cli/       Device Authorization Grant auf der Konsole
-│   └── api-step-up/           API-Aufruf mit DPoP-gebundenem Benutzer-Token, Step-up nach RFC 9470
-├── conformance/               Docker-Setup für OpenID Conformance Suite, Keycloak, node-oidc-provider
+│   ├── plain-php/                     Minimalbeispiel ohne Framework mit Keycloak
+│   └── typo3/                         Lokale TYPO3-Installation mit Keycloak für manuelle Tests
+├── conformance/                       OpenID Foundation Conformance Suite (Docker) mit Test-Harness
 └── docs/
 ```
 
@@ -117,11 +113,11 @@ graph TD
     jwt[sritterkh/jose-web-token] --> jose
     oauth[sritterkh/oauth-client] --> jose
     oidc[sritterkh/openid-connect] --> oauth
-    kit[sritterkh/integration-kit] --> oidc
-    sf[symfony-bundle] --> kit
-    t3[typo3] --> kit
-    wp[wordpress] --> kit
-    oauth -. suggest .-> jwt
+    kit[sritterkh/oauth-test-kit] -. dev .-> oidc
+    t3[typo3-oidcauthentication] --> oidc
+    t3 --> jwt
+    wp[wordpress-oidcauthentication] --> oidc
+    wp --> jwt
 ```
 
 **Warum Erweiterungen nicht als eigene Pakete?** Die Module teilen interne Verträge (Pipeline-Stufen, Policy, Exceptions).
@@ -392,24 +388,12 @@ OAuthException (Interface)
 Zustände, die keine Fehler sind (Device Flow `authorization_pending`/`slow_down`, DPoP-Nonce-Retry), werden als
 Ergebnis-Objekte bzw. intern behandelt, nicht als Exceptions.
 
-### 7.2 Registrierbare Fehlerfunktion für Endpunkte
+### 7.2 Fehler in Endpunkten
 
-Für die Endpunkt-Handler bietet `sritterkh/integration-kit` einen `EndpointDispatcher`, der Exceptions an eine vom
-Framework registrierte Funktion übergibt und deren Ergebnis zurückgibt. So bleibt die Kern-API typsicher, und Frameworks,
-die nicht exception-zentriert arbeiten (WordPress mit `WP_Error`), bekommen ihr natives Format.
-
-```php
-$dispatcher = new EndpointDispatcher(
-    onError: fn (OAuthException $e, ServerRequestInterface $r) => new WP_Error($e->errorCode()->value, $e->publicMessage()),
-);
-
-$response = $dispatcher->callback($rp, $request, $store,
-    onSuccess: fn (AuthenticationResult $result) => $this->loginUser($result),
-);
-```
-
-Für Endpunkte mit spezifikationsdefinierter HTTP-Antwort (Back-Channel-Logout: `200`/`400` mit JSON-Fehler und
-`Cache-Control: no-store`) erzeugt die Bibliothek zusätzlich direkt eine PSR-7-Antwort.
+Die Integrationen fangen `OAuthException` an ihren Endpunkten und übersetzen sie in das native Format des Frameworks:
+eine Weiterleitung mit Fehlercode (`oidcauthentication_error=<ErrorCode>`) und eine übersetzte Meldung, Details nur im
+Log. Für Endpunkte mit spezifikationsdefinierter HTTP-Antwort (Back-Channel-Logout: `200`/`400` mit JSON-Fehler und
+`Cache-Control: no-store`) liefern sie die Antwort direkt.
 
 ## 8. Security-Profile
 
@@ -540,7 +524,7 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
   - Mutation Testing (Infection) für alle Validatoren mit hohem MSI-Ziel.
   - Integrationstests gegen Keycloak und `node-oidc-provider` (deckt FAPI 2.0, DPoP, PAR, JAR, Logout-Specs ab) in Docker.
   - **OpenID Foundation Conformance Suite** in CI für RP-Profile (Basic, Config, Dynamic, Form Post, Logout) und FAPI 2.0
-    RP. Ziel ist eine offizielle OpenID-RP-Zertifizierung. Umgesetzt in `conformance/` (M6): vollautomatisch ohne Browser,
+    RP. Ziel ist eine offizielle OpenID-RP-Zertifizierung. Umgesetzt in `conformance/`: vollautomatisch ohne Browser,
     Erwartungen je Testmodul versioniert. Abgedeckt sind Basic, Form Post, Config, Dynamic (mit JAR per Referenz),
     die Logout-Pläne und der FAPI-2.0-Security-Profile-RP-Plan (DPoP); Session Management braucht einen echten Browser.
 - **BC-Zusage:** SemVer. Alles ohne `@internal` ist öffentliche API. `ErrorCode`-Werte und das Array-Schema sind
@@ -551,13 +535,9 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
 
 ### 11.1 Priorität
 
-1. **TYPO3** (Frontend- und Backend-Benutzer) – höchste Priorität, startet parallel zu M2 und validiert die
-   Integrations-API, bevor diese mit 1.0 stabil wird.
+1. **TYPO3** (Frontend- und Backend-Benutzer) – höchste Priorität; sie hat die Integrations-API vor 1.0 validiert.
 2. **Symfony**
 3. **WordPress**
-
-Gemeinsame Bausteine liegen in `sritterkh/integration-kit`: `EndpointDispatcher`, Claim-Mapping-Regeln (Claim →
-Benutzerfeld, Gruppen → Rollen), Basisklassen für `TransactionStore` und Session-Bindung, JSON-Schema für Formular-UIs.
 
 | | TYPO3 (FE + BE) | Symfony | WordPress |
 |---|---|---|---|
@@ -588,7 +568,7 @@ das jeweilige Ökosystem haben. Konkret heißt das:
   Upgrade-Guide und Troubleshooting.
 - **Barrierefreiheit und i18n:** Alle Oberflächen und Meldungen mindestens auf Deutsch und Englisch, Formulare nach WCAG 2.2.
 
-### 11.3 TYPO3-Extension (`sritterkh/typo3-oidcauthentication`, Extension Key `oauth`)
+### 11.3 TYPO3-Extension (`sritterkh/typo3-oidcauthentication`, Extension Key `oidcauthentication`)
 
 **Entscheidungen:** TYPO3 13 LTS und 14; Provider als Datensätze mit eigenem Backend-Modul **und** zusätzlich
 nur lesbar „as code“; Benutzeranlage pro Provider konfigurierbar; OIDC-Login im Backend neben dem Passwort-Login, der
@@ -636,7 +616,7 @@ Adapter auf einen eigenen Cache `oauth` des Caching-Frameworks, PSR-3 über das 
   Backend mit Standardgruppen. Claim-Mapping auf eine Positivliste von Feldern; sicherheitskritische Felder (`admin`,
   `password`, `disable`, Mount-Points, …) sind nie über Claims setzbar. Gruppen-Mapping: Claim-Wert → Gruppen-UID,
   wahlweise ergänzend oder synchronisierend.
-- `tx_oidcauthentication_session`: Session-Bindung (Issuer, Subject, `sid`, Session-ID-Hash) für Front-/Back-Channel-Logout (M5).
+- `tx_oidcauthentication_session`: Session-Bindung (Issuer, Subject, `sid`, Session-ID-Hash) für Front-/Back-Channel-Logout.
 
 #### Backend-Modul und Werkzeuge
 
@@ -677,7 +657,7 @@ Aufbau nach den *Symfony Bundle Best Practices*: `AbstractBundle` mit `configure
 (`services.php`, `routes.php`), `src/`, `tests/` (Unit sowie funktional mit Test-Kernel), `docs/index.rst` im
 Symfony-Dokumentationsformat, Flex-Recipe in `symfony/recipes-contrib`.
 
-### 11.5 WordPress-Plugin (`sritterkh/wordpress`)
+### 11.5 WordPress-Plugin (`sritterkh/wordpress-oidcauthentication`)
 
 Aufbau nach dem *WordPress Plugin Handbook*: Haupt-Plugin-Datei mit Header, `readme.txt` im wordpress.org-Format
 (zusätzlich `README.md` für GitHub), `uninstall.php`, `languages/` mit Text-Domain, Einstellungsseite über die
@@ -767,32 +747,14 @@ try {
 }
 ```
 
-## 14. Vorgehen und Meilensteine
-
-| # | Inhalt | Ergebnis |
-|---|---|---|
-| M0 | Monorepo, CI, QA-Tooling, Subtree-Split, `jose` + `jose-web-token` | Leeres, grünes Projekt mit JOSE-Basis |
-| M1 | OAuth-Kern: Metadaten (8414), Authorization Code + PKCE, Client-Auth (Secret, `private_key_jwt`), Refresh, RFC 9207, Bearer, Revocation, Introspection, **Profil-Mechanismus** mit Baseline und OAuth 2.1 | Nutzbarer OAuth-Client |
-| M2 | OIDC Core + Discovery, ID Token, UserInfo, Claims, `examples/plain-php` | Nutzbare OIDC-RP |
-| M3 ✓ | PAR (vorgezogen), JAR, DPoP, mTLS, FAPI-2.0-Security-Profile | FAPI-fähig |
-| M4 | Device Flow, Client Credentials, Token Exchange, JWT Bearer, RAR, Step-up (Client-Seite) | Vollständige OAuth-Abdeckung |
-| M5 | Dynamic Registration (7591 + OIDC), RP-Initiated/Front-/Back-Channel Logout, Session Management, `prompt=create`, EAP ACR | Vollständige OIDC-Abdeckung |
-| M6 | Conformance-Suite in CI, Zertifizierungs-Vorbereitung, Release 1.0 | 1.0 |
-| I1 | TYPO3-Extension (FE + BE), parallel zu M2 | Erste Integration, validiert die Integrations-API |
-| I2 | Symfony-Bundle | |
-| I3 | WordPress-Plugin | |
-
-Die TYPO3-Integration hat die höchste Priorität und startet parallel zu M2. Sie validiert die Integrations-API früh,
-bevor diese mit 1.0 stabil wird.
-
-## 15. Entscheidungen
+## 14. Entscheidungen
 
 | Thema | Entscheidung |
 |---|---|
-| Projektname | Beschreibende Namen: Monorepo `sritterkh/php-openid`, Repos mit Präfix `php-`, Composer-Vendor `sritterkh`, Namespace `Sritterkh\`; TYPO3-Extension `oidcauthentication` |
+| Projektname | Beschreibende Namen: Monorepo `sritterkh/php-openid`, Split-Repos `sritterkh/php-openid-<paket>`, Composer-Vendor `sritterkh`, Namespace `Sritterkh\`; TYPO3-Extension `oidcauthentication` |
 | Lizenz | MIT |
-| PHP | ≥ 8.4 (zunächst 8.2; angehoben, um aktuelle Sprach- und ext-openssl-Funktionen wie Ed25519 nutzen zu können) |
-| Repository | Monorepo mit Subtree-Split. Der lokale Ordnername bleibt unverändert; das Ziel der Split-Repos wird vor dem ersten Release festgelegt |
+| PHP | ≥ 8.4 (aktuelle Sprach- und ext-openssl-Funktionen wie Ed25519) |
+| Repository | Monorepo mit Subtree-Split in schreibgeschützte Repos je Paket |
 | JOSE | Eigene Interfaces (`sritterkh/jose`), Standard-Adapter auf web-token/jwt-framework |
 | Zusätzliche Spezifikationen | RFC 7636, 9449, 9101, 9207, 8705 (als Modul) |
 | JARM / FAPI 2.0 Message Signing | Vorerst nicht |
@@ -802,7 +764,6 @@ bevor diese mit 1.0 stabil wird.
 | TYPO3: Konfiguration | Datensätze mit Backend-Modul plus nur lesbare Provider „as code“ (YAML), Site Set fürs Frontend |
 | TYPO3: Benutzer | Provisioning pro Provider (`create`/`link`/`create_and_link`), Zuordnung über Issuer + Subject, optional verifizierte E-Mail |
 | TYPO3: Backend-Login | Provider-Buttons neben dem Passwort-Login; Passwort-Login global oder pro Gruppe abschaltbar |
-| Vorgehen | Konzept, dann Implementierung ab M0 |
 | Integrations-Priorität | TYPO3, dann Symfony, dann WordPress |
 | Qualitätsanspruch Integrationen | Aushängeschild: Framework-konformer Aufbau, native Konfiguration und Dokumentation, ≥ 90 % Abdeckung, E2E-Tests |
 | Repository-Standards | Jedes Paket mit README inkl. Badges, Changelog, Lizenz, eigenständig lauffähigen Tests; CI nach Abschnitt 12 |
