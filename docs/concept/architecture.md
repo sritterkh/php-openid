@@ -98,6 +98,7 @@ php-openid/
 │   ├── oauth-client/                  sritterkh/oauth-client                  OAuth 2.x Client
 │   ├── openid-connect/                sritterkh/openid-connect                OIDC Relying Party
 │   ├── oauth-test-kit/                sritterkh/oauth-test-kit                Fake OpenID Provider und Test-Doubles für Integrations-Tests
+│   ├── integration-kit/               sritterkh/integration-kit               Gemeinsame Bausteine der Integrationen
 │   ├── typo3-oidcauthentication/      sritterkh/typo3-oidcauthentication      TYPO3-Extension (Extension Key: oidcauthentication)
 │   └── wordpress-oidcauthentication/  sritterkh/wordpress-oidcauthentication  WordPress-Plugin (in Entwicklung)
 ├── examples/
@@ -114,9 +115,12 @@ graph TD
     oauth[sritterkh/oauth-client] --> jose
     oidc[sritterkh/openid-connect] --> oauth
     kit[sritterkh/oauth-test-kit] -. dev .-> oidc
+    ikit[sritterkh/integration-kit] --> oauth
     t3[typo3-oidcauthentication] --> oidc
+    t3 --> ikit
     t3 --> jwt
     wp[wordpress-oidcauthentication] --> oidc
+    wp --> ikit
     wp --> jwt
 ```
 
@@ -539,6 +543,9 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
 2. Danach nach Aufwand und Nutzen („lowest hanging fruit first“): WordPress (Kern umgesetzt), Symfony, Laravel, Contao,
    Shopware, Drupal, Mautic, Magento, Matomo, Nextcloud. Symfony zuerst unter den neuen, weil Contao, Shopware und
    Mautic darauf aufbauen und Drupal dieselben Komponenten nutzt.
+
+Gemeinsame Bausteine liegen in `sritterkh/integration-kit`: Zugangsbedingungen auf Claims, das Zeilenformat der
+Mapping-Felder, Verschlüsselung gespeicherter Geheimnisse sowie verschlüsselte Transaktions- und Status-Cookies.
 
 | | TYPO3 (FE + BE) | Symfony | WordPress |
 |---|---|---|---|

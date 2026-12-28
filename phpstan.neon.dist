@@ -10,6 +10,8 @@ parameters:
         - packages/openid-connect/src
         - packages/openid-connect/tests
         - packages/oauth-test-kit/src
+        - packages/integration-kit/src
+        - packages/integration-kit/tests
         - packages/oauth-test-kit/tests
         - packages/typo3-oidcauthentication/Classes
         - packages/typo3-oidcauthentication/Configuration

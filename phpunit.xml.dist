@@ -24,6 +24,9 @@
         <testsuite name="openid-connect">
             <directory>packages/openid-connect/tests</directory>
         </testsuite>
+        <testsuite name="integration-kit">
+            <directory>packages/integration-kit/tests</directory>
+        </testsuite>
         <testsuite name="oauth-test-kit">
             <directory>packages/oauth-test-kit/tests</directory>
         </testsuite>

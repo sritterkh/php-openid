@@ -24,6 +24,9 @@ flag_management:
     - name: openid-connect
       paths:
         - packages/openid-connect/src/
+    - name: integration-kit
+      paths:
+        - packages/integration-kit/src/
     - name: typo3-oidcauthentication
       paths:
         - packages/typo3-oidcauthentication/Classes/

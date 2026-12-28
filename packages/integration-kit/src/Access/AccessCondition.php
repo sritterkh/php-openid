@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sritterkh\OidcAuthentication\Configuration;
+namespace Sritterkh\IntegrationKit\Access;
 
 /**
  * A condition on one claim: it has a value (a string, a number, true/false or a list containing it), or — with the

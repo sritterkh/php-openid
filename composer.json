@@ -65,11 +65,12 @@
         "wordpress/sqlite-database-integration": "3.2.1"
     },
     "replace": {
+        "sritterkh/integration-kit": "self.version",
         "sritterkh/jose": "self.version",
         "sritterkh/jose-web-token": "self.version",
         "sritterkh/oauth-client": "self.version",
-        "sritterkh/openid-connect": "self.version",
-        "sritterkh/oauth-test-kit": "self.version"
+        "sritterkh/oauth-test-kit": "self.version",
+        "sritterkh/openid-connect": "self.version"
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
@@ -81,7 +82,8 @@
             "Sritterkh\\OpenIdConnect\\": "packages/openid-connect/src/",
             "Sritterkh\\OAuthTestKit\\": "packages/oauth-test-kit/src/",
             "Sritterkh\\OidcAuthentication\\": "packages/typo3-oidcauthentication/Classes/",
-            "Sritterkh\\WordPressOidcAuthentication\\": "packages/wordpress-oidcauthentication/src/"
+            "Sritterkh\\WordPressOidcAuthentication\\": "packages/wordpress-oidcauthentication/src/",
+            "Sritterkh\\IntegrationKit\\": "packages/integration-kit/src/"
         }
     },
     "autoload-dev": {
@@ -92,7 +94,8 @@
             "Sritterkh\\OpenIdConnect\\Tests\\": "packages/openid-connect/tests/",
             "Sritterkh\\OAuthTestKit\\Tests\\": "packages/oauth-test-kit/tests/",
             "Sritterkh\\OidcAuthentication\\Tests\\": "packages/typo3-oidcauthentication/Tests/",
-            "Sritterkh\\WordPressOidcAuthentication\\Tests\\": "packages/wordpress-oidcauthentication/tests/"
+            "Sritterkh\\WordPressOidcAuthentication\\Tests\\": "packages/wordpress-oidcauthentication/tests/",
+            "Sritterkh\\IntegrationKit\\Tests\\": "packages/integration-kit/tests/"
         }
     },
     "config": {
