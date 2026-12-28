@@ -31,3 +31,6 @@
 /conformance/vendor/
 /conformance/composer.lock
 /conformance/var/
+
+# Caches written by TYPO3 into the working directory during Composer runs
+/var/
