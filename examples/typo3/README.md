@@ -27,8 +27,8 @@ docker compose logs -f typo3     # the first start installs and sets up TYPO3 (a
   More providers can be added as records in the backend module.
 - Keycloak realm `typo3` (`keycloak/realm-typo3.json`): client `typo3` with `client_secret_jwt`, PAR, back-channel
   logout to TYPO3, and a `groups` claim. Users: **alice** (groups `editors`, `members`) and **bob** (`members`).
-- Frontend users are created in the folder "Users" with the group "Members". Backend users get the group "Editors" if
-  they are in the Keycloak group `editors`; others are created without groups.
+- Frontend users are created in the folder "Users" with the group "Members". Only members of the Keycloak group
+  `editors` (alice) may enter the backend (access condition) and get the backend group "Editors"; bob is refused there.
 - TYPO3 runs in the `Development` context with error output; e-mails are discarded.
 
 TYPO3 shares the network namespace of Keycloak, so both reach Keycloak as `http://localhost:8081` and the issuer is

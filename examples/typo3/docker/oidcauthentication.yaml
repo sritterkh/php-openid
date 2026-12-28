@@ -16,15 +16,18 @@ providers:
     profiles: [oauth21]
     provisioning:
       mode: create_and_link
-      frontend:
-        storage_pid: {USERS_FOLDER}
-        groups: [1]
       claim_mapping:
         email: email
         first_name: given_name
         last_name: family_name
         name: name
-      group_mapping:
-        # Keycloak group "editors" → backend group "Editors" (uid 1)
-        - { claim: groups, value: editors, backend_group: 1 }
-      group_sync: sync
+      frontend:
+        storage_pid: {USERS_FOLDER}
+        groups: [1]
+      backend:
+        # Only members of the Keycloak group "editors" (alice, not bob) may enter the backend.
+        access: [{ claim: groups, value: editors }]
+        group_mapping:
+          # Keycloak group "editors" → backend group "Editors" (uid 1)
+          - { claim: groups, value: editors, group: 1 }
+        group_sync: sync
