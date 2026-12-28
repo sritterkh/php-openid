@@ -55,7 +55,7 @@
         "phpstan/phpstan-strict-rules": "^2.0",
         "phpunit/phpunit": "^12.5 || ^13.5",
         "roots/wordpress-no-content": "^7.2",
-        "saschaegerer/phpstan-typo3": "^2.0",
+        "saschaegerer/phpstan-typo3": "^3.1",
         "symplify/monorepo-builder": "^12.7",
         "szepeviktor/phpstan-wordpress": "^2.0",
         "typo3/cms-backend": "^13.4 || ^14.3",
