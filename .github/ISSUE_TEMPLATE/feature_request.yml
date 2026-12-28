@@ -2,6 +2,34 @@ name: Feature request
 description: Suggest support for a specification, profile, integration or improvement.
 labels: [enhancement]
 body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package or integration
+      description: Where the feature belongs. Planned integrations are listed as well.
+      options:
+        - sritterkh/openid-connect
+        - sritterkh/oauth-client
+        - sritterkh/jose
+        - sritterkh/jose-web-token
+        - sritterkh/oauth-test-kit
+        - sritterkh/typo3-oidcauthentication (TYPO3 extension)
+        - sritterkh/wordpress-oidcauthentication (WordPress plugin)
+        - Symfony (planned)
+        - Laravel (planned)
+        - Contao (planned)
+        - Shopware (planned)
+        - Drupal (planned)
+        - Mautic (planned)
+        - Magento / Adobe Commerce (planned)
+        - Matomo (planned)
+        - Nextcloud (planned)
+        - another framework or application
+        - conformance test harness
+        - documentation
+        - not sure
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:

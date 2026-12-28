@@ -70,10 +70,22 @@ A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](ex
 
 All packages are developed in this monorepository and published as read-only split repositories.
 
-## Planned
+## Planned integrations
 
-- **Symfony bundle** (`sritterkh/symfony-bundle`)
-- **WordPress plugin:** the settings page in the WordPress admin and a release archive for installations without Composer
+In the order of the expected effort and benefit ("lowest hanging fruit first"):
+
+| # | Integration | Basis | Status |
+|---|---|---|---|
+| 1 | WordPress | own plugin API | in development: settings page and release archive missing |
+| 2 | Symfony | bundle, security authenticator | planned |
+| 3 | Laravel | service provider, guard | planned |
+| 4 | Contao | Symfony bundle (frontend members, backend users) | planned |
+| 5 | Shopware 6 | Symfony bundle (customers, administration users) | planned |
+| 6 | Drupal | module (Symfony components) | planned |
+| 7 | Mautic | Symfony plugin (users) | planned |
+| 8 | Magento / Adobe Commerce | module (customers, admin users) | planned |
+| 9 | Matomo | plugin (users) | planned |
+| 10 | Nextcloud | app (users) | planned |
 
 The architecture is described in the [concept document](docs/concept/architecture.md) (German).
 

@@ -535,9 +535,10 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
 
 ### 11.1 Priorität
 
-1. **TYPO3** (Frontend- und Backend-Benutzer) – höchste Priorität; sie hat die Integrations-API vor 1.0 validiert.
-2. **Symfony**
-3. **WordPress**
+1. **TYPO3** (Frontend- und Backend-Benutzer) – umgesetzt; hat die Integrations-API vor 1.0 validiert.
+2. Danach nach Aufwand und Nutzen („lowest hanging fruit first“): WordPress (Kern umgesetzt), Symfony, Laravel, Contao,
+   Shopware, Drupal, Mautic, Magento, Matomo, Nextcloud. Symfony zuerst unter den neuen, weil Contao, Shopware und
+   Mautic darauf aufbauen und Drupal dieselben Komponenten nutzt.
 
 | | TYPO3 (FE + BE) | Symfony | WordPress |
 |---|---|---|---|

@@ -10,9 +10,18 @@ body:
     id: package
     attributes:
       label: Package
+      description: The part of the project the bug occurs in.
       options:
+        - sritterkh/openid-connect
+        - sritterkh/oauth-client
         - sritterkh/jose
         - sritterkh/jose-web-token
+        - sritterkh/oauth-test-kit
+        - sritterkh/typo3-oidcauthentication (TYPO3 extension)
+        - sritterkh/wordpress-oidcauthentication (WordPress plugin)
+        - conformance test harness
+        - examples
+        - documentation
         - other / not sure
     validations:
       required: true
