@@ -26,6 +26,9 @@
 /packages/wordpress-oidcauthentication/vendor/
 /packages/wordpress-oidcauthentication/composer.lock
 /packages/wordpress-oidcauthentication/.phpunit.cache/
+/packages/wordpress-oidcauthentication/.build/tools/vendor/
+/packages/wordpress-oidcauthentication/.build/tools/composer.lock
+/packages/wordpress-oidcauthentication/dist/
 
 # Conformance harness
 /conformance/vendor/

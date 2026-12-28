@@ -1,0 +1,64 @@
+name: WordPress release archive
+
+# Builds the release archive of the WordPress plugin (scoped vendor directory) and runs the integration tests against
+# the unpacked archive, so a scoping problem is noticed before a release. The archive is kept as workflow artifact.
+
+on:
+  push:
+    branches: [main]
+    paths: ['packages/**', '.github/workflows/release-wordpress.yml']
+  pull_request:
+    paths: ['packages/**', '.github/workflows/release-wordpress.yml']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the archive
+        required: true
+        default: 1.0.0-dev
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  COMPOSER_ROOT_VERSION: dev-main
+
+jobs:
+  archive:
+    name: Build and test the archive
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: gmp, intl, openssl, pdo_sqlite, sodium
+          coverage: none
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+
+      - name: Build the archive
+        env:
+          VERSION: ${{ inputs.version || '1.0.0-dev' }}
+        run: |
+          archive=$(packages/wordpress-oidcauthentication/.build/build-release.sh "$VERSION" build/wordpress)
+          unzip -q "$archive" -d build/wordpress/unpacked
+
+      - name: Run the integration tests against the archive
+        env:
+          OIDCAUTHENTICATION_PLUGIN_DIR: build/wordpress/unpacked/oidcauthentication
+        # Tests of internal classes with the library types cannot run against scoped code.
+        run: vendor/bin/phpunit -c packages/wordpress-oidcauthentication/phpunit.integration.xml.dist --exclude-group library-types --no-coverage
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: oidcauthentication-wordpress
+          path: build/wordpress/*.zip
+          if-no-files-found: error
