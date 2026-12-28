@@ -1,0 +1,51 @@
+# Local TYPO3 14 with the extension from this monorepository, MariaDB and a preconfigured Keycloak.
+#
+# TYPO3 shares the network namespace of Keycloak, so the browser and TYPO3 reach Keycloak under the same issuer URL
+# (http://localhost:8081/realms/typo3) — the issuer must match exactly. All data stays in this directory:
+# the TYPO3 project (vendor/, public/, var/, config/) and the database (.data/mariadb/).
+name: oidcauthentication-typo3
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm", "--http-port=8081", "--hostname=http://localhost:8081"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8080:8080" # TYPO3
+      - "8081:8081" # Keycloak
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: typo3
+      MARIADB_USER: typo3
+      MARIADB_PASSWORD: typo3
+      MARIADB_ROOT_PASSWORD: root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - ./.data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+  typo3:
+    build: docker
+    network_mode: "service:keycloak"
+    depends_on:
+      keycloak:
+        condition: service_started
+      db:
+        condition: service_healthy
+    volumes:
+      # The whole monorepository, so the extension and the libraries are used from packages/ (path repositories).
+      - ../..:/workspace
+    working_dir: /workspace/examples/typo3
+    environment:
+      TYPO3_CONTEXT: Development
+      COMPOSER_ROOT_VERSION: dev-main
+      OIDC_CLIENT_SECRET: typo3-client-secret-0123456789abcdefghij

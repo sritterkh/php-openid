@@ -1,0 +1,47 @@
+{
+    "name": "sritterkh/typo3-oidcauthentication-local",
+    "description": "Local TYPO3 installation for trying out the OIDC Authentication extension of this monorepository.",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": ">=8.4",
+        "sritterkh/typo3-oidcauthentication": "dev-main",
+        "typo3/cms-backend": "^14.3",
+        "typo3/cms-belog": "^14.3",
+        "typo3/cms-beuser": "^14.3",
+        "typo3/cms-core": "^14.3",
+        "typo3/cms-dashboard": "^14.3",
+        "typo3/cms-extbase": "^14.3",
+        "typo3/cms-filelist": "^14.3",
+        "typo3/cms-fluid": "^14.3",
+        "typo3/cms-fluid-styled-content": "^14.3",
+        "typo3/cms-frontend": "^14.3",
+        "typo3/cms-impexp": "^14.3",
+        "typo3/cms-info": "^14.3",
+        "typo3/cms-install": "^14.3",
+        "typo3/cms-lowlevel": "^14.3",
+        "typo3/cms-rte-ckeditor": "^14.3",
+        "typo3/cms-setup": "^14.3",
+        "typo3/cms-tstemplate": "^14.3",
+        "typo3/theme-camino": "^14.3"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../../packages/*",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true
+        },
+        "platform-check": false,
+        "sort-packages": true
+    }
+}

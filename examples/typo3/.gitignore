@@ -1,0 +1,8 @@
+/.data/
+/vendor/
+/public/
+/var/
+/composer.lock
+/config/system/settings.php
+/config/sites/
+/config/system/oidcauthentication.yaml

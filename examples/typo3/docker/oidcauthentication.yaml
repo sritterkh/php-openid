@@ -1,0 +1,30 @@
+# Providers as code (read-only in the backend module). More providers can be added as records in
+# System › OpenID Connect.
+providers:
+  keycloak:
+    type: keycloak
+    title: Local Keycloak
+    button_label: Sign in with Keycloak
+    contexts: [frontend, backend]
+    issuer: http://localhost:8081/realms/typo3
+    client:
+      id: typo3
+      authentication:
+        method: auto
+        secret: 'env://OIDC_CLIENT_SECRET'
+    scopes: [profile, email]
+    profiles: [oauth21]
+    provisioning:
+      mode: create_and_link
+      frontend:
+        storage_pid: {USERS_FOLDER}
+        groups: [1]
+      claim_mapping:
+        email: email
+        first_name: given_name
+        last_name: family_name
+        name: name
+      group_mapping:
+        # Keycloak group "editors" → backend group "Editors" (uid 1)
+        - { claim: groups, value: editors, backend_group: 1 }
+      group_sync: sync
