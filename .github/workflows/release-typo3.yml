@@ -33,6 +33,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # the previous release tag, to decide whether the tag releases the extension
+          fetch-depth: 0
 
       - name: Determine the version
         id: version
@@ -45,7 +47,12 @@ jobs:
             exit 0
           fi
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
-          echo "publish=true" >> "$GITHUB_OUTPUT"
+          # Only tags that change the extension or the libraries it requires release it.
+          released=$(php ../../.github/scripts/released-packages.php "$TAG" typo3-oidcauthentication)
+          if [ "$released" != "true" ]; then
+            echo "::notice::$TAG does not change the extension or its dependencies; nothing is published."
+          fi
+          echo "publish=$released" >> "$GITHUB_OUTPUT"
 
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         if: ${{ steps.version.outputs.publish == 'true' }}

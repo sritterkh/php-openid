@@ -45,6 +45,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # the previous release tag, to decide whether the tag releases the plugin
+          fetch-depth: 0
 
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
@@ -70,7 +72,12 @@ jobs:
               exit 1
             fi
             echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
-            echo "release=true" >> "$GITHUB_OUTPUT"
+            # Only tags that change the plugin or the libraries it requires release it.
+            released=$(php .github/scripts/released-packages.php "$TAG" wordpress-oidcauthentication)
+            if [ "$released" != "true" ]; then
+              echo "::notice::$TAG does not change the plugin or its dependencies; the archive is built and tested, not released."
+            fi
+            echo "release=$released" >> "$GITHUB_OUTPUT"
           else
             echo "version=${INPUT:-1.0.0-dev}" >> "$GITHUB_OUTPUT"
             echo "release=false" >> "$GITHUB_OUTPUT"
