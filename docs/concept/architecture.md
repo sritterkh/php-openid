@@ -1,7 +1,5 @@
 # OAuth 2.x und OpenID Connect für PHP – Architekturkonzept
 
-> Status: **Abgestimmt (2026-12-14)** · Sprache: Deutsch (wird bei Übernahme in die Projektdokumentation / ADRs ins Englische überführt)
-
 ## 1. Ziel und Abgrenzung
 
 Dieses Projekt ist eine Sammlung von PHP-Bibliotheken, mit der sich OAuth 2.x und OpenID Connect **vollständig und nach aktuellen
@@ -27,8 +25,9 @@ HTTP-Terminierung, Routing, Sessions, Benutzerverwaltung und UI bleiben Aufgabe 
 
 **Nicht im Umfang (vorerst):**
 - Authorization-Server-Funktionalität
-- Resource-Server-Komponenten (Validierung eingehender Access Tokens, RFC 9068, DPoP-Proof-Verifikation, Ausstellen von
-  Step-up-Challenges). Der Client behandelt Access Tokens als opak.
+- Resource-Server-Komponenten (Validierung eingehender Access Tokens, DPoP-Proof-Verifikation, Ausstellen von
+  Step-up-Challenges). Der Client behandelt Access Tokens als opak; nur wenn die Konfiguration es verlangt, liest er
+  die Claims von Access Tokens im JWT-Format (RFC 9068) für das Mapping, ohne sie als Resource Server zu prüfen.
 - JARM (JWT Secured Authorization Response Mode) und damit FAPI 2.0 Message Signing
 - RFC 8707 (Resource Indicators), RFC 7592 (Dynamic Client Registration Management)
 - Self-Issued OP / SIOPv2, OpenID for Verifiable Credentials
