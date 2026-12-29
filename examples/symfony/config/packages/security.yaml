@@ -1,0 +1,21 @@
+security:
+    providers:
+        # Users exist only in the session, created from the claims (no database).
+        openid:
+            id: sritterkh_openid.user_provider
+
+    firewalls:
+        main:
+            lazy: true
+            provider: openid
+            openid:
+                user_loader: sritterkh_openid.user_loader.claims
+                failure_path: /
+            # Logging out also ends the session at Keycloak (RP-initiated logout).
+            logout:
+                path: app_logout
+                target: /
+
+    access_control:
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/account, roles: ROLE_USER }

@@ -1,0 +1,22 @@
+sritterkh_openid:
+    providers:
+        keycloak:
+            title: Local Keycloak
+            issuer: http://localhost:8093/realms/symfony
+            client:
+                id: symfony
+                authentication:
+                    method: auto
+                    secret: '%env(OIDC_CLIENT_SECRET)%'
+            scopes: [profile, email]
+            profiles: [oauth21]
+            user_identifier_claim: preferred_username
+            # Keycloak puts realm roles only into the access token: who may sign in and who becomes an administrator
+            # is decided by the realm roles "symfony" (alice, bob; not carol) and "symfony-admin" (alice).
+            access:
+                rules:
+                    - { claim: 'access_token:realm_access.roles', value: symfony }
+            roles:
+                default: [ROLE_USER]
+                mapping:
+                    - { claim: 'access_token:realm_access.roles', value: symfony-admin, role: ROLE_ADMIN }

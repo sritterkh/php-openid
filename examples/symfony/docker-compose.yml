@@ -1,0 +1,36 @@
+# Local Symfony 8 application with the bundle from this monorepository and a preconfigured Keycloak.
+#
+# The application shares the network namespace of Keycloak, so the browser and the application reach Keycloak under
+# the same issuer URL (http://localhost:8093/realms/symfony) — the issuer must match exactly. The ports differ from
+# examples/typo3 and examples/wordpress, so all can run at the same time. All data stays in this directory (vendor/,
+# var/).
+name: openid-symfony
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm", "--http-port=8093", "--hostname=http://localhost:8093"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8092:8092" # Symfony
+      - "8093:8093" # Keycloak
+
+  symfony:
+    build: docker
+    network_mode: "service:keycloak"
+    depends_on:
+      keycloak:
+        condition: service_started
+    volumes:
+      # The whole monorepository, so the bundle and the libraries are used from packages/ (path repositories).
+      - ../..:/workspace
+    working_dir: /workspace/examples/symfony
+    environment:
+      COMPOSER_ROOT_VERSION: dev-main
+      APP_ENV: dev
+      APP_SECRET: local-only-symfony-app-secret-0123456789
+      OIDC_CLIENT_SECRET: symfony-client-secret-0123456789abcdefghij

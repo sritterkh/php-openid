@@ -1,0 +1,104 @@
+{
+  "realm": "symfony",
+  "enabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "symfony",
+        "description": "May sign in to the Symfony application"
+      },
+      {
+        "name": "symfony-admin",
+        "description": "Administrator of the Symfony application"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "symfony",
+      "name": "Local Symfony",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret-jwt",
+      "secret": "symfony-client-secret-0123456789abcdefghij",
+      "redirectUris": [
+        "http://localhost:8092/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8092"
+      ],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "frontchannelLogout": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8092/*",
+        "token.endpoint.auth.signing.alg": "HS256"
+      },
+      "protocolMappers": []
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@example.org",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Example",
+      "realmRoles": [
+        "symfony",
+        "symfony-admin",
+        "default-roles-symfony"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@example.org",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Example",
+      "realmRoles": [
+        "symfony",
+        "default-roles-symfony"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "bob",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "carol",
+      "enabled": true,
+      "email": "carol@example.org",
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Example",
+      "realmRoles": [
+        "default-roles-symfony"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carol",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}
