@@ -1,0 +1,30 @@
+# Providers as code (see wp-config.php). The client secret comes from the environment (docker-compose.yml).
+providers:
+  keycloak:
+    type: keycloak
+    title: Local Keycloak
+    button_label: Sign in with Keycloak
+    issuer: http://localhost:8091/realms/wordpress
+    client:
+      id: wordpress
+      authentication:
+        method: auto
+        secret: 'env://OIDC_CLIENT_SECRET'
+    scopes: [profile, email]
+    profiles: [oauth21]
+    provisioning:
+      mode: create_and_link
+      default_role: subscriber
+      # Keycloak puts realm roles only into the access token: who may sign in and who becomes an editor is decided by
+      # the realm roles "wordpress" (alice, bob; not carol) and "wordpress-editor" (alice).
+      access:
+        - { claim: 'access_token:realm_access.roles', value: wordpress }
+      role_mapping:
+        - { claim: 'access_token:realm_access.roles', value: wordpress-editor, role: editor }
+      role_sync: sync
+      claim_mapping:
+        email: email
+        first_name: given_name
+        last_name: family_name
+        display_name: name
+        meta.department: 'userinfo:department'

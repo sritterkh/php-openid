@@ -103,8 +103,13 @@ composer test:coverage  # requires pcov or Xdebug
 composer mutation       # mutation testing (requires a coverage driver)
 ```
 
-A local TYPO3 14 with the extension, MariaDB and a preconfigured Keycloak for manual tests:
-[`examples/typo3`](examples/typo3) (`docker compose up -d --build`, then http://localhost:8080/).
+Local installations with MariaDB and a preconfigured Keycloak for manual tests (`docker compose up -d --build` in the
+directory):
+
+| Example | URL |
+|---|---|
+| [`examples/typo3`](examples/typo3): TYPO3 14 with the extension | http://localhost:8080/ |
+| [`examples/wordpress`](examples/wordpress): WordPress 7 with the plugin | http://localhost:8090/ |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions and the pull request process.
 

@@ -1,0 +1,37 @@
+{
+    "name": "sritterkh/wordpress-oidcauthentication-local",
+    "description": "Local WordPress installation for trying out the OpenID Connect Authentication plugin of this monorepository.",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": ">=8.4",
+        "composer/installers": "^2.3",
+        "roots/wordpress": "^7.2",
+        "sritterkh/wordpress-oidcauthentication": "dev-main"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../../packages/*",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "extra": {
+        "wordpress-install-dir": "wordpress",
+        "installer-paths": {
+            "wordpress/wp-content/plugins/oidcauthentication/": ["sritterkh/wordpress-oidcauthentication"]
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "roots/wordpress-core-installer": true
+        },
+        "platform-check": false,
+        "sort-packages": true
+    }
+}

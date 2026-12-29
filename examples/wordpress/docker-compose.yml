@@ -1,0 +1,53 @@
+# Local WordPress 7 with the plugin from this monorepository, MariaDB and a preconfigured Keycloak.
+#
+# WordPress shares the network namespace of Keycloak, so the browser and WordPress reach Keycloak under the same issuer
+# URL (http://localhost:8091/realms/wordpress) — the issuer must match exactly. The ports differ from examples/typo3, so
+# both can run at the same time. All data stays in this directory: the WordPress project (vendor/, wordpress/) and the
+# database (.data/mariadb/).
+name: oidcauthentication-wordpress
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm", "--http-port=8091", "--hostname=http://localhost:8091"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8090:8090" # WordPress
+      - "8091:8091" # Keycloak
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_ROOT_PASSWORD: root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - ./.data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+  wordpress:
+    build: docker
+    network_mode: "service:keycloak"
+    depends_on:
+      keycloak:
+        condition: service_started
+      db:
+        condition: service_healthy
+    volumes:
+      # The whole monorepository, so the plugin and the libraries are used from packages/ (path repositories).
+      - ../..:/workspace
+    working_dir: /workspace/examples/wordpress
+    environment:
+      COMPOSER_ROOT_VERSION: dev-main
+      OIDC_CLIENT_SECRET: wordpress-client-secret-0123456789abcdefghij
+      # 0: providers are maintained under Settings › OpenID Connect instead of oidcauthentication.yaml
+      OIDCAUTHENTICATION_AS_CODE: "1"
