@@ -10,8 +10,8 @@ with a rejected ID token.
 
 The harness plays application and browser:
 
-- `src/RelyingParties.php` configures the relying party the way an application would: secure defaults, only issuer,
-  client and URIs are set.
+- `src/RelyingParties.php` configures the relying party the way an application would. Only issuer, client and URIs
+  are set; everything else stays at the defaults.
 - `src/Scenarios.php` performs what an application does in each test module (log in, refresh, log out, …).
 - `src/Browser.php` follows the redirects of the provider and hands the navigation back to the relying party, including
   `form_post` responses and the front-channel logout page.

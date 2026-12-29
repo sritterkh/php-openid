@@ -1,6 +1,7 @@
 # Security policy
 
-These libraries handle authentication and cryptographic material, so we take security reports seriously.
+These libraries handle authentication and key material. Please report security problems privately, as described
+below.
 
 ## Supported versions
 
@@ -9,7 +10,7 @@ previous minor release receives fixes for critical issues for six months after t
 
 ## Reporting a vulnerability
 
-**Please do not open public issues, discussions or pull requests for security problems.**
+Do not open public issues, discussions or pull requests for security problems.
 
 Report vulnerabilities privately via
 [GitHub private vulnerability reporting](https://github.com/sritterkh/php-openid/security/advisories/new). Please include:
