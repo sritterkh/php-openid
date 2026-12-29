@@ -37,6 +37,8 @@
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:8094/*",
+        "backchannel.logout.url": "http://localhost:8094/_oidcauthentication/backend/keycloak/backchannel-logout",
+        "backchannel.logout.session.required": "true",
         "token.endpoint.auth.signing.alg": "HS256"
       },
       "protocolMappers": [

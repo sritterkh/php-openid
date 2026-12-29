@@ -37,7 +37,10 @@ docker compose logs -f contao     # the first start installs and sets up Contao 
   | carol | none | refused | refused |
 
   The claim `locality` is only in the UserInfo response and becomes the member's city (`userinfo:locality`).
-- Logging out of the website or the backend also ends the session at Keycloak.
+- Logging out of the website or the backend also ends the session at Keycloak. The other direction works too: the
+  client has a back-channel logout URL, so ending the session in Keycloak (account console, or "Sessions" in the
+  administration) ends the Contao logins of that session with their next request.
+- The backend module "User accounts › OpenID Connect" lists the linked identities (log in as admin).
 
 Contao shares the network namespace of Keycloak, so both reach Keycloak as `http://localhost:8095` and the issuer is
 the same for the browser and for Contao.

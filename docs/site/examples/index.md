@@ -26,5 +26,5 @@ to try a change. Plain PHP and TYPO3 share their ports; run one of them at a tim
 | Configuration | backend module, YAML | settings page, YAML/PHP | bundle configuration | bundle configuration | `config/openid.php`, environment |
 | Access conditions and mapping | groups, fields | roles, fields, user meta | roles | groups, fields | attributes |
 | RP-initiated logout | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Back- and front-channel logout | ✓ | ✓ | — | — | — |
+| Back- and front-channel logout | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Security assessment | backend module | settings page | `sritterkh:openid:assess` | `sritterkh:openid:assess` | `openid:assess` |
