@@ -540,7 +540,7 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
 ### 11.1 Priorität
 
 1. **TYPO3** (Frontend- und Backend-Benutzer) – umgesetzt; hat die Integrations-API vor 1.0 validiert.
-2. Danach nach Aufwand und Nutzen („lowest hanging fruit first“): WordPress (umgesetzt), Symfony (Kern umgesetzt), Laravel, Contao,
+2. Danach nach Aufwand und Nutzen („lowest hanging fruit first“): WordPress (umgesetzt), Symfony (Kern umgesetzt), Laravel (Kern umgesetzt), Contao,
    Shopware, Drupal, Mautic, Magento, Matomo, Nextcloud. Symfony zuerst unter den neuen, weil Contao, Shopware und
    Mautic darauf aufbauen und Drupal dieselben Komponenten nutzt.
 
@@ -680,6 +680,24 @@ Settings API, Nonces und Capability-Checks durchgängig. Der Code bleibt PSR-4 u
 Sicherheits-Sniffs der WordPress Coding Standards und der offizielle *Plugin Check*. Gebaut wird mit PHP-Scoper (Plugins
 teilen sich einen globalen Autoloader), getestet mit `wp-env` und `wp-phpunit`, deployt per Action ins
 wordpress.org-SVN.
+
+### 11.6 Laravel-Paket (`sritterkh/laravel-openid`)
+
+Aufbau nach Laravel-Konvention: auto-discovered `OpenIdServiceProvider`, `config/openid.php` (veröffentlichbar),
+`routes/`, `database/migrations/` (über `publishesMigrations`), `lang/` (de, en), Tests mit Orchestra Testbench,
+PHPStan mit Larastan. Laravel 13; Laravel 12 ist ausgeschlossen, weil es `brick/math` unter 0.15 verlangt,
+`web-token/jwt-library` 5 aber 0.18 oder neuer.
+
+Umgesetzt: Provider im Array-Schema von `openid-connect` (ein Provider direkt aus Umgebungsvariablen), Login über den
+Session-Guard (pro Provider wählbar), Callback auch als Cross-Site-POST ohne CSRF-Token, gebunden über das
+verschlüsselte Transaktions-Cookie (Schlüssel aus `APP_KEY`), Zugangsbedingungen, Benutzer des Eloquent-User-Providers
+verknüpft über Issuer und Subject (Tabelle `openid_identities`, polymorph), optional über verifizierte E-Mail-Adresse
+verknüpft und beim ersten Login angelegt, eigener `UserResolver`, Event `OpenIdAuthenticated` (z. B. für Rollen),
+RP-initiierter Logout und der Befehl `openid:assess`.
+
+Laravels globale Helfer (`__()`) kollidieren mit WordPress; das Paket wird deshalb nicht in der gemeinsamen
+Installation des Monorepos, sondern isoliert installiert, getestet und analysiert. Offen: Back- und
+Front-Channel-Logout, Blade-Komponente für die Login-Buttons.
 
 ## 12. Repository-, CI- und Dokumentationsstandards
 

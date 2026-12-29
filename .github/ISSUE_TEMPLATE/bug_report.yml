@@ -20,6 +20,7 @@ body:
         - sritterkh/integration-kit
         - sritterkh/typo3-oidcauthentication (TYPO3 extension)
         - sritterkh/symfony-bundle (Symfony bundle)
+        - sritterkh/laravel-openid (Laravel package)
         - sritterkh/wordpress-oidcauthentication (WordPress plugin)
         - conformance test harness
         - examples

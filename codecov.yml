@@ -30,6 +30,9 @@ flag_management:
     - name: symfony-bundle
       paths:
         - packages/symfony-bundle/src/
+    - name: laravel-openid
+      paths:
+        - packages/laravel-openid/src/
     - name: typo3-oidcauthentication
       paths:
         - packages/typo3-oidcauthentication/Classes/

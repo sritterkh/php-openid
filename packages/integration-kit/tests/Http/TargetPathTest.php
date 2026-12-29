@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sritterkh\OpenIdBundle\Tests\Unit;
+namespace Sritterkh\IntegrationKit\Tests\Http;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Sritterkh\OpenIdBundle\Http\TargetPath;
+use Sritterkh\IntegrationKit\Http\TargetPath;
 
 #[CoversClass(TargetPath::class)]
 final class TargetPathTest extends TestCase

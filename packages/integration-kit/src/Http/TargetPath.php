@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sritterkh\OpenIdBundle\Http;
+namespace Sritterkh\IntegrationKit\Http;
 
 /**
  * Targets after login and logout are paths of the application: absolute URLs and protocol-relative paths are
