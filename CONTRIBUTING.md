@@ -40,7 +40,17 @@ officially support yet. CI runs them on a supported version.
 packages/<name>/   one Composer package each, split into its own read-only repository
   src/             production code (PSR-4)
   tests/           PHPUnit tests, runnable inside the package directory
-docs/              documentation and the architecture concept
+docs/              architecture concept (German) and the documentation site
+  site/            hand-written pages of https://sritterkh.github.io/php-openid/
+  build.py         assembles the site from docs/site and the README files of packages and examples
+examples/          local installations with Keycloak: plain PHP, TYPO3, WordPress, Symfony
+```
+
+The documentation site takes the reference of every package from its `README.md`, so keep READMEs complete. Preview:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
+python3 docs/build.py && .venv/bin/mkdocs serve
 ```
 
 Each package must work on its own: it has its own `composer.json`, `phpunit.xml.dist`, `README.md`, `CHANGELOG.md`

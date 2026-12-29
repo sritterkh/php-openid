@@ -16,6 +16,8 @@
 > party passes the OpenID Foundation conformance tests. Nothing has been released yet.
 > See the [roadmap](#roadmap).
 
+**Documentation: <https://sritterkh.github.io/php-openid/>**
+
 ## Why?
 
 PHP lacks a complete, maintained implementation of modern OAuth and OpenID Connect. Existing libraries cover small

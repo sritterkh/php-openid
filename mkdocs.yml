@@ -1,0 +1,85 @@
+# Documentation site (GitHub Pages). The sources are assembled by docs/build.py from docs/site and the README files of
+# the packages and examples: python3 docs/build.py && mkdocs serve
+site_name: php-openid
+site_description: Standards-compliant OAuth 2.x and OpenID Connect for PHP — secure by default, framework-agnostic, profile-driven.
+site_author: Steffen Ritter
+site_url: https://sritterkh.github.io/php-openid/
+repo_url: https://github.com/sritterkh/php-openid
+repo_name: sritterkh/php-openid
+edit_uri: ''
+copyright: MIT License · Steffen Ritter
+
+docs_dir: build/docs
+site_dir: build/site
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.instant
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle: { icon: material/weather-sunny, name: Light mode }
+  icon:
+    repo: fontawesome/brands/github
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Concepts:
+      - Configuration: concepts/configuration.md
+      - Security: concepts/security.md
+      - Claims and mapping: concepts/claims.md
+  - Library:
+      - OpenID Connect: library/openid-connect.md
+      - OAuth 2.x client: library/oauth-client.md
+      - JOSE contracts: library/jose.md
+      - JOSE backend: library/jose-web-token.md
+      - Test kit: library/oauth-test-kit.md
+      - Integration kit: library/integration-kit.md
+  - Integrations:
+      - Overview: integrations/index.md
+      - TYPO3: integrations/typo3.md
+      - WordPress: integrations/wordpress.md
+      - Symfony: integrations/symfony.md
+      - Laravel: integrations/laravel.md
+  - Examples: examples.md
+
+validation:
+  links:
+    anchors: warn
+    absolute_links: info
+    unrecognized_links: warn
