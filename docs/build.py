@@ -52,6 +52,12 @@ INTEGRATIONS = {
         'Users from your user provider, your own loader, or only from claims with role mapping',
         'Transactions in an encrypted cookie; RP-initiated logout from the logout event',
     ]),
+    'contao-oidcauthentication': ('examples/contao.md', 'Contao bundle', 'contao', [
+        'Built on the Symfony bundle: a Contao Manager plugin adds its authenticator to both Contao firewalls',
+        'A set of routes per firewall (`_scope` frontend or backend) and Contao\'s user providers for loading accounts',
+        'Members and backend users linked by issuer and subject, access conditions and group mapping on claim references',
+        'A button on the backend login page and a content element for the website; RP-initiated logout',
+    ]),
     'laravel-openid': ('examples/laravel.md', 'Laravel package', None, [
         'Guzzle and the cache store and log channel of the application as PSR services',
         'Routes with a controller; the callback accepts cross-site POSTs, bound by an encrypted transaction cookie',

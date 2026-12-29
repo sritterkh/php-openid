@@ -540,7 +540,7 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
 ### 11.1 Priorität
 
 1. **TYPO3** (Frontend- und Backend-Benutzer) – umgesetzt; hat die Integrations-API vor 1.0 validiert.
-2. Danach nach Aufwand und Nutzen („lowest hanging fruit first“): WordPress (umgesetzt), Symfony (Kern umgesetzt), Laravel (Kern umgesetzt), Contao,
+2. Danach nach Aufwand und Nutzen („lowest hanging fruit first“): WordPress (umgesetzt), Symfony (Kern umgesetzt), Laravel (Kern umgesetzt), Contao (Kern umgesetzt),
    Shopware, Drupal, Mautic, Magento, Matomo, Nextcloud. Symfony zuerst unter den neuen, weil Contao, Shopware und
    Mautic darauf aufbauen und Drupal dieselben Komponenten nutzt.
 
@@ -706,6 +706,23 @@ RP-initiierter Logout und der Befehl `openid:assess`.
 Laravels globale Helfer (`__()`) kollidieren mit WordPress; das Paket wird deshalb nicht in der gemeinsamen
 Installation des Monorepos, sondern isoliert installiert, getestet und analysiert. Offen: Back- und
 Front-Channel-Logout, Blade-Komponente für die Login-Buttons.
+
+### 11.7 Contao-Bundle (`sritterkh/contao-oidcauthentication`)
+
+Baut auf dem Symfony-Bundle auf, wie im Konzept vorgesehen. Contao 5.7 und 6. Ein Contao-Manager-Plugin registriert
+die Bundles und Routen und hängt den Authenticator per `getExtensionConfig('security')` in die Firewalls
+`contao_frontend` und `contao_backend`; Contaos Login bleibt Entry Point. Contao wählt die Firewall über das
+Routen-Attribut `_scope`, daher hat jede Firewall einen eigenen Routen-Satz (Option `routes` des Authenticators, im
+Symfony-Bundle dafür ergänzt). Provider stehen in `sritterkh_openid.providers`, die Contao-Optionen pro Kontext in
+`contao_oidcauthentication.providers`.
+
+Umgesetzt: Mitglieder und Backend-Benutzer verknüpft über Issuer und Subject (`tl_oidcauthentication_identity`),
+angelegt oder nur verknüpft, optional über verifizierte E-Mail-Adresse; Zugangsbedingungen, Gruppen-Mapping mit
+Synchronisation und Felder aus Claim-Referenzen; Laden über Contaos User-Provider, damit User-Checker und
+Zwei-Faktor-Authentifizierung greifen; Button auf der Backend-Login-Seite (Login-Menü, neben Passkeys) und
+Inhaltselement für die Website; RP-initiierter Logout. Contao bringt globale Funktionen mit und wird wie Laravel
+isoliert installiert und getestet. Offen: Back-Channel-Logout, Anzeige verknüpfter Identitäten im Backend,
+Provider-Pflege im Backend.
 
 ## 12. Repository-, CI- und Dokumentationsstandards
 

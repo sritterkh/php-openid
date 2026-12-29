@@ -1,0 +1,15 @@
+/.data/
+/vendor/
+/public/
+/var/
+/assets/
+/files/
+/system/
+/templates/
+/contao-manager/
+/composer.lock
+/.env.local
+/bin/
+/.env
+/config/reference.php
+/config/schema.json

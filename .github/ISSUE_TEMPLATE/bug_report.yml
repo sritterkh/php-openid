@@ -21,6 +21,7 @@ body:
         - sritterkh/typo3-oidcauthentication (TYPO3 extension)
         - sritterkh/symfony-bundle (Symfony bundle)
         - sritterkh/laravel-openid (Laravel package)
+        - sritterkh/contao-oidcauthentication (Contao bundle)
         - sritterkh/wordpress-oidcauthentication (WordPress plugin)
         - conformance test harness
         - examples

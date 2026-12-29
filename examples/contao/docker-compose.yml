@@ -1,0 +1,54 @@
+# Local Contao 6 with the bundle from this monorepository, MariaDB and a preconfigured Keycloak.
+#
+# Contao shares the network namespace of Keycloak, so the browser and Contao reach Keycloak under the same issuer URL
+# (http://localhost:8095/realms/contao) — the issuer must match exactly. The ports differ from the other examples, so
+# all can run at the same time. All data stays in this directory: the Contao project (vendor/, public/, var/, …) and
+# the database (.data/mariadb/).
+name: oidcauthentication-contao
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm", "--http-port=8095", "--hostname=http://localhost:8095"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8094:8094" # Contao
+      - "8095:8095" # Keycloak
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: contao
+      MARIADB_USER: contao
+      MARIADB_PASSWORD: contao
+      MARIADB_ROOT_PASSWORD: root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - ./.data/mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+  contao:
+    build: docker
+    network_mode: "service:keycloak"
+    depends_on:
+      keycloak:
+        condition: service_started
+      db:
+        condition: service_healthy
+    volumes:
+      # The whole monorepository, so the bundle and the libraries are used from packages/ (path repositories).
+      - ../..:/workspace
+    working_dir: /workspace/examples/contao
+    environment:
+      COMPOSER_ROOT_VERSION: dev-main
+      APP_ENV: dev
+      APP_SECRET: local-only-contao-app-secret-0123456789
+      DATABASE_URL: mysql://contao:contao@db:3306/contao
+      OIDC_CLIENT_SECRET: contao-client-secret-0123456789abcdefghij

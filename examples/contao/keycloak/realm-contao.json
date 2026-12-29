@@ -1,0 +1,118 @@
+{
+  "realm": "contao",
+  "enabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "contao-member",
+        "description": "Member of the website"
+      },
+      {
+        "name": "contao-editor",
+        "description": "Editor in the Contao backend"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "contao",
+      "name": "Local Contao",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret-jwt",
+      "secret": "contao-client-secret-0123456789abcdefghij",
+      "redirectUris": [
+        "http://localhost:8094/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8094"
+      ],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "frontchannelLogout": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8094/*",
+        "token.endpoint.auth.signing.alg": "HS256"
+      },
+      "protocolMappers": [
+        {
+          "name": "locality",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "locality",
+            "claim.value": "Berlin",
+            "jsonType.label": "String",
+            "id.token.claim": "false",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@example.org",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Example",
+      "realmRoles": [
+        "contao-member",
+        "contao-editor",
+        "default-roles-contao"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@example.org",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Example",
+      "realmRoles": [
+        "contao-member",
+        "default-roles-contao"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "bob",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "carol",
+      "enabled": true,
+      "email": "carol@example.org",
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Example",
+      "realmRoles": [
+        "default-roles-contao"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carol",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

@@ -85,6 +85,6 @@ $rp->assessSecurity()->grade();                                 // "A" … "F"
 ## Examples
 
 A [plain PHP application](examples/plain-php.md) shows the library without a framework. Complete integrations for
-[TYPO3](examples/typo3.md), [WordPress](examples/wordpress.md), [Symfony](examples/symfony.md) and
-[Laravel](examples/laravel.md) show it inside frameworks — use them as they are, or as a template for your own; see the
+[TYPO3](examples/typo3.md), [WordPress](examples/wordpress.md), [Symfony](examples/symfony.md),
+[Contao](examples/contao.md) and [Laravel](examples/laravel.md) show it inside frameworks — use them as they are, or as a template for your own; see the
 [overview](examples/index.md).

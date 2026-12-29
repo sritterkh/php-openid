@@ -81,6 +81,7 @@ nav:
       - TYPO3 extension: examples/typo3.md
       - WordPress plugin: examples/wordpress.md
       - Symfony bundle: examples/symfony.md
+      - Contao bundle: examples/contao.md
       - Laravel package: examples/laravel.md
 
 validation:

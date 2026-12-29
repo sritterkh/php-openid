@@ -1,0 +1,44 @@
+{
+    "name": "sritterkh/contao-oidcauthentication-local",
+    "description": "Local Contao installation for trying out the OpenID Connect bundle of this monorepository.",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": ">=8.4",
+        "contao/conflicts": "*@dev",
+        "contao/manager-bundle": "^6.0",
+        "sritterkh/contao-oidcauthentication": "dev-main"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../../packages/*",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "extra": {
+        "public-dir": "public"
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php vendor/bin/contao-setup"
+        ],
+        "post-update-cmd": [
+            "@php vendor/bin/contao-setup"
+        ]
+    },
+    "config": {
+        "allow-plugins": {
+            "contao-community-alliance/composer-plugin": true,
+            "contao-components/installer": true,
+            "contao/manager-plugin": true,
+            "php-http/discovery": false
+        },
+        "platform-check": false,
+        "sort-packages": true
+    }
+}

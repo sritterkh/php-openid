@@ -40,6 +40,7 @@
 
 # Laravel package (isolated installation: Laravel cannot be installed together with WordPress)
 /packages/laravel-openid/.phpstan/
+/packages/contao-oidcauthentication/.phpstan/
 
 # Documentation tools (docs/requirements.txt)
 /.venv/

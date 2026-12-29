@@ -1,6 +1,6 @@
 # Examples
 
-The examples show the library at work — first without a framework, then inside four frameworks. Each integration
+The examples show the library at work — first without a framework, then inside five frameworks. Each integration
 is a complete, tested package you can install as it is; read it as a reference for using the library in your own
 framework or application ([building a framework integration](../guides/framework-integration.md)).
 
@@ -10,6 +10,7 @@ framework or application ([building a framework integration](../guides/framework
 | [TYPO3 extension](typo3.md) | frontend and backend users, provider records, step-up, back-channel logout | http://localhost:8080 |
 | [WordPress plugin](wordpress.md) | settings page, provisioning with roles and user meta, single logout | http://localhost:8090 |
 | [Symfony bundle](symfony.md) | security authenticator, users from claims or your provider, RP-initiated logout | http://localhost:8092 |
+| [Contao bundle](contao.md) | members and backend users on top of the Symfony bundle, login buttons, group mapping | http://localhost:8094 |
 | [Laravel package](laravel.md) | session guard, Eloquent users linked by issuer and subject | — |
 
 The local installations start with `docker compose up -d --build` in `examples/<name>` and come with a preconfigured
@@ -18,12 +19,12 @@ to try a change. Plain PHP and TYPO3 share their ports; run one of them at a tim
 
 ## The integrations at a glance
 
-| | TYPO3 | WordPress | Symfony | Laravel |
-|---|---|---|---|---|
-| Versions | 13 LTS, 14 | 6.8+ | 7.4, 8 | 13 |
-| Users | frontend and backend users | WordPress users | your user provider, your loader, or claims only | Eloquent users, or your resolver |
-| Configuration | backend module, YAML | settings page, YAML/PHP | bundle configuration | `config/openid.php`, environment |
-| Access conditions and mapping | groups, fields | roles, fields, user meta | roles | attributes |
-| RP-initiated logout | ✓ | ✓ | ✓ | ✓ |
-| Back- and front-channel logout | ✓ | ✓ | — | — |
-| Security assessment | backend module | settings page | `sritterkh:openid:assess` | `openid:assess` |
+| | TYPO3 | WordPress | Symfony | Contao | Laravel |
+|---|---|---|---|---|---|
+| Versions | 13 LTS, 14 | 6.8+ | 7.4, 8 | 5.7, 6 | 13 |
+| Users | frontend and backend users | WordPress users | your user provider, your loader, or claims only | members and backend users | Eloquent users, or your resolver |
+| Configuration | backend module, YAML | settings page, YAML/PHP | bundle configuration | bundle configuration | `config/openid.php`, environment |
+| Access conditions and mapping | groups, fields | roles, fields, user meta | roles | groups, fields | attributes |
+| RP-initiated logout | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Back- and front-channel logout | ✓ | ✓ | — | — | — |
+| Security assessment | backend module | settings page | `sritterkh:openid:assess` | `sritterkh:openid:assess` | `openid:assess` |

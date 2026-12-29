@@ -1,0 +1,32 @@
+# The provider (protocol part, sritterkh/symfony-bundle) and how members and backend users sign in with it.
+sritterkh_openid:
+    providers:
+        keycloak:
+            title: Local Keycloak
+            issuer: http://localhost:8095/realms/contao
+            client:
+                id: contao
+                authentication:
+                    method: auto
+                    secret: '%env(OIDC_CLIENT_SECRET)%'
+            scopes: [profile, email]
+            profiles: [oauth21]
+
+contao_oidcauthentication:
+    providers:
+        keycloak:
+            # Keycloak puts realm roles only into the access token.
+            frontend:
+                enabled: true
+                groups: [1]                                       # member group "Members"
+                access:
+                    rules: [{ claim: 'access_token:realm_access.roles', value: contao-member }]
+                fields: { firstname: given_name, lastname: family_name, email: email, city: 'userinfo:locality' }
+            backend:
+                enabled: true
+                create: true
+                access:
+                    rules: [{ claim: 'access_token:realm_access.roles', value: contao-editor }]
+                group_mapping:
+                    - { claim: 'access_token:realm_access.roles', value: contao-editor, group: 1 }   # user group "Editors"
+                group_sync: sync

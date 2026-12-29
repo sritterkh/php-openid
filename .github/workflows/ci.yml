@@ -16,9 +16,9 @@ env:
   # Lets Composer resolve "self.version" constraints between the packages of the monorepo.
   COMPOSER_ROOT_VERSION: dev-main
   PHP_EXTENSIONS: gmp, intl, openssl, pdo_sqlite, sodium
-  # Packages that cannot be installed together with the others (Laravel's global helpers collide with WordPress); they
-  # are analysed and tested in their own installation.
-  ISOLATED_PACKAGES: '["laravel-openid"]'
+  # Packages that cannot be installed together with the others (Laravel's global helpers collide with WordPress, Contao
+  # brings its own global functions); they are analysed and tested in their own installation.
+  ISOLATED_PACKAGES: '["laravel-openid", "contao-oidcauthentication"]'
 
 jobs:
   coding-style:
@@ -75,14 +75,20 @@ jobs:
       - name: Run PHPStan
         run: composer phpstan -- --no-progress --error-format=github
 
-      - name: Run PHPStan in the isolated installation of the Laravel package
-        working-directory: packages/laravel-openid
+      - name: Run PHPStan in the isolated installations
         run: |
-          composer config repositories.monorepo '{"type": "path", "url": "../*", "options": {"symlink": false}}'
-          composer config minimum-stability dev
-          composer config prefer-stable true
-          composer update --no-interaction --no-progress
-          vendor/bin/phpstan analyse --memory-limit=1G --no-progress --error-format=github
+          for package in $(echo "$ISOLATED_PACKAGES" | tr -d '[]",'); do
+            echo "::group::$package"
+            (
+              cd "packages/$package"
+              composer config repositories.monorepo '{"type": "path", "url": "../*", "options": {"symlink": false}}'
+              composer config minimum-stability dev
+              composer config prefer-stable true
+              composer update --no-interaction --no-progress
+              vendor/bin/phpstan analyse --memory-limit=1G --no-progress --error-format=github
+            )
+            echo "::endgroup::"
+          done
 
   coverage:
     name: Tests with coverage
@@ -94,7 +100,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, integration-kit, symfony-bundle, laravel-openid, typo3-oidcauthentication, wordpress-oidcauthentication]
+        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, integration-kit, symfony-bundle, laravel-openid, contao-oidcauthentication, typo3-oidcauthentication, wordpress-oidcauthentication]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -159,7 +165,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, integration-kit, symfony-bundle, laravel-openid, typo3-oidcauthentication, wordpress-oidcauthentication]
+        package: [jose, jose-web-token, oauth-client, openid-connect, oauth-test-kit, integration-kit, symfony-bundle, laravel-openid, contao-oidcauthentication, typo3-oidcauthentication, wordpress-oidcauthentication]
         php: ['8.4', '8.5', '8.6']
         dependencies: [lowest, highest]
     defaults:

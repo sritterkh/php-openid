@@ -70,6 +70,7 @@ A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](ex
 | [`sritterkh/typo3-oidcauthentication`](packages/typo3-oidcauthentication) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/sritterkh/typo3-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/typo3-oidcauthentication) |
 | [`sritterkh/symfony-bundle`](packages/symfony-bundle) | Symfony 7.4/8 bundle: security authenticator, several providers, access conditions, users from claims or your own loader, RP-initiated logout | in development |
 | [`sritterkh/laravel-openid`](packages/laravel-openid) | Laravel 13 package: session guard login, several providers, access conditions, users linked by issuer and subject, RP-initiated logout | in development |
+| [`sritterkh/contao-oidcauthentication`](packages/contao-oidcauthentication) | Contao 5.7/6 bundle: members and backend users, login buttons, access conditions and group mapping, RP-initiated logout | in development |
 | [`sritterkh/wordpress-oidcauthentication`](packages/wordpress-oidcauthentication) | WordPress plugin: login page and shortcode, several providers, provisioning, role mapping, single logout, password login policy | in development |
 
 All packages are developed in this monorepository and published as read-only split repositories.
@@ -83,7 +84,7 @@ In the order of the expected effort and benefit ("lowest hanging fruit first"):
 | 1 | WordPress | own plugin API | in development |
 | 2 | Symfony | bundle, security authenticator | in development |
 | 3 | Laravel | service provider, guard | in development |
-| 4 | Contao | Symfony bundle (frontend members, backend users) | planned |
+| 4 | Contao | Symfony bundle (frontend members, backend users) | in development |
 | 5 | Shopware 6 | Symfony bundle (customers, administration users) | planned |
 | 6 | Drupal | module (Symfony components) | planned |
 | 7 | Mautic | Symfony plugin (users) | planned |
@@ -113,6 +114,7 @@ directory):
 | [`examples/typo3`](examples/typo3): TYPO3 14 with the extension | http://localhost:8080/ |
 | [`examples/wordpress`](examples/wordpress): WordPress 7 with the plugin | http://localhost:8090/ |
 | [`examples/symfony`](examples/symfony): Symfony 8 application with the bundle | http://localhost:8092/ |
+| [`examples/contao`](examples/contao): Contao 6 with the bundle | http://localhost:8094/ |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions and the pull request process.
 
