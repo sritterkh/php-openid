@@ -60,8 +60,9 @@ Alle Punkte lassen sich später über den Erweiterungsmechanismus (Abschnitt 5.2
 | RFC 9470 | Step-up Authentication Challenge | `StepUp` |
 | RFC 9700 | Security BCP | Grundlage des Baseline-Profils |
 
-RFC 9068 (JWT Profile for Access Tokens) richtet sich an Resource Server. Für den Client sind Access Tokens bewusst opak;
-die Spezifikation ist deshalb nicht Teil der Client-Bibliothek. Von RFC 9470 (Step-up) wird die Client-Seite umgesetzt:
+RFC 9068 (JWT Profile for Access Tokens) richtet sich an Resource Server. Für den Client sind Access Tokens opak; nur
+für das Mapping von Claims liest `sritterkh/openid-connect` auf Wunsch Access Tokens im JWT-Format (Option
+`access_token_claims`: Signatur, `iss`, `exp`, `typ`, keine Audience-Prüfung). Von RFC 9470 (Step-up) wird die Client-Seite umgesetzt:
 Eine `insufficient_user_authentication`-Challenge einer aufgerufenen API wird erkannt und in einen neuen
 Authorization Request mit den geforderten `acr_values`/`max_age` übersetzt.
 

@@ -5,8 +5,8 @@ below.
 
 ## Supported versions
 
-Nothing has been released yet. Once 1.0 is out, the latest minor release receives security fixes; the
-previous minor release receives fixes for critical issues for six months after the next minor release.
+The latest minor release receives security fixes. The previous minor release receives fixes for critical issues for
+six months after the next minor release came out.
 
 ## Reporting a vulnerability
 

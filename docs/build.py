@@ -2,7 +2,7 @@
 
 The hand-written pages come from docs/site. The reference of every package and the examples come from their README
 files, which stay the single source: badges and the note about read-only split repositories are removed, GitHub alerts
-become admonitions, and links are rewritten — to the page of another package where there is one, otherwise to the file
+become admonitions, and links are rewritten: to the page of another package where there is one, otherwise to the file
 on GitHub.
 
 Usage: python3 docs/build.py && mkdocs build --strict   (or: mkdocs serve)
