@@ -11,10 +11,9 @@
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%208.4-777bb4.svg?logo=php&logoColor=white)](composer.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> [!IMPORTANT]
-> Release 1.0 is in preparation: OAuth and OpenID Connect coverage is complete, including FAPI 2.0, and the relying
-> party passes the OpenID Foundation conformance tests. Nothing has been released yet.
-> See the [roadmap](#roadmap).
+> [!NOTE]
+> The libraries, the TYPO3 extension and the WordPress plugin are released (see [Packages](#packages)); the
+> integrations for Symfony, Laravel and Contao are in development (see [Planned integrations](#planned-integrations)).
 
 **Documentation: <https://sritterkh.github.io/php-openid/>**
 
@@ -66,12 +65,12 @@ A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](ex
 | [`sritterkh/oauth-client`](packages/oauth-client) | OAuth 2.x client: authorization code + PKCE, metadata, `private_key_jwt`, RFC 9207, revocation, introspection, security profiles | [![Packagist](https://img.shields.io/packagist/v/sritterkh/oauth-client.svg)](https://packagist.org/packages/sritterkh/oauth-client) |
 | [`sritterkh/openid-connect`](packages/openid-connect) | OpenID Connect relying party: complete ID token validation, UserInfo, claims, `prompt=create`, EAP ACR | [![Packagist](https://img.shields.io/packagist/v/sritterkh/openid-connect.svg)](https://packagist.org/packages/sritterkh/openid-connect) |
 | [`sritterkh/oauth-test-kit`](packages/oauth-test-kit) | In-process OpenID Provider and test doubles for end-to-end tests | [![Packagist](https://img.shields.io/packagist/v/sritterkh/oauth-test-kit.svg)](https://packagist.org/packages/sritterkh/oauth-test-kit) |
-| [`sritterkh/integration-kit`](packages/integration-kit) | Building blocks of the integrations: access conditions, mapping rules, encrypted transaction and state cookies | unreleased |
+| [`sritterkh/integration-kit`](packages/integration-kit) | Building blocks of the integrations: access conditions, mapping rules, encrypted transaction and state cookies | [![Packagist](https://img.shields.io/packagist/v/sritterkh/integration-kit.svg)](https://packagist.org/packages/sritterkh/integration-kit) |
 | [`sritterkh/typo3-oidcauthentication`](packages/typo3-oidcauthentication) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/sritterkh/typo3-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/typo3-oidcauthentication) |
 | [`sritterkh/symfony-bundle`](packages/symfony-bundle) | Symfony 7.4/8 bundle: security authenticator, several providers, access conditions, users from claims or your own loader, RP-initiated logout | in development |
 | [`sritterkh/laravel-openid`](packages/laravel-openid) | Laravel 13 package: session guard login, several providers, access conditions, users linked by issuer and subject, RP-initiated logout | in development |
 | [`sritterkh/contao-oidcauthentication`](packages/contao-oidcauthentication) | Contao 5.7/6 bundle: members and backend users, login buttons, access conditions and group mapping, RP-initiated logout | in development |
-| [`sritterkh/wordpress-oidcauthentication`](packages/wordpress-oidcauthentication) | WordPress plugin: login page and shortcode, several providers, provisioning, role mapping, single logout, password login policy | in development |
+| [`sritterkh/wordpress-oidcauthentication`](packages/wordpress-oidcauthentication) | WordPress plugin: login page and shortcode, several providers, provisioning, role mapping, single logout, password login policy | [![Packagist](https://img.shields.io/packagist/v/sritterkh/wordpress-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/wordpress-oidcauthentication) |
 
 All packages are developed in this monorepository and published as read-only split repositories.
 
@@ -81,7 +80,7 @@ In the order of the expected effort and benefit ("lowest hanging fruit first"):
 
 | # | Integration | Basis | Status |
 |---|---|---|---|
-| 1 | WordPress | own plugin API | in development |
+| 1 | WordPress | own plugin API | released (1.1.0) |
 | 2 | Symfony | bundle, security authenticator | in development |
 | 3 | Laravel | service provider, guard | in development |
 | 4 | Contao | Symfony bundle (frontend members, backend users) | in development |
