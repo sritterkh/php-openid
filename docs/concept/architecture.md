@@ -2,28 +2,28 @@
 
 ## 1. Ziel und Abgrenzung
 
-Dieses Projekt ist eine Sammlung von PHP-Bibliotheken, mit der sich OAuth 2.x und OpenID Connect **vollständig und nach aktuellen
-Best Practices** in beliebige PHP-Anwendungen integrieren lassen. Die Bibliotheken implementieren und testen die Protokolle;
-HTTP-Terminierung, Routing, Sessions, Benutzerverwaltung und UI bleiben Aufgabe des einbettenden Frameworks.
+Dieses Projekt ist eine Sammlung von PHP-Bibliotheken, mit der sich OAuth 2.x und OpenID Connect vollständig und nach
+aktuellem Stand der Sicherheitsempfehlungen in beliebige PHP-Anwendungen integrieren lassen. Die Bibliotheken
+implementieren und testen die Protokolle; HTTP-Terminierung, Routing, Sessions, Benutzerverwaltung und UI bleiben
+Aufgabe des einbettenden Frameworks.
 
-**Leitprinzipien**
+Grundsätze:
 
-1. **Secure by default** – ohne explizite Angabe gilt ein Baseline-Profil auf Basis von RFC 9700 (OAuth 2.0 Security BCP).
-   Unsichere Optionen müssen bewusst über ein Legacy-Profil freigeschaltet werden.
-2. **Framework-agnostisch** – ausschließlich PSR-Schnittstellen nach außen, kein globaler Zustand, keine Superglobals,
-   keine `session_start()`, kein `header()`.
-3. **Mehrfach instanziierbar** – jede Client-Instanz ist ein unabhängiger, unveränderlicher Objektgraph. Beliebig viele
-   Konfigurationen (z. B. TYPO3-Frontend gegen IdP A, TYPO3-Backend gegen IdP B) laufen parallel im selben Prozess.
-4. **Opt-in-Erweiterungen** – jede Protokollerweiterung ist ein eigenes Modul, das explizit (oder implizit über ein
-   Profil) aktiviert wird.
-5. **Profile begrenzen Konfiguration** – Security-Profile (OAuth 2.1, FAPI 2.0, …) sind deklarative Regelwerke, die
-   Konfiguration zur Build-Zeit und Server-Antworten zur Laufzeit prüfen. Nutzer können eigene Profile definieren.
-6. **Spezifikations-Rückverfolgbarkeit** – jede Validierungsregel ist mit Spezifikation und Abschnitt annotiert und
-   getestet; daraus wird eine Compliance-Matrix generiert.
+1. Ohne weitere Angaben gilt ein Baseline-Profil auf Basis von RFC 9700 (OAuth 2.0 Security BCP). Unsichere Optionen
+   lassen sich nur bewusst über ein Legacy-Profil freischalten.
+2. Nach außen gibt es nur PSR-Schnittstellen. Kein globaler Zustand, keine Superglobals, kein `session_start()`, kein
+   `header()`.
+3. Jede Client-Instanz ist ein unabhängiger, unveränderlicher Objektgraph. Beliebig viele Konfigurationen (z. B.
+   TYPO3-Frontend gegen IdP A, TYPO3-Backend gegen IdP B) laufen parallel im selben Prozess.
+4. Jede Protokollerweiterung ist ein eigenes Modul und wird explizit (oder implizit über ein Profil) aktiviert.
+5. Security-Profile (OAuth 2.1, FAPI 2.0, …) sind deklarative Regelwerke. Sie prüfen die Konfiguration zur Build-Zeit
+   und Server-Antworten zur Laufzeit. Eigene Profile sind möglich.
+6. Jede Validierungsregel nennt Spezifikation und Abschnitt und hat einen Test; daraus wird eine Compliance-Matrix
+   generiert.
 
-**Fokus:** Das Projekt ist ein **Client**, der **echte Benutzer authentifiziert** und mit den dabei erhaltenen Tokens arbeitet.
+Das Projekt ist ein Client, der echte Benutzer authentifiziert und mit den dabei erhaltenen Tokens arbeitet.
 
-**Nicht im Umfang (vorerst):**
+Nicht im Umfang (vorerst):
 - Authorization-Server-Funktionalität
 - Resource-Server-Komponenten (Validierung eingehender Access Tokens, DPoP-Proof-Verifikation, Ausstellen von
   Step-up-Challenges). Der Client behandelt Access Tokens als opak; nur wenn die Konfiguration es verlangt, liest er
@@ -79,7 +79,7 @@ Authorization Request mit den geforderten `acr_values`/`max_age` übersetzt.
 | Initiating User Registration (`prompt=create`) | Prüfung von `prompt_values_supported`, Request-Builder |
 | EAP ACR Values 1.0 | Konstanten `phr`, `phrh` sowie AMR-Werte, Prüfung im ID Token |
 
-Hybrid- und Implicit-Flow werden **nicht** implementiert (in OAuth 2.1 und FAPI 2.0 unzulässig, durch Code Flow + PKCE
+Hybrid- und Implicit-Flow werden nicht implementiert (in OAuth 2.1 und FAPI 2.0 unzulässig, durch Code Flow + PKCE
 vollständig ersetzt). Sie können bei Bedarf später als Legacy-Modul ergänzt werden.
 
 ## 3. Paketstruktur (Monorepo)
@@ -125,7 +125,8 @@ graph TD
 
 **Warum Erweiterungen nicht als eigene Pakete?** Die Module teilen interne Verträge (Pipeline-Stufen, Policy, Exceptions).
 Ein Paket pro RFC würde eine Versionsmatrix erzeugen, ohne nennenswert Code-Größe zu sparen (PHP lädt per Autoloader nur,
-was benutzt wird). Optional sind die Module durch **Aktivierung**, nicht durch Installation. Externe Abhängigkeiten, die
+was benutzt wird). Installiert sind die Module immer; optional werden sie erst durch die Aktivierung. Externe
+Abhängigkeiten, die
 nur einzelne Module brauchen, werden über `suggest` deklariert.
 
 **Abhängigkeiten der Kernpakete:** nur `psr/*`-Interfaces (`http-client`, `http-factory`, `http-message`,
@@ -134,7 +135,7 @@ PSR-18/17-Implementierungen.
 
 ## 4. Laufzeitmodell: Konfiguration vs. Umgebung
 
-Die zentrale Trennung, die Mehrfach-Instanziierung und Framework-Neutralität ermöglicht:
+Diese Trennung macht Mehrfach-Instanziierung und Framework-Neutralität erst möglich:
 
 | | **Konfiguration** (`ClientConfiguration`) | **Umgebung** (`Environment`) |
 |---|---|---|
@@ -257,7 +258,7 @@ Sritterkh\OpenIdConnect\
 
 ### 5.2 Erweiterungsmechanismus: Pipeline mit Contributors
 
-Jeder Protokollablauf ist eine Folge klar definierter **Stufen**. Ein Modul implementiert die Contributor-Interfaces der
+Jeder Protokollablauf ist eine Folge fester Stufen. Ein Modul implementiert die Contributor-Interfaces der
 Stufen, in die es eingreifen muss. Der Builder sammelt die Contributors aller aktiven Module und sortiert sie nach Priorität.
 
 | Stufe | Interface | Beispiele |
@@ -323,15 +324,15 @@ PSR-7 `ServerRequestInterface` an den passenden Handler.
 | `backchannel_logout_uri` | `$rp->backChannelLogout($request)` | `LogoutRequest` (iss, sub, sid) + PSR-7-Antwort |
 | `jwks_uri` des Clients (optional) | `$rp->publicJwks()` | JWKS-Array |
 
-**Bereitstellen muss das Framework außerdem:**
+Außerdem muss das Framework Folgendes bereitstellen:
 
-- `TransactionStore` – speichert die `AuthorizationTransaction` (State, Nonce, PKCE-Verifier, DPoP-Schlüssel-Referenz,
+- `TransactionStore`: speichert die `AuthorizationTransaction` (State, Nonce, PKCE-Verifier, DPoP-Schlüssel-Referenz,
   erwartete `max_age`/ACR, Issuer) bis zum Callback, typischerweise in der Session, verschlüsselt im Cookie oder in der DB.
   Schlüssel ist der `state`, damit parallele Logins in mehreren Tabs funktionieren. Transaktionen sind einmalig
   konsumierbar und laufen ab.
-- **Session-Bindung** – nach dem Login speichert das Framework die `SessionBinding` (iss, sub, sid) an seiner lokalen
+- Session-Bindung: Nach dem Login speichert das Framework die `SessionBinding` (iss, sub, sid) an seiner lokalen
   Session, damit es bei Front- und Back-Channel-Logout die richtigen Sessions beenden kann.
-- **Token-Persistenz** – die Bibliothek gibt ein `TokenSet` zurück (bei DPoP inkl. Schlüssel-Referenz). Ob und wo es
+- Token-Persistenz: Die Bibliothek gibt ein `TokenSet` zurück (bei DPoP inkl. Schlüssel-Referenz). Ob und wo es
   gespeichert wird, entscheidet das Framework. Für automatisches Refresh gibt es einen optionalen `TokenStore`-Vertrag.
 
 ### 6.1 Ablauf Login (vereinfacht)
@@ -365,9 +366,9 @@ sequenceDiagram
 Alle Methoden der Kernbibliotheken werfen bei Fehlern typisierte Exceptions. Alle implementieren das Marker-Interface
 `Sritterkh\OAuth\Exception\OAuthException` und liefern:
 
-- `errorCode(): ErrorCode` – stabiler, maschinenlesbarer Enum (Teil der BC-Zusage)
-- `isUserFacing(): bool` und `publicMessage(): string` – was gefahrlos dem Endnutzer gezeigt werden darf
-- `context(): array` – Details fürs Logging (nie Tokens oder Secrets)
+- `errorCode(): ErrorCode`: stabiler, maschinenlesbarer Enum (Teil der BC-Zusage)
+- `isUserFacing(): bool` und `publicMessage(): string`: was gefahrlos dem Endnutzer gezeigt werden darf
+- `context(): array`: Details fürs Logging (nie Tokens oder Secrets)
 
 ```
 OAuthException (Interface)
@@ -402,7 +403,7 @@ Log. Für Endpunkte mit spezifikationsdefinierter HTTP-Antwort (Back-Channel-Log
 
 ### 8.1 Modell
 
-Ein Profil ist ein **deklaratives Regelwerk** über Einstellungen und Module. Mehrere Profile lassen sich kombinieren; der
+Ein Profil ist ein deklaratives Regelwerk über Einstellungen und Module. Mehrere Profile lassen sich kombinieren; der
 Builder verdichtet sie zu einer `EffectivePolicy`, die alle Komponenten zur Laufzeit befragen.
 
 ```php
@@ -435,10 +436,10 @@ Widersprechen sich Regeln (ein Profil verlangt, was ein anderes verbietet, oder 
 
 ### 8.2 Drei Prüfzeitpunkte
 
-1. **Build-Zeit** – Konfiguration gegen Policy (fehlende Pflicht-Module, verbotene Auth-Methode, unzulässige Algorithmen).
-2. **Metadaten-Zeit** – nach Discovery: unterstützt der OP, was das Profil verlangt (PAR-Endpoint,
+1. Build-Zeit: Konfiguration gegen Policy (fehlende Pflicht-Module, verbotene Auth-Methode, unzulässige Algorithmen).
+2. Metadaten-Zeit, nach der Discovery: Unterstützt der OP, was das Profil verlangt (PAR-Endpoint,
    `authorization_response_iss_parameter_supported`, DPoP-Algorithmen)? Sonst `ProviderIncompatibleException`.
-3. **Laufzeit** – Validatoren prüfen Server-Antworten gegen die Policy (Algorithmus des ID Tokens, `token_type=DPoP`,
+3. Laufzeit: Validatoren prüfen Server-Antworten gegen die Policy (Algorithmus des ID Tokens, `token_type=DPoP`,
    Pflicht-`iss` in der Authorization Response, Zeitfenster).
 
 ### 8.3 Mitgelieferte Profile
@@ -481,8 +482,9 @@ final class AcmeBankProfile implements SecurityProfile
 }
 ```
 
-`$policy->describe()` liefert eine maschinenlesbare Beschreibung aller Regeln. Damit können Framework-UIs (TYPO3-Backend,
-WP-Einstellungsseite) unzulässige Optionen ausgrauen und begründen, statt erst beim Speichern zu scheitern.
+`$policy->describe()` liefert eine maschinenlesbare Beschreibung aller Regeln. Framework-UIs (TYPO3-Backend,
+WP-Einstellungsseite) können damit unzulässige Optionen schon im Formular ausgrauen und begründen; sonst fiele der
+Fehler erst beim Speichern auf.
 
 ### 8.5 Aushandlung der sichersten Kombination
 
@@ -505,7 +507,7 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
 ## 9. Ausgewählte Sicherheitsdetails
 
 - **Mix-Up-Schutz:** Die Transaktion speichert den Issuer. Der Callback prüft `iss` (RFC 9207) bzw. den ID-Token-Issuer
-  gegen genau diesen Wert. Bei mehreren Clients im Projekt ist das zentral.
+  gegen genau diesen Wert. Das ist vor allem wichtig, wenn ein Projekt mehrere Clients betreibt.
 - **DPoP:** Die Schlüssel werden pro Token-Set erzeugt und ihre Referenz am `TokenSet` gehalten. Server-Nonces
   (`use_dpop_nonce`) werden pro Server gecacht, der Request wird automatisch genau einmal wiederholt.
 - **mTLS:** PSR-18 erlaubt keine Zertifikate pro Request. Deshalb gibt es einen `MtlsHttpClientFactory`-Vertrag mit
@@ -526,7 +528,7 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
     Compliance-Matrix in der Dokumentation.
   - Mutation Testing (Infection) für alle Validatoren mit hohem MSI-Ziel.
   - Integrationstests gegen Keycloak und `node-oidc-provider` (deckt FAPI 2.0, DPoP, PAR, JAR, Logout-Specs ab) in Docker.
-  - **OpenID Foundation Conformance Suite** in CI für RP-Profile (Basic, Config, Dynamic, Form Post, Logout) und FAPI 2.0
+  - OpenID Foundation Conformance Suite in CI für RP-Profile (Basic, Config, Dynamic, Form Post, Logout) und FAPI 2.0
     RP. Ziel ist eine offizielle OpenID-RP-Zertifizierung. Umgesetzt in `conformance/`: vollautomatisch ohne Browser,
     Erwartungen je Testmodul versioniert. Abgedeckt sind Basic, Form Post, Config, Dynamic (mit JAR per Referenz),
     die Logout-Pläne und der FAPI-2.0-Security-Profile-RP-Plan (DPoP); Session Management braucht einen echten Browser.
@@ -539,7 +541,7 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
 ### 11.1 Priorität
 
 1. **TYPO3** (Frontend- und Backend-Benutzer) – umgesetzt; hat die Integrations-API vor 1.0 validiert.
-2. Danach nach Aufwand und Nutzen („lowest hanging fruit first“): WordPress (umgesetzt), Symfony (Kern umgesetzt), Laravel (Kern umgesetzt), Contao (Kern umgesetzt),
+2. Danach nach Aufwand und Nutzen, das Einfachste zuerst: WordPress (umgesetzt), Symfony (Kern umgesetzt), Laravel (Kern umgesetzt), Contao (Kern umgesetzt),
    Shopware, Drupal, Mautic, Magento, Matomo, Nextcloud. Symfony zuerst unter den neuen, weil Contao, Shopware und
    Mautic darauf aufbauen und Drupal dieselben Komponenten nutzt.
 
@@ -566,26 +568,26 @@ Mapping eine `access_token:`-Referenz enthält. In `claims()` fließen Access-To
 
 ### 11.2 Anspruch: Aushängeschild
 
-Die Integrationen sollen in Code-Qualität, Konfigurierbarkeit, Dokumentation und Testabdeckung Referenzcharakter für
-das jeweilige Ökosystem haben. Konkret heißt das:
+Die Integrationen sollen sich in Code-Qualität, Konfigurierbarkeit, Dokumentation und Testabdeckung mit den besten
+Erweiterungen des jeweiligen Ökosystems messen können. Konkret:
 
-- **Aufbau nach Framework-Konvention, nicht nach Monorepo-Konvention.** Jede Integration sieht für Entwickler des
-  jeweiligen Frameworks so aus, wie sie es von einer erstklassigen Erweiterung erwarten (Details unten).
-- **Konfigurierbarkeit über die nativen Mechanismen** des Frameworks, mit Validierung, sinnvollen Defaults und
+- Der Aufbau folgt der Konvention des Frameworks, nicht der des Monorepos. Entwickler des jeweiligen Frameworks sollen
+  die Struktur wiedererkennen (Details unten).
+- Konfiguriert wird über die nativen Mechanismen des Frameworks, mit Validierung, sinnvollen Defaults und
   profilabhängigem Ausgrauen unzulässiger Optionen in Admin-Oberflächen.
 - **Testabdeckung:** ≥ 90 % Zeilenabdeckung, Mutation Testing für sicherheitsrelevante Klassen, Funktionstests mit dem
   Test-Framework des jeweiligen Systems sowie End-to-End-Tests (Playwright) gegen `node-oidc-provider` und Keycloak für
   Login, Logout, Step-up und Mehrfach-Provider.
 - **Statische Analyse** auf höchster Stufe mit den passenden Framework-Erweiterungen (`saschaegerer/phpstan-typo3`,
   `phpstan/phpstan-symfony`, `szepeviktor/phpstan-wordpress`).
-- **Vollwertige Dokumentation im nativen Format** des Ökosystems (siehe 12.4), inklusive Installation,
+- **Dokumentation** im nativen Format des Ökosystems (siehe 12.4), inklusive Installation,
   Konfigurationsreferenz, Rezepten für typische IdPs (Keycloak, Entra ID, Okta, Auth0, Zitadel …), Sicherheitshinweisen,
   Upgrade-Guide und Troubleshooting.
 - **Barrierefreiheit und i18n:** Alle Oberflächen und Meldungen mindestens auf Deutsch und Englisch, Formulare nach WCAG 2.2.
 
 ### 11.3 TYPO3-Extension (`sritterkh/typo3-oidcauthentication`, Extension Key `oidcauthentication`)
 
-**Entscheidungen:** TYPO3 13 LTS und 14; Provider als Datensätze mit eigenem Backend-Modul **und** zusätzlich
+**Entscheidungen:** TYPO3 13 LTS und 14; Provider als Datensätze mit eigenem Backend-Modul und zusätzlich
 nur lesbar „as code“; Benutzeranlage pro Provider konfigurierbar; OIDC-Login im Backend neben dem Passwort-Login, der
 global oder pro Benutzergruppe abschaltbar ist; PAR wird unterstützt (ausgehandelt durch `oauth-client`).
 
@@ -624,7 +626,7 @@ Adapter auf einen eigenen Cache `oauth` des Caching-Frameworks, PSR-3 über das 
 
 #### Benutzer und Identitäten
 
-- Tabelle `tx_oidcauthentication_identity`: Kontext, Benutzer-UID, Provider, **Issuer + Subject** (eindeutig), letzte Anmeldung.
+- Tabelle `tx_oidcauthentication_identity`: Kontext, Benutzer-UID, Provider, Issuer + Subject (eindeutig), letzte Anmeldung.
   Die Zuordnung erfolgt ausschließlich darüber; Zuordnung über eine *verifizierte* E-Mail ist pro Provider optional
   (Standard: aus) und wird beim ersten Treffer dauerhaft als Identität gespeichert.
 - Provisioning pro Provider: `create`, `link` oder `create_and_link`; Frontend mit Speicherordner und Standardgruppen,
@@ -733,15 +735,15 @@ Nach dem Split muss jedes Paket für sich bestehen. Jedes Paket enthält daher:
 - `LICENSE`, `CHANGELOG.md` (Keep a Changelog), eigene `composer.json`
 - `phpunit.xml.dist`, damit die Tests im Split-Repo eigenständig laufen
 - `.gitattributes` mit `export-ignore` für Tests und Tooling (schlanke Dist-Archive)
-- `.github/workflows/close-pull-request.yml`: Split-Repos sind read-only; Pull Requests werden freundlich ins Monorepo
-  umgeleitet
+- `.github/workflows/close-pull-request.yml`: Split-Repos sind read-only; Pull Requests werden mit einem Hinweis ins
+  Monorepo umgeleitet
 
 ### 12.2 GitHub Actions nach Best Practices
 
 | Workflow | Inhalt |
 |---|---|
 | `ci.yml` | Coding Style, PHPStan, Tests mit Coverage (Codecov), Composer-Validierung, Monorepo-Konsistenz |
-| `ci.yml` → Job `packages` | Matrix je Paket × PHP-Version (8.4 bis aktuell) × Abhängigkeiten (`lowest`/`highest`). Jedes Paket wird **isoliert** in seinem Verzeichnis installiert und getestet, genau wie nach dem Split |
+| `ci.yml` → Job `packages` | Matrix je Paket × PHP-Version (8.4 bis aktuell) × Abhängigkeiten (`lowest`/`highest`). Jedes Paket wird isoliert in seinem Verzeichnis installiert und getestet, genau wie nach dem Split |
 | `mutation.yml` | Infection auf Pull Requests (nur geänderte Dateien) und vollständig auf `main` |
 | `security.yml` | `composer audit` (täglich und bei Änderungen an Abhängigkeiten), Workflow-Analyse mit `zizmor` |
 | `split.yml` | Subtree-Split in die Paket-Repos bei Push auf `main` und bei Tags |
@@ -749,7 +751,7 @@ Nach dem Split muss jedes Paket für sich bestehen. Jedes Paket enthält daher:
 
 Grundsätze für alle Workflows:
 
-- Actions auf **Commit-SHA gepinnt** (mit Versionskommentar), aktualisiert durch Dependabot
+- Actions auf Commit-SHA gepinnt (mit Versionskommentar), aktualisiert durch Dependabot
 - `permissions: {}` als Default, pro Job nur die minimal nötigen Rechte; kein `pull_request_target` (einzige
   Ausnahme: der Close-Workflow der Split-Repos, der keinen Code auscheckt)
 - Ein aggregierender Job „CI passed“ als einziger Pflicht-Check für die Branch-Protection, unabhängig von Matrix-Änderungen
