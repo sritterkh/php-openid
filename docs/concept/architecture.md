@@ -547,6 +547,14 @@ und eine Spezifikationsreferenz. `OptionRatings` bewertet einzelne Auswahloption
 Gemeinsame Bausteine liegen in `sritterkh/integration-kit`: Zugangsbedingungen auf Claims, das Zeilenformat der
 Mapping-Felder, Verschlüsselung gespeicherter Geheimnisse sowie verschlüsselte Transaktions- und Status-Cookies.
 
+Claims werden in allen Integrationen über Referenzen angesprochen (`ClaimSet`): ohne Präfix die zusammengeführten
+Claims aus ID Token und UserInfo-Antwort (UserInfo hat Vorrang), mit `id_token:`, `userinfo:` oder `access_token:` die
+Claims genau einer Quelle, verschachtelte Claims mit Punkt (`access_token:realm_access.roles`). Access-Token-Claims
+liefert `openid-connect` nur für als JWT ausgestellte Access Tokens (RFC 9068) und nur mit der Option
+`access_token_claims`: Signatur mit einem asymmetrischen Schlüssel des Providers, `iss`, `exp`, `nbf` und `typ` werden
+geprüft, die Audience nicht (sie benennt den Resource Server). Die Integrationen schalten die Option ein, sobald ein
+Mapping eine `access_token:`-Referenz enthält. In `claims()` fließen Access-Token-Claims nie ein.
+
 | | TYPO3 (FE + BE) | Symfony | WordPress |
 |---|---|---|---|
 | Versionen | 13 LTS, 14 | 6.4 LTS, 7.x | 6.x |
