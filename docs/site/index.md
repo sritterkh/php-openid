@@ -1,10 +1,12 @@
 # OAuth 2.x and OpenID Connect for PHP
 
-**Standards-compliant OAuth 2.x and OpenID Connect for PHP — secure by default, framework-agnostic, profile-driven.**
+**Standards-compliant OAuth 2.x and OpenID Connect for your PHP application — secure by default, framework-agnostic,
+profile-driven.**
 
-php-openid is a family of PHP libraries for clients of OAuth 2.x authorization servers and relying parties of OpenID
-Providers, plus ready-made integrations for TYPO3, WordPress, Symfony and Laravel. The libraries speak the protocol;
-your application keeps routing, sessions and user management.
+php-openid is a family of libraries for relying parties of OpenID Providers and clients of OAuth 2.x authorization
+servers. They speak the protocol; your application keeps routing, sessions and user management. Add login with
+Keycloak, Microsoft Entra ID, Google, Auth0 or any other OpenID Provider to your own project with a few lines of code —
+or build integrations for your platform on top of them.
 
 <div class="grid cards" markdown>
 
@@ -30,25 +32,11 @@ your application keeps routing, sessions and user management.
 
 </div>
 
-## Packages
+## In your project
 
-| Package | Purpose |
-|---|---|
-| [`sritterkh/openid-connect`](library/openid-connect.md) | OpenID Connect relying party: login, ID token validation, UserInfo, claims, logout |
-| [`sritterkh/oauth-client`](library/oauth-client.md) | OAuth 2.x client: all grants, security profiles, negotiation, DPoP, mTLS, JAR |
-| [`sritterkh/jose`](library/jose.md) | Backend-independent JOSE contracts: JWK, JWS, JWE, algorithm policies |
-| [`sritterkh/jose-web-token`](library/jose-web-token.md) | JOSE backend based on web-token/jwt-library |
-| [`sritterkh/oauth-test-kit`](library/oauth-test-kit.md) | In-process OpenID Provider and test doubles for your tests |
-| [`sritterkh/integration-kit`](library/integration-kit.md) | Building blocks of integrations: claim references, access conditions, encrypted cookies |
-
-| Integration | Package |
-|---|---|
-| [TYPO3 13/14](integrations/typo3.md) | `sritterkh/typo3-oidcauthentication` (extension key `oidcauthentication`) |
-| [WordPress](integrations/wordpress.md) | `sritterkh/wordpress-oidcauthentication` |
-| [Symfony 7.4/8](integrations/symfony.md) | `sritterkh/symfony-bundle` |
-| [Laravel 13](integrations/laravel.md) | `sritterkh/laravel-openid` |
-
-## A first look
+```bash
+composer require sritterkh/openid-connect sritterkh/jose-web-token
+```
 
 ```php
 $rp = RelyingParty::create(
@@ -63,9 +51,40 @@ $rp = RelyingParty::create(
 
 $redirect = $rp->authorize();                                   // login route
 $result = $rp->handleCallback($request, $transactionStore);     // callback route
+$result->subject();                                             // who signed in
 $result->claims()->email();
 $rp->assessSecurity()->grade();                                 // "A" … "F"
 ```
 
-Continue with [Getting started](getting-started.md), or pick an [integration](integrations/index.md) for your
-framework.
+[Getting started](getting-started.md){ .md-button .md-button--primary } [Login in your application](guides/login.md){ .md-button }
+
+## Guides
+
+| | |
+|---|---|
+| [Login in your application](guides/login.md) | routes, transactions, authentication options, errors |
+| [Configuration](guides/configuration.md) | builder and array schema, client authentication, secrets and keys |
+| [Claims and user data](guides/claims.md) | claims by source, access token claims, users and rules |
+| [Tokens, APIs and logout](guides/tokens-and-logout.md) | calling APIs, refresh, RP-initiated, back- and front-channel logout |
+| [Security](guides/security.md) | baseline, profiles, negotiation, assessment, DPoP, mTLS, JAR |
+| [APIs without a user, devices and more](guides/grants.md) | client credentials, device flow, token exchange, RAR |
+| [Testing your integration](guides/testing.md) | an in-process OpenID Provider for your tests |
+| [Building a framework integration](guides/framework-integration.md) | the pieces every integration needs |
+
+## Packages
+
+| Package | Purpose |
+|---|---|
+| [`sritterkh/openid-connect`](reference/openid-connect.md) | OpenID Connect relying party: login, ID token validation, UserInfo, claims, logout |
+| [`sritterkh/oauth-client`](reference/oauth-client.md) | OAuth 2.x client: all grants, security profiles, negotiation, DPoP, mTLS, JAR |
+| [`sritterkh/jose`](reference/jose.md) | backend-independent JOSE contracts: JWK, JWS, JWE, algorithm policies |
+| [`sritterkh/jose-web-token`](reference/jose-web-token.md) | JOSE backend based on web-token/jwt-library |
+| [`sritterkh/oauth-test-kit`](reference/oauth-test-kit.md) | in-process OpenID Provider and test doubles |
+| [`sritterkh/integration-kit`](reference/integration-kit.md) | building blocks for integrations: claim references, access conditions, encrypted cookies |
+
+## Examples
+
+A [plain PHP application](examples/plain-php.md) shows the library without a framework. Complete integrations for
+[TYPO3](examples/typo3.md), [WordPress](examples/wordpress.md), [Symfony](examples/symfony.md) and
+[Laravel](examples/laravel.md) show it inside frameworks — use them as they are, or as a template for your own; see the
+[overview](examples/index.md).

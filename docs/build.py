@@ -19,27 +19,49 @@ SOURCE = ROOT / 'docs' / 'site'
 TARGET = ROOT / 'build' / 'docs'
 REPOSITORY = 'https://github.com/sritterkh/php-openid'
 
-# package directory -> (page, title)
+# library package directory -> (page, title)
 PACKAGES = {
-    'openid-connect': ('library/openid-connect.md', 'OpenID Connect relying party'),
-    'oauth-client': ('library/oauth-client.md', 'OAuth 2.x client'),
-    'jose': ('library/jose.md', 'JOSE contracts'),
-    'jose-web-token': ('library/jose-web-token.md', 'JOSE backend (web-token)'),
-    'oauth-test-kit': ('library/oauth-test-kit.md', 'Test kit'),
-    'integration-kit': ('library/integration-kit.md', 'Integration kit'),
-    'typo3-oidcauthentication': ('integrations/typo3.md', 'TYPO3'),
-    'wordpress-oidcauthentication': ('integrations/wordpress.md', 'WordPress'),
-    'symfony-bundle': ('integrations/symfony.md', 'Symfony'),
-    'laravel-openid': ('integrations/laravel.md', 'Laravel'),
+    'openid-connect': ('reference/openid-connect.md', 'OpenID Connect relying party'),
+    'oauth-client': ('reference/oauth-client.md', 'OAuth 2.x client'),
+    'jose': ('reference/jose.md', 'JOSE contracts'),
+    'jose-web-token': ('reference/jose-web-token.md', 'JOSE backend (web-token)'),
+    'oauth-test-kit': ('reference/oauth-test-kit.md', 'Test kit'),
+    'integration-kit': ('reference/integration-kit.md', 'Integration kit'),
 }
 
-# example directory -> (anchor, title)
-EXAMPLES = {
-    'plain-php': ('plain-php', 'Plain PHP'),
-    'typo3': ('typo3', 'TYPO3'),
-    'wordpress': ('wordpress', 'WordPress'),
-    'symfony': ('symfony', 'Symfony'),
+# integration package directory -> (page, title, local installation in examples/, how it uses the library)
+INTEGRATIONS = {
+    'typo3-oidcauthentication': ('examples/typo3.md', 'TYPO3 extension', 'typo3', [
+        'Providers from database records and YAML in the array schema, one relying party per provider and context',
+        'Guzzle of the core as HTTP client, the caching framework as PSR-16 cache',
+        'Transactions in an encrypted cookie; PSR-15 middleware for the routes',
+        'Frontend and backend users linked by issuer and subject, access conditions and group mapping on claim references',
+        'Step-up with required `acr` for the backend, back-channel logout with a session registry',
+        'The security assessment in the backend module',
+    ]),
+    'wordpress-oidcauthentication': ('examples/wordpress.md', 'WordPress plugin', 'wordpress', [
+        'A PSR-18 adapter for `wp_remote_request()` and transients as PSR-16 cache',
+        'Providers from the settings page or code; secrets encrypted with the keys of `wp-config.php`',
+        'Transactions in an encrypted cookie; endpoints as `wp-login.php` actions',
+        'Users linked by issuer and subject in user meta, roles and fields mapped from claim references',
+        'RP-initiated, back- and front-channel logout; a release archive with scoped dependencies',
+    ]),
+    'symfony-bundle': ('examples/symfony.md', 'Symfony bundle', 'symfony', [
+        'Symfony HttpClient and `cache.app` as PSR services, the bundle configuration in the array schema',
+        'A security authenticator for the callback, usable as entry point of a firewall',
+        'Users from your user provider, your own loader, or only from claims with role mapping',
+        'Transactions in an encrypted cookie; RP-initiated logout from the logout event',
+    ]),
+    'laravel-openid': ('examples/laravel.md', 'Laravel package', None, [
+        'Guzzle and the cache store and log channel of the application as PSR services',
+        'Routes with a controller; the callback accepts cross-site POSTs, bound by an encrypted transaction cookie',
+        "Login with the session guard; Eloquent users linked by issuer and subject (`openid_identities`)",
+        'An event for roles and permissions; RP-initiated logout',
+    ]),
 }
+
+PAGES = {directory: entry[0] for directory, entry in (PACKAGES | INTEGRATIONS).items()}
+EXAMPLE_PAGES = {'plain-php': 'examples/plain-php.md'} | {entry[2]: entry[0] for entry in INTEGRATIONS.values() if entry[2]}
 
 ALERTS = {'NOTE': 'note', 'TIP': 'tip', 'IMPORTANT': 'info', 'WARNING': 'warning', 'CAUTION': 'danger'}
 
@@ -50,28 +72,38 @@ def main() -> None:
     shutil.copytree(SOURCE, TARGET)
 
     for directory, (page, title) in PACKAGES.items():
-        readme = ROOT / 'packages' / directory / 'README.md'
-        text = convert(readme.read_text(encoding='utf-8'), f'packages/{directory}', page)
-        text = replace_title(text, title, f'`sritterkh/{composer_name(directory)}` · [source]({REPOSITORY}/tree/main/packages/{directory})')
+        text = convert(read(f'packages/{directory}/README.md'), f'packages/{directory}', page)
+        write(page, replace_title(text, title, f'`sritterkh/{directory}` · [source]({REPOSITORY}/tree/main/packages/{directory})'))
+
+    for directory, (page, title, example, usage) in INTEGRATIONS.items():
+        text = convert(read(f'packages/{directory}/README.md'), f'packages/{directory}', page)
+        intro = (
+            f'`sritterkh/{directory}` · [source]({REPOSITORY}/tree/main/packages/{directory})\n\n'
+            '!!! example "How this example uses the library"\n'
+            + ''.join(f'    - {item}\n' for item in usage)
+            + '\n    See also [building a framework integration](../guides/framework-integration.md).\n'
+        )
+        text = replace_title(text, title, intro)
+        if example is not None:
+            local = convert(read(f'examples/{example}/README.md'), f'examples/{example}', page)
+            text += f'\n## Try it locally\n\n[`examples/{example}`]({REPOSITORY}/tree/main/examples/{example})\n\n' + demote(drop_title(local))
         write(page, text)
 
-    sections = []
-    for directory, (anchor, title) in EXAMPLES.items():
-        readme = ROOT / 'examples' / directory / 'README.md'
-        text = convert(readme.read_text(encoding='utf-8'), f'examples/{directory}', 'examples.md')
-        body = drop_title(text)
-        body = re.sub(r'^(#+) ', lambda m: '#' + m.group(1) + ' ', body, flags=re.M)  # one level deeper
-        sections.append(f'## {title} {{#{anchor}}}\n\n[Source]({REPOSITORY}/tree/main/examples/{directory})\n\n{body.strip()}\n')
-    examples = (TARGET / 'examples.md').read_text(encoding='utf-8').replace('{examples}', '\n'.join(sections))
-    write('examples.md', examples)
+    text = convert(read('examples/plain-php/README.md'), 'examples/plain-php', 'examples/plain-php.md')
+    write('examples/plain-php.md', replace_title(text, 'Plain PHP', f'[`examples/plain-php`]({REPOSITORY}/tree/main/examples/plain-php)'))
 
 
-def composer_name(directory: str) -> str:
-    return directory
+def read(path: str) -> str:
+    return (ROOT / path).read_text(encoding='utf-8')
+
+
+def demote(text: str) -> str:
+    return re.sub(r'^(#+) ', lambda match: '#' + match.group(1) + ' ', text, flags=re.M)
 
 
 def convert(text: str, source_dir: str, page: str) -> str:
     text = re.sub(r'^\[!\[.*\n', '', text, flags=re.M)  # badge lines
+    text = re.sub(r'^## License\n.*?(?=^## |\Z)', '', text, flags=re.M | re.S)  # the site footer names the license
     text = re.sub(r'^> \[!NOTE\]\n> This is a read-only split.*?(?=\n(?!>))', '', text, flags=re.M | re.S)
     text = convert_alerts(text)
     return rewrite_links(text, source_dir, page)
@@ -92,19 +124,19 @@ def rewrite_links(text: str, source_dir: str, page: str) -> str:
 
     def target(url: str) -> str:
         split = re.fullmatch(r'https://github\.com/sritterkh/php-openid-([a-z0-9-]+)/?(#.*)?', url)
-        if split and split.group(1) in PACKAGES:
-            return prefix + PACKAGES[split.group(1)][0] + (split.group(2) or '')
+        if split and split.group(1) in PAGES:
+            return prefix + PAGES[split.group(1)] + (split.group(2) or '')
         if re.match(r'^([a-z]+:|#|mailto:)', url):
             return url
         path, _, anchor = url.partition('#')
         resolved = (Path(source_dir) / path).as_posix()
         resolved = normalize(resolved)
         package = re.fullmatch(r'packages/([a-z0-9-]+)(?:/README\.md)?/?', resolved)
-        if package and package.group(1) in PACKAGES:
-            return prefix + PACKAGES[package.group(1)][0] + ('#' + anchor if anchor else '')
+        if package and package.group(1) in PAGES:
+            return prefix + PAGES[package.group(1)] + ('#' + anchor if anchor else '')
         example = re.fullmatch(r'examples/([a-z0-9-]+)(?:/README\.md)?/?', resolved)
-        if example and example.group(1) in EXAMPLES:
-            return prefix + 'examples.md#' + EXAMPLES[example.group(1)][0]
+        if example and example.group(1) in EXAMPLE_PAGES:
+            return prefix + EXAMPLE_PAGES[example.group(1)]
         kind = 'blob' if '.' in Path(resolved).name else 'tree'
         return f'{REPOSITORY}/{kind}/main/{resolved}' + ('#' + anchor if anchor else '')
 

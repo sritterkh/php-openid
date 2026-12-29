@@ -59,24 +59,29 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
-  - Concepts:
-      - Configuration: concepts/configuration.md
-      - Security: concepts/security.md
-      - Claims and mapping: concepts/claims.md
-  - Library:
-      - OpenID Connect: library/openid-connect.md
-      - OAuth 2.x client: library/oauth-client.md
-      - JOSE contracts: library/jose.md
-      - JOSE backend: library/jose-web-token.md
-      - Test kit: library/oauth-test-kit.md
-      - Integration kit: library/integration-kit.md
-  - Integrations:
-      - Overview: integrations/index.md
-      - TYPO3: integrations/typo3.md
-      - WordPress: integrations/wordpress.md
-      - Symfony: integrations/symfony.md
-      - Laravel: integrations/laravel.md
-  - Examples: examples.md
+  - Guides:
+      - Login in your application: guides/login.md
+      - Configuration: guides/configuration.md
+      - Claims and user data: guides/claims.md
+      - Tokens, APIs and logout: guides/tokens-and-logout.md
+      - Security: guides/security.md
+      - APIs without a user, devices and more: guides/grants.md
+      - Testing your integration: guides/testing.md
+      - Building a framework integration: guides/framework-integration.md
+  - Reference:
+      - OpenID Connect: reference/openid-connect.md
+      - OAuth 2.x client: reference/oauth-client.md
+      - JOSE contracts: reference/jose.md
+      - JOSE backend: reference/jose-web-token.md
+      - Test kit: reference/oauth-test-kit.md
+      - Integration kit: reference/integration-kit.md
+  - Examples:
+      - Overview: examples/index.md
+      - Plain PHP: examples/plain-php.md
+      - TYPO3 extension: examples/typo3.md
+      - WordPress plugin: examples/wordpress.md
+      - Symfony bundle: examples/symfony.md
+      - Laravel package: examples/laravel.md
 
 validation:
   links:

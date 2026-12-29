@@ -1,7 +1,7 @@
 # Getting started
 
-This page walks through a login with OpenID Connect in a plain PHP application. Frameworks are covered by the
-[integrations](integrations/index.md), which do all of this for you.
+This page walks through a login with OpenID Connect in your own PHP application, step by step. The
+[guides](guides/login.md) go deeper into each part.
 
 ## Requirements
 
@@ -59,7 +59,7 @@ $rp = RelyingParty::create(
 
 The client discovers the provider, then negotiates the strongest options both sides support: here `client_secret_jwt`
 if the provider offers it, pushed authorization requests, PKCE with S256 and issuer identification. See
-[Security](concepts/security.md).
+[Security](guides/security.md).
 
 ## 3. Login and callback
 
@@ -81,10 +81,10 @@ $result->tokens;                       // access and refresh token
 
 The callback validates state, PKCE, the issuer of the response, the token response and the ID token (signature, `iss`,
 `aud`, `azp`, `exp`, `iat`, `nonce`, `at_hash`, `auth_time`). Anything wrong throws an exception with a stable error
-code; see [error handling](library/oauth-client.md#error-handling).
+code; see [error handling](reference/oauth-client.md#error-handling).
 
 Identify users by **issuer and subject**, not by e-mail address. Which claims come from where is described in
-[Claims and mapping](concepts/claims.md).
+[Claims and mapping](guides/claims.md).
 
 ## 4. Check the setup
 
@@ -98,7 +98,7 @@ foreach ($report->issues() as $finding) {
 
 ## Next steps
 
-- Try the runnable [examples](examples.md) with a preconfigured Keycloak.
-- Configure clients from arrays (YAML, database, admin forms): [configuration](concepts/configuration.md).
-- Logout, step-up, third-party initiated login and dynamic registration: [`sritterkh/openid-connect`](library/openid-connect.md).
-- Test your integration without a real provider: [`sritterkh/oauth-test-kit`](library/oauth-test-kit.md).
+- Try the runnable [examples](examples/index.md) with a preconfigured Keycloak.
+- Configure clients from arrays (YAML, database, admin forms): [configuration](guides/configuration.md).
+- Logout, step-up, third-party initiated login and dynamic registration: [`sritterkh/openid-connect`](reference/openid-connect.md).
+- Test your integration without a real provider: [`sritterkh/oauth-test-kit`](guides/testing.md).
