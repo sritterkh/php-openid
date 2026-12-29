@@ -1,7 +1,7 @@
 # Getting started
 
-This page walks through a login with OpenID Connect in your own PHP application, step by step. The
-[guides](guides/login.md) go deeper into each part.
+A login with OpenID Connect in a PHP application, from installation to the first security check. The
+[guides](guides/login.md) cover each part in more detail.
 
 ## Requirements
 
@@ -17,7 +17,7 @@ composer require sritterkh/openid-connect sritterkh/jose-web-token nyholm/psr7 s
 
 ## 1. The environment
 
-The services the libraries use, normally provided by the container of your framework:
+The services the libraries need. In a framework, they usually come from its container:
 
 ```php
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -57,9 +57,9 @@ $rp = RelyingParty::create(
 );
 ```
 
-The client discovers the provider, then negotiates the strongest options both sides support: here `client_secret_jwt`
-if the provider offers it, pushed authorization requests, PKCE with S256 and issuer identification. See
-[Security](guides/security.md).
+The client loads the provider's metadata and then negotiates the strongest options both sides support. In this
+example that is `client_secret_jwt` if the provider offers it, pushed authorization requests, PKCE with S256 and issuer
+identification. See [Security](guides/security.md).
 
 ## 3. Login and callback
 
@@ -80,11 +80,11 @@ $result->tokens;                       // access and refresh token
 ```
 
 The callback validates state, PKCE, the issuer of the response, the token response and the ID token (signature, `iss`,
-`aud`, `azp`, `exp`, `iat`, `nonce`, `at_hash`, `auth_time`). Anything wrong throws an exception with a stable error
-code; see [error handling](reference/oauth-client.md#error-handling).
+`aud`, `azp`, `exp`, `iat`, `nonce`, `at_hash`, `auth_time`). If anything fails, you get an exception with a stable
+error code; see [error handling](reference/oauth-client.md#error-handling).
 
-Identify users by **issuer and subject**, not by e-mail address. Which claims come from where is described in
-[Claims and mapping](guides/claims.md).
+Identify users by issuer and subject. The e-mail address is not a stable identifier. Where each claim comes from is
+described in [Claims and mapping](guides/claims.md).
 
 ## 4. Check the setup
 

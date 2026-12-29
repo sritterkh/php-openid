@@ -1,8 +1,8 @@
 # Building a framework integration
 
-To bring OpenID Connect to a framework or application — as a module for your platform, or as part of your project —
-the same pieces are always needed. The [integration examples](../examples/index.md) for TYPO3, WordPress, Symfony
-and Laravel implement them; this page shows what they do and where to look.
+Whether you write a module for a platform or wire OpenID Connect into a single project, you need the same pieces. The
+[integration examples](../examples/index.md) for TYPO3, WordPress, Symfony and Laravel all have them. This page lists
+them and points to the code.
 
 ## 1. The environment from framework services
 
@@ -26,8 +26,8 @@ one relying party per provider, with redirect URIs generated from your routes:
 
 ## 3. Routes and the transaction
 
-Login, callback, return from logout, optionally third-party login and request objects by reference — see
-[login in your application](login.md). The examples keep transactions in an encrypted cookie bound to the browser
+Login, callback, return from logout, and optionally third-party login and request objects by reference (see
+[login in your application](login.md)). The examples keep transactions in an encrypted cookie bound to the browser
 (`TransactionCookie` of the [integration kit](../reference/integration-kit.md)), which also works for `form_post`
 responses, and store where the user wanted to go with the transaction. Targets are restricted to paths of the
 application with `TargetPath::sanitize()`.

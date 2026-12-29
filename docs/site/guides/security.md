@@ -1,6 +1,6 @@
 # Security
 
-The library is secure without configuration and becomes stricter with it.
+The defaults are safe without any configuration. Profiles and settings only make them stricter.
 
 ## Always on
 
@@ -28,8 +28,8 @@ configuration is built, when the provider metadata is loaded, and when responses
 | `fapi2-security` | FAPI 2.0 Security Profile: PAR, `private_key_jwt` or mutual TLS, sender-constrained tokens (DPoP or mTLS), PS256/ES256/EdDSA |
 | `legacy` | explicit opt-out for providers that cannot meet current best practice |
 
-When profiles are combined, the strictest rule wins. Your own profiles — e.g. a corporate policy — extend the built-in
-ones; see [custom profiles](../reference/oauth-client.md#custom-profiles).
+When profiles are combined, the strictest rule wins. Your own profiles (a corporate policy, for example) extend the
+built-in ones; see [custom profiles](../reference/oauth-client.md#custom-profiles).
 
 ```php
 $builder->profile(Profiles::fapi2Security())
@@ -39,8 +39,9 @@ $builder->profile(Profiles::fapi2Security())
 
 ## Negotiation
 
-After discovery, a client chooses the strongest options that configuration, profiles, credentials and provider all
-support: client authentication method, assertion algorithm, PKCE method, issuer identification and PAR.
+After discovery, the client picks the strongest options supported by the configuration, the profiles, the credentials
+and the provider. That covers the client authentication method, the assertion algorithm, the PKCE method, issuer
+identification and PAR.
 
 ```php
 $rp->oauth->context->negotiated()->describe();   // what was chosen
@@ -48,8 +49,9 @@ $rp->oauth->context->negotiated()->describe();   // what was chosen
 
 ## Assessment
 
-The security assessment rates configuration, provider and negotiated result with a grade from A to F, a score and
-findings with recommendations and specification references — useful in admin interfaces and in deployment pipelines:
+The security assessment rates the configuration, the provider and the negotiated result. You get a grade from A to F,
+a score, and findings with recommendations and references to the specifications. Admin interfaces and deployment
+pipelines can both use it:
 
 ```php
 $report = $rp->assessSecurity();
@@ -67,7 +69,7 @@ Finding IDs are stable and suitable as translation keys. Add your own checks wit
 
 | Feature | What it protects | |
 |---|---|---|
-| DPoP (RFC 9449) | binds tokens to a key of the client; stolen tokens are useless | [reference](../reference/oauth-client.md#sender-constrained-tokens-with-dpop) |
+| DPoP (RFC 9449) | binds tokens to a key of the client, so stolen tokens can't be used | [reference](../reference/oauth-client.md#sender-constrained-tokens-with-dpop) |
 | Mutual TLS (RFC 8705) | client authentication with certificates; certificate-bound tokens | [reference](../reference/oauth-client.md#mutual-tls) |
 | JAR (RFC 9101) | signed authorization requests, by value or by reference | [reference](../reference/oauth-client.md#jwt-secured-authorization-requests-jar) |
 | Encrypted ID tokens | confidentiality of the claims in the browser | `openid_connect.id_token_decryption` |

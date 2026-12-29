@@ -1,7 +1,7 @@
 # Testing your integration
 
-`sritterkh/oauth-test-kit` lets you test complete login flows of your application without a real provider and without
-network access.
+With `sritterkh/oauth-test-kit` you can test whole login flows of your application without a real provider and
+without network access.
 
 ```bash
 composer require --dev sritterkh/oauth-test-kit
@@ -30,8 +30,8 @@ $callbackUrl = $provider->authorize($redirect->url, 'alice');   // plays browser
 ```
 
 In a framework test, register the provider as the HTTP client service, call your login route, pass the `Location` to
-`$provider->authorize()` and request the returned callback URL — the integration examples do exactly that (e.g.
-[the Symfony bundle's tests](https://github.com/sritterkh/php-openid/tree/main/packages/symfony-bundle/tests/Functional)).
+`$provider->authorize()` and request the returned callback URL. The integration examples work this way, e.g.
+[the Symfony bundle's tests](https://github.com/sritterkh/php-openid/tree/main/packages/symfony-bundle/tests/Functional).
 
 ## Scenarios
 
@@ -51,4 +51,4 @@ In a framework test, register the provider as the HTTP client service, call your
 ## Other doubles
 
 `MockHttpClient` (queued responses), `RoutingHttpClient` (by method and URL), `ArrayCache`, `FrozenClock` and
-`TokenFactory` (signed and encrypted JWTs with generated keys) — see the [reference](../reference/oauth-test-kit.md).
+`TokenFactory` (signed and encrypted JWTs with generated keys); see the [reference](../reference/oauth-test-kit.md).

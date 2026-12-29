@@ -32,11 +32,11 @@ $rp->oauth->revocation()->revokeTokenSet($result->tokens);   // at logout, if yo
 $rp->oauth->introspection()->introspect($token)->active;     // ask the server whether a token is still valid
 ```
 
-Request `offline_access` only if you really use refresh tokens while the user is away.
+Only request `offline_access` if you actually use refresh tokens while the user is away.
 
 ## Logout
 
-There are three ways the session at your application and at the provider end together.
+There are three ways to end the session in your application and the one at the provider together.
 
 ### RP-initiated logout
 

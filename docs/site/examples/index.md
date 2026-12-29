@@ -1,8 +1,8 @@
 # Examples
 
-The examples show the library at work — first without a framework, then inside five frameworks. Each integration
-is a complete, tested package you can install as it is; read it as a reference for using the library in your own
-framework or application ([building a framework integration](../guides/framework-integration.md)).
+The first example uses the library without a framework, the others inside five frameworks. Each integration is a
+tested package you can install as it is. It also shows how to use the library in your own framework or application
+(see [building a framework integration](../guides/framework-integration.md)).
 
 | Example | What it shows | Try it locally |
 |---|---|---|
@@ -11,7 +11,7 @@ framework or application ([building a framework integration](../guides/framework
 | [WordPress plugin](wordpress.md) | settings page, provisioning with roles and user meta, single logout | http://localhost:8090 |
 | [Symfony bundle](symfony.md) | security authenticator, users from claims or your provider, RP-initiated logout | http://localhost:8092 |
 | [Contao bundle](contao.md) | members and backend users on top of the Symfony bundle, login buttons, group mapping | http://localhost:8094 |
-| [Laravel package](laravel.md) | session guard, Eloquent users linked by issuer and subject | — |
+| [Laravel package](laravel.md) | session guard, Eloquent users linked by issuer and subject | no local installation |
 
 The local installations start with `docker compose up -d --build` in `examples/<name>` and come with a preconfigured
 Keycloak (`admin` / `admin`). They use the packages of the monorepository directly, so they are also the quickest way

@@ -1,7 +1,7 @@
 # APIs without a user, devices and more
 
-Not every client signs in users. `sritterkh/oauth-client` covers the other grants of OAuth 2.x; an `OAuthClient` is
-created like a relying party, from a `ClientConfiguration`:
+Not every client signs in users. The other OAuth 2.x grants are in `sritterkh/oauth-client`. You create an
+`OAuthClient` much like a relying party, from a `ClientConfiguration`:
 
 ```php
 use Sritterkh\OAuth\Client\{ClientConfiguration, OAuthClient};
@@ -67,7 +67,7 @@ $tokens->authorizationDetails()?->ofType('payment_initiation');
 ## Plain OAuth 2.x login
 
 Without OpenID Connect, the authorization code flow works the same way through `$client->authorizationCode()`
-(`start()`, `complete()`), with PKCE, PAR, JAR and DPoP — but without ID token and claims.
+(`start()`, `complete()`), with PKCE, PAR, JAR and DPoP. You just don't get an ID token or claims.
 
 ## Dynamic client registration
 
