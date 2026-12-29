@@ -1,15 +1,14 @@
 # Contributing
 
-Thank you for helping to make OAuth and OpenID Connect in PHP better! This document explains how to work on the
-monorepository.
+How to work on the monorepository: setup, layout, conventions and the release process.
 
 ## Ground rules
 
-- **Security first.** If you find a vulnerability, follow [SECURITY.md](SECURITY.md) instead of opening an issue.
-- **Specifications are the source of truth.** Every protocol rule is implemented as written in the relevant RFC or
-  OpenID specification and referenced in the code and the tests (e.g. `RFC 7515, section 4.1.11`).
-- **No weakening defaults.** Changes that relax a security check need a strong rationale and belong behind an explicit
-  opt-in (usually the legacy profile).
+- Report vulnerabilities as described in [SECURITY.md](SECURITY.md), not in a public issue.
+- Protocol rules are implemented as the RFC or OpenID specification states them, and the code and tests cite the
+  section (e.g. `RFC 7515, section 4.1.11`). If the code and the specification disagree, the specification wins.
+- Don't relax security checks by default. A change that does needs a good reason and goes behind an explicit opt-in,
+  usually the legacy profile.
 
 ## Setup
 
@@ -46,7 +45,8 @@ docs/              architecture concept (German) and the documentation site
 examples/          local installations with Keycloak: plain PHP, TYPO3, WordPress, Symfony
 ```
 
-The documentation site takes the reference of every package from its `README.md`, so keep READMEs complete. Preview:
+The documentation site takes the reference of every package from its `README.md`, so a README has to be complete. To
+preview the site:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt

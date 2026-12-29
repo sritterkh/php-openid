@@ -1,9 +1,9 @@
 # Local Symfony application
 
-A minimal Symfony 8 application with the OpenID Connect bundle from this monorepository and a preconfigured Keycloak —
-for trying out login, role mapping and logout by hand. Users exist only in the session, created from the claims, so
-no database is needed. The ports differ from `examples/typo3` and `examples/wordpress`, so all can run at the same
-time.
+A minimal Symfony 8 application with the OpenID Connect bundle from this monorepository and a preconfigured Keycloak,
+to try login, role mapping and logout by hand. Users are created from the claims and only live in the session, so
+there is no database. The ports differ from `examples/typo3` and `examples/wordpress`, so all of them can run at the
+same time.
 
 ```bash
 cd examples/symfony
@@ -33,7 +33,7 @@ docker compose logs -f symfony     # the first start installs the application (a
   |---|---|---|
   | alice | `symfony`, `symfony-admin` | signs in, `ROLE_USER` and `ROLE_ADMIN` |
   | bob | `symfony` | signs in, `ROLE_USER` |
-  | carol | — | refused (access condition) |
+  | carol | none | refused (access condition) |
 
 - Check the configuration: `docker compose exec symfony php bin/console sritterkh:openid:assess`.
 

@@ -1,7 +1,7 @@
 # Local TYPO3 installation
 
 TYPO3 14 with the OIDC Authentication extension from this monorepository, MariaDB, the Camino theme and a
-preconfigured Keycloak — for trying out frontend and backend logins by hand.
+preconfigured Keycloak, to try frontend and backend logins by hand.
 
 ```bash
 cd examples/typo3
@@ -26,7 +26,7 @@ docker compose logs -f typo3     # the first start installs and sets up TYPO3 (a
   `docker/oidcauthentication.yaml` on the first start) for the frontend and the backend, with the profile `oauth21`.
   More providers can be added as records in the backend module.
 - Keycloak realm `typo3` (`keycloak/realm-typo3.json`): client `typo3` with `client_secret_jwt`, PAR, back-channel
-  logout to TYPO3, and a `groups` claim. Users: **alice** (groups `editors`, `members`) and **bob** (`members`).
+  logout to TYPO3, and a `groups` claim. Users: alice (groups `editors`, `members`) and bob (`members`).
 - Frontend users are created in the folder "Users" with the group "Members". Only members of the Keycloak group
   `editors` (alice) may enter the backend (access condition) and get the backend group "Editors"; bob is refused there.
 - TYPO3 runs in the `Development` context with error output; e-mails are discarded.

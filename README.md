@@ -1,6 +1,7 @@
 # OAuth 2.x and OpenID Connect for PHP
 
-**Standards-compliant OAuth 2.x and OpenID Connect for PHP — secure by default, framework-agnostic, profile-driven.**
+OAuth 2.x and OpenID Connect client libraries for PHP 8.4, with integrations for TYPO3, WordPress, Symfony, Laravel and
+Contao.
 
 [![CI](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml)
 [![OpenID conformance](https://github.com/sritterkh/php-openid/actions/workflows/conformance.yml/badge.svg?branch=main)](conformance/README.md)
@@ -19,21 +20,21 @@
 
 ## Why?
 
-PHP lacks a complete, maintained implementation of modern OAuth and OpenID Connect. Existing libraries cover small
-subsets of the standards, lag behind current security best practice, or are tied to a single framework. This project aims
-to change that:
+There was no complete, maintained implementation of current OAuth and OpenID Connect for PHP. The existing libraries
+cover parts of the standards, lag behind current security practice or only work in one framework. This project covers
+the whole set:
 
-- **Complete** — OAuth 2.0/2.1 including PKCE, PAR, JAR, DPoP, mTLS, RAR, Token Exchange, Device Flow and Step-up;
-  OpenID Connect Core, Discovery, Dynamic Registration, all logout specifications and `prompt=create`.
-- **Secure by default** — a baseline profile based on [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) is always
-  active. Security profiles such as OAuth 2.1 and FAPI 2.0 restrict the configuration and are verified at build time and
-  at runtime. Profiles are extensible.
-- **Framework-agnostic** — only PSR interfaces. Your framework does routing, sessions and user management; these libraries do
-  the protocol. Any number of independently configured clients can run in one application.
-- **Verified** — every validation rule is traceable to its specification section and tested. The relying party is tested
-  against the [OpenID Foundation conformance suite](conformance/README.md) on every change: the Basic, Form Post, Config
-  and Dynamic RP certification plans, the FAPI 2.0 Security Profile RP plan, refresh, third-party initiated login and
-  all logout plans.
+- Scope: OAuth 2.0/2.1 including PKCE, PAR, JAR, DPoP, mTLS, RAR, Token Exchange, Device Flow and Step-up; OpenID
+  Connect Core, Discovery, Dynamic Registration, all logout specifications and `prompt=create`.
+- A baseline profile based on [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) is always active. Security profiles
+  such as OAuth 2.1 and FAPI 2.0 restrict the configuration and are checked at build time and at runtime. You can add
+  your own profiles.
+- The libraries depend only on PSR interfaces. Routing, sessions and user management stay with your framework; the
+  libraries handle the protocol. One application can run any number of independently configured clients.
+- Each validation rule points to the section of the specification it comes from and has a test. On every change the
+  relying party runs against the [OpenID Foundation conformance suite](conformance/README.md): the Basic, Form Post,
+  Config and Dynamic RP certification plans, the FAPI 2.0 Security Profile RP plan, refresh, third-party initiated login
+  and all logout plans.
 
 ## A first look
 
@@ -76,7 +77,7 @@ All packages are developed in this monorepository and published as read-only spl
 
 ## Planned integrations
 
-In the order of the expected effort and benefit ("lowest hanging fruit first"):
+Ordered by expected effort and benefit, easiest first:
 
 | # | Integration | Basis | Status |
 |---|---|---|---|

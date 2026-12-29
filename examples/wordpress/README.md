@@ -1,8 +1,8 @@
 # Local WordPress installation
 
 WordPress 7 with the OpenID Connect Authentication plugin from this monorepository, MariaDB and a preconfigured
-Keycloak — for trying out logins, role mapping and logout by hand. The ports differ from `examples/typo3`, so both can
-run at the same time.
+Keycloak, to try logins, role mapping and logout by hand. The ports differ from `examples/typo3`, so both can run at the
+same time.
 
 ```bash
 cd examples/wordpress
@@ -34,7 +34,7 @@ docker compose logs -f wordpress     # the first start installs and sets up Word
   |---|---|---|
   | alice | `wordpress`, `wordpress-editor` | signs in, role Editor |
   | bob | `wordpress` | signs in, role Subscriber |
-  | carol | — | refused (access condition) |
+  | carol | none | refused (access condition) |
 
   The claim `department` is only in the UserInfo response and is stored as user meta (`userinfo:department`).
 - WP-CLI is available: `docker compose exec wordpress wp --allow-root user list`. Errors and the log of the plugin

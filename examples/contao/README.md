@@ -1,8 +1,8 @@
 # Local Contao installation
 
-Contao 6 with the OpenID Connect bundle from this monorepository, MariaDB and a preconfigured Keycloak — for trying out
-member and backend logins, group mapping and logout by hand. The ports differ from the other examples, so all can run
-at the same time.
+Contao 6 with the OpenID Connect bundle from this monorepository, MariaDB and a preconfigured Keycloak. Use it to try
+member and backend logins, group mapping and logout by hand. It uses its own ports, so it can run alongside the other
+examples.
 
 ```bash
 cd examples/contao
@@ -34,7 +34,7 @@ docker compose logs -f contao     # the first start installs and sets up Contao 
   |---|---|---|---|
   | alice | `contao-member`, `contao-editor` | member, group "Members" | user, group "Editors" |
   | bob | `contao-member` | member, group "Members" | refused |
-  | carol | — | refused | refused |
+  | carol | none | refused | refused |
 
   The claim `locality` is only in the UserInfo response and becomes the member's city (`userinfo:locality`).
 - Logging out of the website or the backend also ends the session at Keycloak.
