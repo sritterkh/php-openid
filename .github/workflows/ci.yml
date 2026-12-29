@@ -15,7 +15,7 @@ concurrency:
 env:
   # Lets Composer resolve "self.version" constraints between the packages of the monorepo.
   COMPOSER_ROOT_VERSION: dev-main
-  PHP_EXTENSIONS: gmp, intl, openssl, pdo_sqlite, sodium
+  PHP_EXTENSIONS: gmp, intl, openssl, pdo_sqlite, sqlite3, sodium
   # Packages that cannot be installed together with the others (Laravel's global helpers collide with WordPress, Contao
   # brings its own global functions); they are analysed and tested in their own installation.
   ISOLATED_PACKAGES: '["laravel-openid", "contao-oidcauthentication"]'

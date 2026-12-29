@@ -89,6 +89,11 @@ jobs:
         # Tests of internal classes with the library types cannot run against scoped code.
         run: vendor/bin/phpunit -c packages/wordpress-oidcauthentication/phpunit.integration.xml.dist --exclude-group library-types --no-coverage
 
+      - name: Use PHP 8.4 in the WordPress environment of the Plugin Check
+        # The action writes its own .wp-env.json (PHP 8.3 by default); wp-env merges this override into it. The plugin
+        # requires PHP 8.4 and cannot be activated otherwise.
+        run: echo '{ "phpVersion": "8.4" }' > .wp-env.override.json
+
       - name: Run the Plugin Check of wordpress.org
         uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
