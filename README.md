@@ -13,8 +13,8 @@ Contao.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > [!NOTE]
-> The libraries, the TYPO3 extension and the WordPress plugin are released (see [Packages](#packages)); the
-> integrations for Symfony, Laravel and Contao are in development (see [Planned integrations](#planned-integrations)).
+> The libraries and the integrations for TYPO3, WordPress, Symfony, Laravel and Contao are released (see
+> [Packages](#packages)); more integrations are planned (see [Planned integrations](#planned-integrations)).
 
 **Documentation: <https://sritterkh.github.io/php-openid/>**
 
@@ -68,9 +68,9 @@ A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](ex
 | [`sritterkh/oauth-test-kit`](packages/oauth-test-kit) | In-process OpenID Provider and test doubles for end-to-end tests | [![Packagist](https://img.shields.io/packagist/v/sritterkh/oauth-test-kit.svg)](https://packagist.org/packages/sritterkh/oauth-test-kit) |
 | [`sritterkh/integration-kit`](packages/integration-kit) | Building blocks of the integrations: access conditions, mapping rules, encrypted transaction and state cookies | [![Packagist](https://img.shields.io/packagist/v/sritterkh/integration-kit.svg)](https://packagist.org/packages/sritterkh/integration-kit) |
 | [`sritterkh/typo3-oidcauthentication`](packages/typo3-oidcauthentication) | TYPO3 13/14 extension: frontend and backend login, provisioning, step-up, account actions, backend module | [![Packagist](https://img.shields.io/packagist/v/sritterkh/typo3-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/typo3-oidcauthentication) |
-| [`sritterkh/symfony-bundle`](packages/symfony-bundle) | Symfony 7.4/8 bundle: security authenticator, several providers, access conditions, users from claims or your own loader, single logout | in development |
-| [`sritterkh/laravel-openid`](packages/laravel-openid) | Laravel 13 package: session guard login, several providers, access conditions, users linked by issuer and subject, single logout | in development |
-| [`sritterkh/contao-oidcauthentication`](packages/contao-oidcauthentication) | Contao 5.7/6 bundle: members and backend users, login buttons, access conditions and group mapping, single logout, identities in the backend, password login policy | in development |
+| [`sritterkh/symfony-bundle`](packages/symfony-bundle) | Symfony 7.4/8 bundle: security authenticator, several providers, access conditions, users from claims or your own loader, single logout | [![Packagist](https://img.shields.io/packagist/v/sritterkh/symfony-bundle.svg)](https://packagist.org/packages/sritterkh/symfony-bundle) |
+| [`sritterkh/laravel-openid`](packages/laravel-openid) | Laravel 13 package: session guard login, several providers, access conditions, users linked by issuer and subject, single logout | [![Packagist](https://img.shields.io/packagist/v/sritterkh/laravel-openid.svg)](https://packagist.org/packages/sritterkh/laravel-openid) |
+| [`sritterkh/contao-oidcauthentication`](packages/contao-oidcauthentication) | Contao 5.7/6 bundle: members and backend users, login buttons, access conditions and group mapping, single logout, identities in the backend, password login policy | [![Packagist](https://img.shields.io/packagist/v/sritterkh/contao-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/contao-oidcauthentication) |
 | [`sritterkh/wordpress-oidcauthentication`](packages/wordpress-oidcauthentication) | WordPress plugin: login page and shortcode, several providers, provisioning, role mapping, single logout, password login policy | [![Packagist](https://img.shields.io/packagist/v/sritterkh/wordpress-oidcauthentication.svg)](https://packagist.org/packages/sritterkh/wordpress-oidcauthentication) |
 
 All packages are developed in this monorepository and published as read-only split repositories.
@@ -82,9 +82,9 @@ Ordered by expected effort and benefit, easiest first:
 | # | Integration | Basis | Status |
 |---|---|---|---|
 | 1 | WordPress | own plugin API | released (1.1.0) |
-| 2 | Symfony | bundle, security authenticator | in development |
-| 3 | Laravel | service provider, guard | in development |
-| 4 | Contao | Symfony bundle (frontend members, backend users) | in development |
+| 2 | Symfony | bundle, security authenticator | released (1.2.0) |
+| 3 | Laravel | service provider, guard | released (1.2.0) |
+| 4 | Contao | Symfony bundle (frontend members, backend users) | released (1.2.0) |
 | 5 | Shopware 6 | Symfony bundle (customers, administration users) | planned |
 | 6 | Drupal | module (Symfony components) | planned |
 | 7 | Mautic | Symfony plugin (users) | planned |
