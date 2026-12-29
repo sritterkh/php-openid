@@ -43,10 +43,10 @@ jobs:
           - { package: oauth-test-kit, key: OAUTH_TEST_KIT }
           - { package: integration-kit, key: INTEGRATION_KIT }
           - { package: typo3-oidcauthentication, key: TYPO3_OIDCAUTHENTICATION }
+          - { package: wordpress-oidcauthentication, key: WORDPRESS_OIDCAUTHENTICATION }
           # Not released yet: their branch is mirrored, release tags are not.
           - { package: symfony-bundle, key: SYMFONY_BUNDLE, unreleased: true }
           - { package: laravel-openid, key: LARAVEL_OPENID, unreleased: true }
-          - { package: wordpress-oidcauthentication, key: WORDPRESS_OIDCAUTHENTICATION, unreleased: true }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
