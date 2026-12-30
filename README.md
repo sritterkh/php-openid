@@ -1,7 +1,9 @@
 # OAuth 2.x and OpenID Connect for PHP
 
-OAuth 2.x and OpenID Connect client libraries for PHP 8.4, with integrations for TYPO3, WordPress, Symfony, Laravel and
-Contao.
+The complete implementation of current OAuth 2.x and OpenID Connect for PHP 8.4: sign users in with any OpenID
+Provider, call APIs, connect services and devices, and end sessions with every logout specification. Secure by default,
+built on PSR interfaces only, and tested against the OpenID Foundation conformance suite. Integrations for TYPO3,
+WordPress, Symfony, Laravel and Contao are built on it.
 
 [![CI](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml)
 [![OpenID conformance](https://github.com/sritterkh/php-openid/actions/workflows/conformance.yml/badge.svg?branch=main)](conformance/README.md)
@@ -55,7 +57,11 @@ $result->claims()->email();
 $rp->assessSecurity()->grade();                                 // "A" … "F"
 ```
 
-A runnable example with a preconfigured Keycloak is in [`examples/plain-php`](examples/plain-php).
+`$environment` holds the PSR services (HTTP client, factories, cache); the
+[installation guide](https://sritterkh.github.io/php-openid/installation/) shows the setup for Symfony HttpClient,
+Guzzle, Symfony, Laravel, Slim and plain PHP, and [getting started](https://sritterkh.github.io/php-openid/getting-started/)
+builds a complete login in two files. A runnable example with a preconfigured Keycloak is in
+[`examples/plain-php`](examples/plain-php).
 
 ## Packages
 

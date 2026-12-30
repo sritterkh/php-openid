@@ -4,6 +4,20 @@ Ending the session in the application and the session at the provider together. 
 routes for all three logout specifications; the URLs to register at the provider are shown in their admin interface
 or by their `assess` command.
 
+??? info "Variables in the examples"
+    The examples are complete except for these objects, which you create once:
+
+    | Variable | What it is |
+    |---|---|
+    | `$rp` | the `RelyingParty`, set up as in [getting started](../getting-started.md#1-the-relying-party-bootstrapphp) |
+    | `$builder` | `RelyingPartyConfiguration::builder('website')` (or `ClientConfiguration::builder()`) before `->build()` |
+    | `$environment` | the `Environment` with the PSR services, see [installation](../installation.md#the-environment) |
+    | `$psr7ServerRequest` | the incoming request as PSR-7, see [installation](../installation.md#the-incoming-request) |
+    | `$transactionStore` | where pending logins are kept, e.g. `new ArrayTransactionStore($_SESSION)` |
+    | `$requestFactory`, `$responseFactory` | PSR-17 factories, e.g. `new Psr17Factory()` of nyholm/psr7 |
+    | `$result` | the `AuthenticationResult` returned by `$rp->handleCallback()` |
+    | `$tokens` | a `TokenSet`, e.g. `$result->tokens` |
+
 ## RP-initiated logout { #rp-initiated-logout }
 
 <!-- feature: rp-initiated-logout -->
@@ -39,13 +53,16 @@ client, server to server. The client validates it (signature, issuer, audience, 
 protection) and ends the matching sessions.
 
 ```php
+use Sritterkh\OpenIdConnect\Exception\InvalidLogoutTokenException;
+use Sritterkh\OpenIdConnect\Session\SessionBinding;
+
 // POST endpoint, registered as backchannel_logout_uri; no session, no CSRF token
 try {
     $token = $rp->backChannelLogout()->handle($psr7ServerRequest);
     // end every local session whose binding matches: $token->matches(SessionBinding::fromArray($stored))
-    return new Response(200);
+    return $responseFactory->createResponse(200);   // PSR-17
 } catch (InvalidLogoutTokenException) {
-    return new Response(400);
+    return $responseFactory->createResponse(400);
 }
 ```
 

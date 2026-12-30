@@ -3,6 +3,20 @@
 How the client checks the ID token and where the claims about the user come from. The guide
 [claims and user data](../guides/claims.md) covers what to do with them in your application.
 
+??? info "Variables in the examples"
+    The examples are complete except for these objects, which you create once:
+
+    | Variable | What it is |
+    |---|---|
+    | `$rp` | the `RelyingParty`, set up as in [getting started](../getting-started.md#1-the-relying-party-bootstrapphp) |
+    | `$builder` | `RelyingPartyConfiguration::builder('website')` (or `ClientConfiguration::builder()`) before `->build()` |
+    | `$environment` | the `Environment` with the PSR services, see [installation](../installation.md#the-environment) |
+    | `$psr7ServerRequest` | the incoming request as PSR-7, see [installation](../installation.md#the-incoming-request) |
+    | `$transactionStore` | where pending logins are kept, e.g. `new ArrayTransactionStore($_SESSION)` |
+    | `$requestFactory`, `$responseFactory` | PSR-17 factories, e.g. `new Psr17Factory()` of nyholm/psr7 |
+    | `$result` | the `AuthenticationResult` returned by `$rp->handleCallback()` |
+    | `$tokens` | a `TokenSet`, e.g. `$result->tokens` |
+
 ## ID token validation { #id-token-validation }
 
 <!-- feature: id-token-validation -->
@@ -77,6 +91,10 @@ Claims that come from another claims provider, either signed and embedded (aggre
 you name:
 
 ```php
+use Sritterkh\OAuth\Jwks\KeySetProvider;
+use Sritterkh\OAuth\Jwks\RemoteKeySetProvider;
+use Sritterkh\OpenIdConnect\Claims\ClaimSourceResolver;
+
 $rp = $rp->withClaimSourceResolver(new class implements ClaimSourceResolver {
     public function keysFor(string $issuer): ?KeySetProvider
     {
@@ -103,6 +121,8 @@ openid_connect:
 ```
 
 ```php
+use Sritterkh\OpenIdConnect\Claims\ClaimSource;
+
 $result->claimsFrom(ClaimSource::AccessToken)->get('realm_access');
 ```
 
@@ -123,6 +143,9 @@ can name it:
 | `access_token:realm_access.roles` | only the access token; nested claims with dots |
 
 ```php
+use Sritterkh\IntegrationKit\Claims\ClaimSet;
+use Sritterkh\OpenIdConnect\Claims\ClaimSource;
+
 $result->claimsFrom(ClaimSource::IdToken);
 ClaimSet::fromResult($result)->get('access_token:realm_access.roles');   // integration kit
 ```

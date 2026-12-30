@@ -1,42 +1,66 @@
 # OAuth 2.x and OpenID Connect for PHP
 
-php-openid is a set of PHP libraries for relying parties of OpenID Providers and clients of OAuth 2.x authorization
-servers. The libraries handle the protocol. Routing, sessions and user management stay in your application. You can
-use them to add login with Keycloak, Microsoft Entra ID, Google, Auth0 or any other OpenID Provider to your own
-project, or build an integration for a framework or CMS on top of them.
+**php-openid is a complete implementation of current OAuth 2.x and OpenID Connect for PHP applications.** It signs
+users in with any OpenID Provider, calls APIs with their tokens, connects services without a user, handles devices,
+and ends sessions with every logout specification. Security best practice is the default, and the relying party is
+tested against the conformance suite of the OpenID Foundation on every change.
+
+It is a library, not a framework: it handles the protocol, while routing, sessions and users stay in your
+application. It depends only on PSR interfaces, so it fits any stack, from a single PHP file to Symfony, Laravel or a
+CMS.
+
+[Getting started](getting-started.md){ .md-button .md-button--primary } [Installation](installation.md){ .md-button } [Features](features/index.md){ .md-button }
 
 <div class="grid cards" markdown>
 
--   :material-shield-check: **Defaults and profiles**
+-   :material-puzzle: **Complete**
 
-    PKCE, issuer identification (RFC 9207), pushed authorization requests and full ID token validation are always on.
-    Security profiles (OAuth 2.1, FAPI 2.0) restrict the configuration when it is built and again at runtime.
+    Authorization code with PKCE, PAR, JAR, DPoP, mutual TLS, rich authorization requests, token exchange, device
+    flow, client credentials, JWT bearer, step-up; OpenID Connect Core, Discovery, Dynamic Registration, all logout
+    specifications. [All features](features/index.md)
 
--   :material-puzzle: **Specifications**
+-   :material-shield-check: **Secure by default**
 
-    Authorization code with PKCE, PAR, JAR, DPoP, mutual TLS, RAR, token exchange, device flow, step-up; OpenID Connect
-    Core, Discovery, Dynamic Registration and all logout specifications.
+    PKCE and complete ID token validation are always on; issuer identification and pushed authorization requests
+    whenever the provider supports them.
+    Profiles for OAuth 2.1 and FAPI 2.0 restrict the configuration when it is built and at runtime, and a security
+    assessment grades the result. [Security](guides/security.md)
 
--   :material-language-php: **PSR interfaces**
+-   :material-check-decagram: **Proven**
 
-    PSR-7/17/18 for HTTP, PSR-16 for caching, PSR-20 for time, PSR-3 for logs, nothing framework-specific. One
-    application can run several independently configured clients.
+    The relying party passes the Basic, Form Post, Config and Dynamic RP certification plans, the FAPI 2.0 plan and
+    all logout plans of the [OpenID Foundation conformance suite](features/conformance.md). Every validation rule
+    names its specification section and has a test; mutation testing and PHPStan at the highest level run on every
+    change.
 
--   :material-check-decagram: **Conformance tests**
+-   :material-language-php: **Fits your stack**
 
-    Each validation rule cites its specification section and has a test. On every change the relying party runs
-    through the OpenID Foundation [conformance suite](features/conformance.md) (Basic, Form Post, Config, Dynamic,
-    FAPI 2.0, logout plans).
+    PSR-18 and PSR-17 for HTTP, PSR-16 for caching, PSR-20 for time, PSR-3 for logs. Bring Guzzle or Symfony
+    HttpClient, Redis or the filesystem; [installation](installation.md) shows the setups. One application can run
+    any number of clients.
 
 </div>
 
-## In your project
+## Which package do you need?
 
-```bash
-composer require sritterkh/openid-connect sritterkh/jose-web-token
-```
+| You want to | Use |
+|---|---|
+| sign users in with Keycloak, Microsoft Entra ID, Google, Auth0 or any other OpenID Provider | [`sritterkh/openid-connect`](reference/openid-connect.md) |
+| call APIs, connect services (client credentials, token exchange), authorize devices | [`sritterkh/oauth-client`](reference/oauth-client.md) |
+| add login to Symfony, Laravel, TYPO3, WordPress or Contao without writing code | an [integration](examples/index.md), built on the library |
+| build an integration for another framework or CMS | the library plus the [integration kit](reference/integration-kit.md) |
+| test your login without a real provider | [`sritterkh/oauth-test-kit`](guides/testing.md) |
+
+`sritterkh/jose-web-token` provides signatures and encryption for all of them.
+
+## A first look
 
 ```php
+use Sritterkh\OAuth\ClientAuth\AutomaticClientAuthentication;
+use Sritterkh\OAuth\Credential\SecretReference;
+use Sritterkh\OpenIdConnect\Configuration\RelyingPartyConfiguration;
+use Sritterkh\OpenIdConnect\RelyingParty;
+
 $rp = RelyingParty::create(
     RelyingPartyConfiguration::builder('website')
         ->issuer('https://id.example.com/realms/main')
@@ -44,22 +68,23 @@ $rp = RelyingParty::create(
         ->clientAuthentication(new AutomaticClientAuthentication(secret: SecretReference::environment('OIDC_CLIENT_SECRET')))
         ->redirectUri('https://www.example.com/auth/callback')
         ->build(),
-    $environment,
+    $environment,                                                 // HTTP client, cache, …: see Installation
 );
 
-$redirect = $rp->authorize();                                   // login route
-$result = $rp->handleCallback($request, $transactionStore);     // callback route
-$result->subject();                                             // who signed in
+$redirect = $rp->authorize();                                     // login route: redirect to $redirect->url
+$result = $rp->handleCallback($request, $transactionStore);       // callback route: everything validated
+$result->subject();                                               // who signed in
 $result->claims()->email();
-$rp->assessSecurity()->grade();                                 // "A" … "F"
+$rp->assessSecurity()->grade();                                   // "A" … "F"
 ```
 
-[Getting started](getting-started.md){ .md-button .md-button--primary } [Login in your application](guides/login.md){ .md-button }
+The complete, runnable version of this example is in [getting started](getting-started.md).
 
 ## Guides
 
 | | |
 |---|---|
+| [Installation and PSR services](installation.md) | requirements, packages, the environment for every common stack |
 | [Login in your application](guides/login.md) | routes, transactions, authentication options, errors |
 | [Configuration](guides/configuration.md) | builder and array schema, client authentication, secrets and keys |
 | [Claims and user data](guides/claims.md) | claims by source, access token claims, users and rules |
@@ -68,11 +93,6 @@ $rp->assessSecurity()->grade();                                 // "A" … "F"
 | [APIs without a user, devices and more](guides/grants.md) | client credentials, device flow, token exchange, RAR |
 | [Testing your integration](guides/testing.md) | an in-process OpenID Provider for your tests |
 | [Building a framework integration](guides/framework-integration.md) | the pieces every integration needs |
-
-## Features
-
-The [features](features/index.md) list every flow and extension with the sections of the specifications, the
-conformance modules and tests that cover it, and the integrations that support it.
 
 ## Packages
 
@@ -85,9 +105,9 @@ conformance modules and tests that cover it, and the integrations that support i
 | [`sritterkh/oauth-test-kit`](reference/oauth-test-kit.md) | in-process OpenID Provider and test doubles |
 | [`sritterkh/integration-kit`](reference/integration-kit.md) | building blocks for integrations: claim references, access conditions, encrypted cookies |
 
-## Examples
+## Built on the library
 
-A [plain PHP application](examples/plain-php.md) shows the library without a framework. Complete integrations for
-[TYPO3](examples/typo3.md), [WordPress](examples/wordpress.md), [Symfony](examples/symfony.md),
-[Contao](examples/contao.md) and [Laravel](examples/laravel.md) show it inside frameworks. You can use them as they
-are or as a starting point for your own; see the [overview](examples/index.md).
+The integrations for [TYPO3](examples/typo3.md), [WordPress](examples/wordpress.md), [Symfony](examples/symfony.md),
+[Contao](examples/contao.md) and [Laravel](examples/laravel.md) use nothing but the library and the integration kit
+for the protocol. They are ready to install, and they show how the library fits into a framework; a
+[plain PHP application](examples/plain-php.md) shows it without one. The [overview](examples/index.md) compares them.

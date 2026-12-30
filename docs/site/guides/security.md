@@ -2,6 +2,20 @@
 
 The defaults are safe without any configuration. Profiles and settings only make them stricter.
 
+??? info "Variables in the examples"
+    The examples are complete except for these objects, which you create once:
+
+    | Variable | What it is |
+    |---|---|
+    | `$rp` | the `RelyingParty`, set up as in [getting started](../getting-started.md#1-the-relying-party-bootstrapphp) |
+    | `$builder` | `RelyingPartyConfiguration::builder('website')` (or `ClientConfiguration::builder()`) before `->build()` |
+    | `$environment` | the `Environment` with the PSR services, see [installation](../installation.md#the-environment) |
+    | `$psr7ServerRequest` | the incoming request as PSR-7, see [installation](../installation.md#the-incoming-request) |
+    | `$transactionStore` | where pending logins are kept, e.g. `new ArrayTransactionStore($_SESSION)` |
+    | `$requestFactory`, `$responseFactory` | PSR-17 factories, e.g. `new Psr17Factory()` of nyholm/psr7 |
+    | `$result` | the `AuthenticationResult` returned by `$rp->handleCallback()` |
+    | `$tokens` | a `TokenSet`, e.g. `$result->tokens` |
+
 ## Always on
 
 The `baseline` profile follows the OAuth 2.0 Security Best Current Practice ([RFC 9700](https://www.rfc-editor.org/rfc/rfc9700))
@@ -32,6 +46,11 @@ When profiles are combined, the strictest rule wins. Your own profiles (a corpor
 built-in ones; see [custom profiles](../reference/oauth-client.md#custom-profiles).
 
 ```php
+use Sritterkh\OAuth\ClientAuth\PrivateKeyJwt;
+use Sritterkh\OAuth\Credential\KeyReference;
+use Sritterkh\OAuth\Dpop\Dpop;
+use Sritterkh\OAuth\Profile\Profiles;
+
 $builder->profile(Profiles::fapi2Security())
     ->clientAuthentication(new PrivateKeyJwt(KeyReference::file('/keys/client.json')))
     ->enable(Dpop::create());

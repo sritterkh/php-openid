@@ -2,6 +2,20 @@
 
 How the client learns about the provider, and how it can register itself.
 
+??? info "Variables in the examples"
+    The examples are complete except for these objects, which you create once:
+
+    | Variable | What it is |
+    |---|---|
+    | `$rp` | the `RelyingParty`, set up as in [getting started](../getting-started.md#1-the-relying-party-bootstrapphp) |
+    | `$builder` | `RelyingPartyConfiguration::builder('website')` (or `ClientConfiguration::builder()`) before `->build()` |
+    | `$environment` | the `Environment` with the PSR services, see [installation](../installation.md#the-environment) |
+    | `$psr7ServerRequest` | the incoming request as PSR-7, see [installation](../installation.md#the-incoming-request) |
+    | `$transactionStore` | where pending logins are kept, e.g. `new ArrayTransactionStore($_SESSION)` |
+    | `$requestFactory`, `$responseFactory` | PSR-17 factories, e.g. `new Psr17Factory()` of nyholm/psr7 |
+    | `$result` | the `AuthenticationResult` returned by `$rp->handleCallback()` |
+    | `$tokens` | a `TokenSet`, e.g. `$result->tokens` |
+
 ## Provider metadata and keys { #discovery }
 
 <!-- feature: discovery -->
@@ -53,6 +67,9 @@ redirect URIs, grant types, client authentication, public keys and post-logout r
 as `client_name` or `backchannel_logout_uri` goes into the third argument.
 
 ```php
+use Sritterkh\OAuth\Registration\ClientRegistration;
+use Sritterkh\OpenIdConnect\Registration\RegistrationMetadata;
+
 $metadata = RegistrationMetadata::fromConfiguration($configuration, $rp->publicJwks(), ['client_name' => 'Website']);
 $registered = ClientRegistration::forIssuer('https://id.example.com', $environment)->register($metadata, $initialAccessToken);
 // $registered->clientId, $registered->clientSecret

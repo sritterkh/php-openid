@@ -3,6 +3,20 @@
 Whoever obtains a bearer token can use it. Sender-constrained tokens are bound to a key or certificate of the client,
 so a stolen token is useless without it.
 
+??? info "Variables in the examples"
+    The examples are complete except for these objects, which you create once:
+
+    | Variable | What it is |
+    |---|---|
+    | `$rp` | the `RelyingParty`, set up as in [getting started](../getting-started.md#1-the-relying-party-bootstrapphp) |
+    | `$builder` | `RelyingPartyConfiguration::builder('website')` (or `ClientConfiguration::builder()`) before `->build()` |
+    | `$environment` | the `Environment` with the PSR services, see [installation](../installation.md#the-environment) |
+    | `$psr7ServerRequest` | the incoming request as PSR-7, see [installation](../installation.md#the-incoming-request) |
+    | `$transactionStore` | where pending logins are kept, e.g. `new ArrayTransactionStore($_SESSION)` |
+    | `$requestFactory`, `$responseFactory` | PSR-17 factories, e.g. `new Psr17Factory()` of nyholm/psr7 |
+    | `$result` | the `AuthenticationResult` returned by `$rp->handleCallback()` |
+    | `$tokens` | a `TokenSet`, e.g. `$result->tokens` |
+
 ## DPoP { #dpop }
 
 <!-- feature: dpop -->
@@ -11,6 +25,7 @@ The client proves possession of a key pair with a signed proof in every token re
 server. The provider binds the tokens to the public key.
 
 ```php
+use Sritterkh\OAuth\Credential\KeyReference;
 use Sritterkh\OAuth\Dpop\Dpop;
 
 $builder->enable(Dpop::create());                                      // new key pair per authorization
@@ -53,6 +68,8 @@ With the library, pass an HTTP client configured with the certificate:
 
 ```php
 use Sritterkh\OAuth\Mtls\Mtls;
+use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Component\HttpClient\Psr18Client;
 
 $builder->enable(Mtls::withClient(new Psr18Client(HttpClient::create([
     'local_cert' => '/etc/oauth/client.crt',

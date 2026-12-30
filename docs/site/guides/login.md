@@ -12,16 +12,32 @@ does with the library. The framework only has to route the requests and keep the
 | Initiate login | GET/POST | optional: third-party initiated login (`initiate_login_uri`) |
 | Back-/front-channel logout | POST/GET | optional: the provider ends local sessions |
 
+??? info "Variables in the examples"
+    The examples are complete except for these objects, which you create once:
+
+    | Variable | What it is |
+    |---|---|
+    | `$rp` | the `RelyingParty`, set up as in [getting started](../getting-started.md#1-the-relying-party-bootstrapphp) |
+    | `$builder` | `RelyingPartyConfiguration::builder('website')` (or `ClientConfiguration::builder()`) before `->build()` |
+    | `$environment` | the `Environment` with the PSR services, see [installation](../installation.md#the-environment) |
+    | `$psr7ServerRequest` | the incoming request as PSR-7, see [installation](../installation.md#the-incoming-request) |
+    | `$transactionStore` | where pending logins are kept, e.g. `new ArrayTransactionStore($_SESSION)` |
+    | `$requestFactory`, `$responseFactory` | PSR-17 factories, e.g. `new Psr17Factory()` of nyholm/psr7 |
+    | `$result` | the `AuthenticationResult` returned by `$rp->handleCallback()` |
+    | `$tokens` | a `TokenSet`, e.g. `$result->tokens` |
+
 ## The relying party
 
 Create one `RelyingParty` per provider, usually as a service of your container:
 
 ```php
+use Sritterkh\OpenIdConnect\RelyingParty;
+
 $rp = RelyingParty::create($configuration, $environment);
 ```
 
 The [configuration](configuration.md) comes from a builder or an array. The `Environment` holds the PSR services (HTTP
-client, factories, cache, clock, logger), see [getting started](../getting-started.md#1-the-environment).
+client, factories, cache, clock, logger), see [installation](../installation.md#the-environment).
 Discovery runs on first use, and the result is cached.
 
 ## Login route

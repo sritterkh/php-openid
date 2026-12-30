@@ -1,7 +1,7 @@
 # Documentation site (GitHub Pages). The sources are assembled by docs/build.py from docs/site and the README files of
 # the packages and examples: python3 docs/build.py && mkdocs serve
 site_name: php-openid
-site_description: Standards-compliant OAuth 2.x and OpenID Connect for PHP — secure by default, framework-agnostic, profile-driven.
+site_description: The complete OAuth 2.x and OpenID Connect implementation for PHP, secure by default and tested against the OpenID Foundation conformance suite.
 site_author: Steffen Ritter
 site_url: https://sritterkh.github.io/php-openid/
 repo_url: https://github.com/sritterkh/php-openid
@@ -61,6 +61,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Installation: installation.md
   - Getting started: getting-started.md
   - Guides:
       - Login in your application: guides/login.md

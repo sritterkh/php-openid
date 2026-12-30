@@ -3,6 +3,20 @@
 How users sign in: the authorization code flow and the options of the authentication request. The guide
 [login in your application](../guides/login.md) shows the routes around it.
 
+??? info "Variables in the examples"
+    The examples are complete except for these objects, which you create once:
+
+    | Variable | What it is |
+    |---|---|
+    | `$rp` | the `RelyingParty`, set up as in [getting started](../getting-started.md#1-the-relying-party-bootstrapphp) |
+    | `$builder` | `RelyingPartyConfiguration::builder('website')` (or `ClientConfiguration::builder()`) before `->build()` |
+    | `$environment` | the `Environment` with the PSR services, see [installation](../installation.md#the-environment) |
+    | `$psr7ServerRequest` | the incoming request as PSR-7, see [installation](../installation.md#the-incoming-request) |
+    | `$transactionStore` | where pending logins are kept, e.g. `new ArrayTransactionStore($_SESSION)` |
+    | `$requestFactory`, `$responseFactory` | PSR-17 factories, e.g. `new Psr17Factory()` of nyholm/psr7 |
+    | `$result` | the `AuthenticationResult` returned by `$rp->handleCallback()` |
+    | `$tokens` | a `TokenSet`, e.g. `$result->tokens` |
+
 ## Authorization code flow with PKCE { #authorization-code }
 
 <!-- feature: authorization-code -->
@@ -34,6 +48,8 @@ With `form_post`, the provider returns the authorization response in an auto-sub
 string, so code and state don't end up in the browser history or in logs. `handleCallback()` reads both.
 
 ```php
+use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
+
 $rp->authorize(new AuthenticationRequest()->withParameter('response_mode', 'form_post'));
 ```
 
@@ -51,6 +67,8 @@ Sends the user to the registration page of the provider instead of the login pag
 provider doesn't list `create` in `prompt_values_supported`.
 
 ```php
+use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
+
 $rp->authorize(new AuthenticationRequest()->forRegistration());
 ```
 
@@ -95,6 +113,7 @@ A resource server can answer a request with `insufficient_user_authentication` a
 
 ```php
 use Sritterkh\OAuth\Bearer\BearerError;
+use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
 
 $challenge = BearerError::fromResponse($apiResponse);
 if ($challenge?->isInsufficientUserAuthentication()) {
@@ -110,6 +129,7 @@ Requests single claims for the ID token or the UserInfo response, optionally as 
 
 ```php
 use Sritterkh\OpenIdConnect\Claims\ClaimsRequest;
+use Sritterkh\OpenIdConnect\Request\AuthenticationRequest;
 
 $rp->authorize(new AuthenticationRequest()->withClaims(ClaimsRequest::create()
     ->withIdTokenClaim('email', essential: true)
@@ -162,6 +182,8 @@ For OAuth 2.x authorization servers that aren't OpenID Providers, `OAuthClient` 
 JAR and DPoP, but without ID token and claims.
 
 ```php
+use Sritterkh\OAuth\Client\OAuthClient;
+
 $client = OAuthClient::create($clientConfiguration, $environment);
 $redirect = $client->authorizationCode()->start();
 $result = $client->authorizationCode()->complete($psr7ServerRequest, $transactionStore);
