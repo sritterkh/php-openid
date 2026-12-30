@@ -1,0 +1,643 @@
+# The features of the libraries and the integrations: specifications, evidence and support per integration.
+# docs/build.py renders the matrix of docs/site/features/index.md and the header of every feature on the feature pages
+# (the placeholder "<!-- feature: <id> -->"). Keep it in step with the code: a feature listed here must be tested.
+#
+# support per integration: [level, link, note]
+#   level: yes (built in, or a field in the admin interface) | config (works through the provider configuration in the
+#          array schema) | partial (see note) | no
+#   link:  "#anchor" on the page of the integration, or an absolute URL
+
+integrations:
+  typo3: { title: TYPO3, page: examples/typo3.md }
+  wordpress: { title: WordPress, page: examples/wordpress.md }
+  symfony: { title: Symfony, page: examples/symfony.md }
+  contao: { title: Contao, page: examples/contao.md }
+  laravel: { title: Laravel, page: examples/laravel.md }
+
+# Abbreviations of the specification URLs; "rfc6749" stands for https://www.rfc-editor.org/rfc/rfc6749.html.
+specifications:
+  core: { title: OpenID Connect Core 1.0, url: https://openid.net/specs/openid-connect-core-1_0.html }
+  discovery: { title: OpenID Connect Discovery 1.0, url: https://openid.net/specs/openid-connect-discovery-1_0.html }
+  registration: { title: OpenID Connect Dynamic Client Registration 1.0, url: https://openid.net/specs/openid-connect-registration-1_0.html }
+  rpinitiated: { title: OpenID Connect RP-Initiated Logout 1.0, url: https://openid.net/specs/openid-connect-rpinitiated-1_0.html }
+  backchannel: { title: OpenID Connect Back-Channel Logout 1.0, url: https://openid.net/specs/openid-connect-backchannel-1_0.html }
+  frontchannel: { title: OpenID Connect Front-Channel Logout 1.0, url: https://openid.net/specs/openid-connect-frontchannel-1_0.html }
+  session: { title: OpenID Connect Session Management 1.0, url: https://openid.net/specs/openid-connect-session-1_0.html }
+  formpost: { title: OAuth 2.0 Form Post Response Mode, url: https://openid.net/specs/oauth-v2-form-post-response-mode-1_0.html }
+  responsetypes: { title: OAuth 2.0 Multiple Response Type Encoding Practices, url: https://openid.net/specs/oauth-v2-multiple-response-types-1_0.html }
+  create: { title: Initiating User Registration via OpenID Connect 1.0, url: https://openid.net/specs/openid-connect-prompt-create-1_0.html }
+  eap: { title: OpenID Connect Extended Authentication Profile (EAP) ACR Values 1.0, url: https://openid.net/specs/openid-connect-eap-acr-values-1_0.html }
+  fapi2: { title: FAPI 2.0 Security Profile, url: https://openid.net/specs/fapi-security-profile-2_0-final.html }
+  oauth21: { title: The OAuth 2.1 Authorization Framework (draft), url: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1 }
+
+conformance_plans:
+  basic: Basic RP certification
+  form-post-basic: Form Post Basic RP certification
+  config: Config RP certification
+  dynamic: Comprehensive RP test plan with dynamic registration
+  dynamic-certification: Dynamic RP certification
+  fapi2: FAPI 2.0 Security Profile (final), relying party
+  third-party-initiated-login: Third-party initiated login
+  refresh-token: Refresh token
+  rp-initiated-logout: RP-initiated logout
+  back-channel-logout: Back-channel logout
+  front-channel-logout: Front-channel logout
+
+# Every module of the suite the relying party passes, with what it checks; the plans run it in are listed in the
+# results of conformance/README.md. "result" is set where the module does not end with PASSED.
+conformance_modules:
+  oidcc-client-test: { plans: [basic, form-post-basic, dynamic], checks: a complete login with the authorization code flow }
+  oidcc-client-test-client-secret-basic: { plans: [basic, form-post-basic, dynamic], checks: client authentication with client_secret_basic }
+  oidcc-client-test-nonce-invalid: { plans: [basic, form-post-basic, dynamic], checks: an ID token with a wrong nonce is rejected }
+  oidcc-client-test-invalid-iss: { plans: [basic, form-post-basic, dynamic], checks: an ID token with a wrong issuer is rejected }
+  oidcc-client-test-invalid-aud: { plans: [basic, form-post-basic, dynamic], checks: an ID token for another audience is rejected }
+  oidcc-client-test-missing-aud: { plans: [dynamic], checks: an ID token without audience is rejected }
+  oidcc-client-test-missing-sub: { plans: [basic, form-post-basic, dynamic], checks: an ID token without subject is rejected }
+  oidcc-client-test-missing-iat: { plans: [basic, form-post-basic, dynamic], checks: an ID token without issue time is rejected }
+  oidcc-client-test-idtoken-sig-rs256: { plans: [basic, form-post-basic, dynamic], checks: an ID token signed with RS256 is accepted }
+  oidcc-client-test-idtoken-sig-none: { plans: [basic, form-post-basic, config, dynamic, dynamic-certification], checks: an unsigned ID token (alg none), result: "SKIPPED: unsigned ID tokens are always rejected" }
+  oidcc-client-test-invalid-sig-rs256: { plans: [basic, form-post-basic, dynamic], checks: an ID token with a forged RS256 signature is rejected }
+  oidcc-client-test-invalid-sig-hs256: { plans: [dynamic], checks: an ID token with a forged HS256 signature is rejected }
+  oidcc-client-test-invalid-sig-es256: { plans: [dynamic], checks: an ID token with a forged ES256 signature is rejected }
+  oidcc-client-test-kid-absent-single-jwks: { plans: [basic, form-post-basic, dynamic], checks: an ID token without kid is verified with the only key of the provider }
+  oidcc-client-test-kid-absent-multiple-jwks: { plans: [basic, form-post-basic, dynamic], checks: an ID token without kid is verified when the provider has several keys }
+  oidcc-client-test-userinfo-invalid-sub: { plans: [basic, form-post-basic, dynamic], checks: a UserInfo response for another subject is rejected }
+  oidcc-client-test-scope-userinfo-claims: { plans: [basic, form-post-basic, dynamic], checks: the claims of the requested scopes are read from UserInfo }
+  oidcc-client-test-userinfo-bearer-header: { plans: [dynamic], checks: the access token is sent to UserInfo in the Authorization header }
+  oidcc-client-test-userinfo-bearer-body: { plans: [dynamic], checks: the access token in the form body, result: "INTERRUPTED: only the Authorization header is used (RFC 6750, section 2.1)" }
+  oidcc-client-test-userinfo-signed: { plans: [dynamic, dynamic-certification], checks: a signed UserInfo response is verified }
+  oidcc-client-test-aggregated-claims: { plans: [dynamic], checks: aggregated claims of an external claims provider are verified and resolved }
+  oidcc-client-test-distributed-claims: { plans: [dynamic], checks: distributed claims are fetched from an external claims provider }
+  oidcc-client-test-discovery-openid-config: { plans: [config, dynamic, dynamic-certification], checks: the provider configuration is discovered }
+  oidcc-client-test-discovery-jwks-uri-keys: { plans: [config, dynamic, dynamic-certification], checks: the keys are loaded from jwks_uri }
+  oidcc-client-test-discovery-issuer-mismatch: { plans: [config, dynamic, dynamic-certification], checks: a configuration naming another issuer is rejected }
+  oidcc-client-test-signing-key-rotation: { plans: [config, dynamic, dynamic-certification], checks: new signing keys of the provider are loaded }
+  oidcc-client-test-signing-key-rotation-just-before-signing: { plans: [config, dynamic, dynamic-certification], checks: a key rotated right before signing is loaded }
+  oidcc-client-test-discovery-webfinger-acct: { plans: [dynamic, dynamic-certification], checks: issuer discovery with WebFinger for an acct URI }
+  oidcc-client-test-discovery-webfinger-url: { plans: [dynamic, dynamic-certification], checks: issuer discovery with WebFinger for a URL }
+  oidcc-client-test-dynamic-registration: { plans: [dynamic, dynamic-certification], checks: the client registers itself dynamically }
+  oidcc-client-test-request-uri-signed-rs256: { plans: [dynamic-certification], checks: a request object signed with RS256 is passed by reference }
+  oidcc-client-test-request-uri-signed-none: { plans: [dynamic-certification], checks: an unsigned request object is passed by reference }
+  oidcc-client-test-refresh-token: { plans: [refresh-token], checks: tokens are refreshed }
+  oidcc-client-test-refresh-token-invalid-issuer: { plans: [refresh-token], checks: a refreshed ID token with another issuer is rejected }
+  oidcc-client-test-refresh-token-invalid-sub: { plans: [refresh-token], checks: a refreshed ID token for another subject is rejected }
+  oidcc-client-test-3rd-party-init-login: { plans: [third-party-initiated-login], checks: a login initiated by the provider }
+  oidcc-client-test-rp-init-logout: { plans: [rp-initiated-logout], checks: the logout at the provider and the return with the same state }
+  oidcc-client-test-rp-init-logout-other-state: { plans: [rp-initiated-logout], checks: a return from logout with another state is rejected }
+  oidcc-client-test-rp-init-logout-no-state: { plans: [rp-initiated-logout], checks: a return from logout without state is rejected }
+  oidcc-client-test-rp-backchannel-rpinitlogout: { plans: [back-channel-logout], checks: a valid logout token ends the session }
+  oidcc-client-test-rp-backchannel-rpinitlogout-alg-none: { plans: [back-channel-logout], checks: an unsigned logout token is rejected }
+  oidcc-client-test-rp-backchannel-rpinitlogout-no-event: { plans: [back-channel-logout], checks: a logout token without the logout event is rejected }
+  oidcc-client-test-rp-backchannel-rpinitlogout-with-nonce: { plans: [back-channel-logout], checks: a logout token with a nonce is rejected }
+  oidcc-client-test-rp-backchannel-rpinitlogout-wrong-alg: { plans: [back-channel-logout], checks: a logout token with an unexpected algorithm is rejected }
+  oidcc-client-test-rp-backchannel-rpinitlogout-wrong-aud: { plans: [back-channel-logout], checks: a logout token for another audience is rejected }
+  oidcc-client-test-rp-backchannel-rpinitlogout-wrong-event: { plans: [back-channel-logout], checks: a logout token with another event is rejected }
+  oidcc-client-test-rp-backchannel-rpinitlogout-wrong-iss: { plans: [back-channel-logout], checks: a logout token of another issuer is rejected }
+  oidcc-client-test-rp-frontchannel-rpinitlogout: { plans: [front-channel-logout], checks: the front-channel logout page ends the session, result: "REVIEW: the suite cannot look into the iframe and asks for a screenshot" }
+  fapi2-security-profile-final-client-test-happy-path: { plans: [fapi2], checks: "a complete FAPI 2.0 login: PAR, private_key_jwt, DPoP and a call to the protected resource" }
+  fapi2-security-profile-final-client-test-happy-path-no-dpop-nonce: { plans: [fapi2], checks: DPoP without nonces of the server }
+  fapi2-security-profile-final-client-test-happy-path-no-mtls-endpoint-aliases: { plans: [fapi2], checks: a server without mTLS endpoint aliases }
+  fapi2-security-profile-final-client-test-discovery-issuer-mismatch: { plans: [fapi2], checks: metadata naming another issuer is rejected }
+  fapi2-security-profile-final-client-test-invalid-iss: { plans: [fapi2], checks: an ID token with a wrong issuer is rejected }
+  fapi2-security-profile-final-client-test-invalid-aud: { plans: [fapi2], checks: an ID token for another audience is rejected }
+  fapi2-security-profile-final-client-test-invalid-secondary-aud: { plans: [fapi2], checks: an ID token with an additional untrusted audience is rejected }
+  fapi2-security-profile-final-client-test-valid-aud-as-array: { plans: [fapi2], checks: an audience given as array is accepted }
+  fapi2-security-profile-final-client-test-invalid-null-alg: { plans: [fapi2], checks: an ID token with alg none is rejected }
+  fapi2-security-profile-final-client-test-invalid-alternate-alg: { plans: [fapi2], checks: an ID token with an algorithm FAPI 2.0 does not allow is rejected }
+  fapi2-security-profile-final-client-test-invalid-expired-exp: { plans: [fapi2], checks: an expired ID token is rejected }
+  fapi2-security-profile-final-client-test-invalid-missing-exp: { plans: [fapi2], checks: an ID token without expiry is rejected }
+  fapi2-security-profile-final-client-test-invalid-missing-aud: { plans: [fapi2], checks: an ID token without audience is rejected }
+  fapi2-security-profile-final-client-test-invalid-missing-iss: { plans: [fapi2], checks: an ID token without issuer is rejected }
+  fapi2-security-profile-final-client-test-invalid-nonce: { plans: [fapi2], checks: an ID token with a wrong nonce is rejected }
+  fapi2-security-profile-final-client-test-invalid-missing-nonce: { plans: [fapi2], checks: an ID token without nonce is rejected }
+  fapi2-security-profile-final-client-test-invalid-authorization-response-iss: { plans: [fapi2], checks: an authorization response with a wrong iss is rejected (RFC 9207) }
+  fapi2-security-profile-final-client-test-remove-authorization-response-iss: { plans: [fapi2], checks: an authorization response without iss is rejected (RFC 9207) }
+  fapi2-security-profile-final-client-test-ensure-authorization-response-with-invalid-state-fails: { plans: [fapi2], checks: an authorization response with a wrong state is rejected }
+  fapi2-security-profile-final-client-test-ensure-authorization-response-with-invalid-missing-state-fails: { plans: [fapi2], checks: an authorization response without state is rejected }
+  fapi2-security-profile-final-client-test-token-endpoint-response-without-expires_in: { plans: [fapi2], checks: a token response without expires_in is accepted }
+  fapi2-security-profile-final-client-test-token-type-case-insensitivity: { plans: [fapi2], checks: the token type is compared case-insensitively }
+  fapi2-security-profile-final-client-test-rs-dpop-auth-scheme-case-insensitivity: { plans: [fapi2], checks: the DPoP authentication scheme of the resource server is compared case-insensitively }
+
+# The features, in the order of the overview. "page" is the feature page under features/, "library" the package
+# and the anchor of its reference; "tests" are paths below packages/.
+groups:
+  - title: Login
+    page: login.md
+    features:
+      - id: authorization-code
+        title: Authorization code flow with PKCE
+        specs: [[core, CodeFlowAuth, "Core, section 3.1"], [rfc6749, section-4.1, "RFC 6749, section 4.1"], [rfc7636, section-4, "RFC 7636, section 4"], [rfc9700, section-2.1, "RFC 9700, section 2.1"]]
+        library: [openid-connect, quick-start]
+        conformance: [oidcc-client-test, oidcc-client-test-nonce-invalid, fapi2-security-profile-final-client-test-ensure-authorization-response-with-invalid-state-fails, fapi2-security-profile-final-client-test-ensure-authorization-response-with-invalid-missing-state-fails]
+        tests: [oauth-client/tests/Grant/AuthorizationCodeFlowTest.php, oauth-client/tests/Grant/TransactionTest.php, openid-connect/tests/EndToEndTest.php]
+        support:
+          typo3: [yes, "#frontend-login"]
+          wordpress: [yes, "#login"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#routes"]
+      - id: form-post
+        title: Response mode form_post
+        specs: [[formpost, FormPostResponseMode, "Form Post Response Mode, section 2"], [responsetypes, ResponseModes, "Multiple Response Types, section 2.1"]]
+        library: [openid-connect, authentication-requests]
+        conformance: [oidcc-client-test]
+        conformance_plans: [form-post-basic]
+        tests: [oauth-client/tests/Grant/AuthorizationCodeFlowTest.php]
+        support:
+          typo3: [no, "", "callbacks read the state from the query"]
+          wordpress: [no, "", "the transaction cookie is SameSite=Lax"]
+          symfony: [yes, "#protocol-options", "callback accepts cross-site POSTs"]
+          contao: [yes, "#protocol-options", "callback accepts cross-site POSTs"]
+          laravel: [yes, "#routes", "callback accepts cross-site POSTs"]
+      - id: registration
+        title: Sign-up at the provider (prompt=create)
+        specs: [[create, section-4.1, "Prompt Create, section 4.1"], [create, section-4.2, "section 4.2"]]
+        library: [openid-connect, authentication-requests]
+        tests: [openid-connect/tests/Request/RequestTest.php, openid-connect/tests/RelyingPartyTest.php]
+        support:
+          typo3: [yes, "#frontend-login", "frontend: ?register=1"]
+          wordpress: [yes, "#protocol-options", "?register=1"]
+          symfony: [yes, "#protocol-options", "?register=1"]
+          contao: [yes, "#protocol-options", "?register=1"]
+          laravel: [yes, "#routes", "?register=1"]
+      - id: authentication-requirements
+        title: Authentication age and strength (max_age, acr_values, EAP)
+        specs: [[core, AuthRequest, "Core, section 3.1.2.1"], [core, IDTokenValidation, "section 3.1.3.7"], [eap, section-2, "EAP ACR Values, section 2"]]
+        library: [openid-connect, authentication-requests]
+        tests: [openid-connect/tests/IdToken/IdTokenValidatorTest.php, openid-connect/tests/Request/RequestTest.php]
+        support:
+          typo3: [yes, "#step-up-for-sensitive-actions", "step-up per action, required acr for the backend"]
+          wordpress: [partial, "#protocol-options", "default_max_age only"]
+          symfony: [partial, "#protocol-options", "default_max_age only"]
+          contao: [partial, "#protocol-options", "default_max_age only"]
+          laravel: [partial, "#protocol-options", "default_max_age only"]
+      - id: step-up
+        title: Step-up on request of a resource server
+        specs: [[rfc9470, section-3, "RFC 9470, section 3"], [rfc9470, section-4, "section 4"]]
+        library: [oauth-client, further-grants]
+        tests: [oauth-client/tests/Bearer/WwwAuthenticateTest.php, openid-connect/tests/Request/RequestTest.php]
+        support: {}
+      - id: claims-parameter
+        title: Individual claims with the claims parameter
+        specs: [[core, ClaimsParameter, "Core, section 5.5"], [core, acrSemantics, "section 5.5.1.1"]]
+        library: [openid-connect, authentication-requests]
+        tests: [openid-connect/tests/Request/RequestTest.php]
+        support: {}
+      - id: third-party-login
+        title: Login initiated by the provider
+        specs: [[core, ThirdPartyInitiatedLogin, "Core, section 4"]]
+        library: [openid-connect, third-party-initiated-login-and-webfinger]
+        conformance: [oidcc-client-test-3rd-party-init-login]
+        tests: [openid-connect/tests/Login/LoginInitiationTest.php]
+        support:
+          typo3: [partial, "#frontend-login", "frontend only"]
+          wordpress: [yes, "#providers-as-code"]
+          symfony: [yes, "#protocol-options"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#routes"]
+      - id: refresh
+        title: Refresh tokens
+        specs: [[rfc6749, section-6, "RFC 6749, section 6"], [core, RefreshTokens, "Core, section 12"], [core, OfflineAccess, "section 11"]]
+        library: [openid-connect, quick-start]
+        conformance: [oidcc-client-test-refresh-token, oidcc-client-test-refresh-token-invalid-issuer, oidcc-client-test-refresh-token-invalid-sub]
+        tests: [oauth-client/tests/Grant/RefreshTokenGrantTest.php, openid-connect/tests/RelyingPartyTest.php]
+        support: {}
+      - id: plain-oauth
+        title: Authorization without OpenID Connect
+        specs: [[rfc6749, section-4.1, "RFC 6749, section 4.1"], [rfc8414, section-3, "RFC 8414, section 3"]]
+        library: [oauth-client, quick-start]
+        tests: [oauth-client/tests/Grant/AuthorizationCodeFlowTest.php, oauth-client/tests/Client/OAuthClientTest.php]
+        support: {}
+
+  - title: Client authentication
+    page: client-authentication.md
+    features:
+      - id: client-secret
+        title: Client secret (client_secret_basic, client_secret_post)
+        specs: [[rfc6749, section-2.3.1, "RFC 6749, section 2.3.1"], [core, ClientAuthentication, "Core, section 9"]]
+        library: [oauth-client, configuration-from-arrays]
+        conformance: [oidcc-client-test-client-secret-basic]
+        tests: [oauth-client/tests/ClientAuth/ClientAuthenticationTest.php]
+        support:
+          typo3: [yes, "#providers-as-code"]
+          wordpress: [yes, "#settings"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#configuration"]
+      - id: client-secret-jwt
+        title: Signed assertion with the client secret (client_secret_jwt)
+        specs: [[rfc7523, section-2.2, "RFC 7523, section 2.2"], [core, ClientAuthentication, "Core, section 9"]]
+        library: [oauth-client, configuration-from-arrays]
+        tests: [oauth-client/tests/ClientAuth/ClientAuthenticationTest.php]
+        support:
+          typo3: [yes, "#providers-as-code"]
+          wordpress: [yes, "#settings"]
+          symfony: [config, "#protocol-options"]
+          contao: [config, "#protocol-options"]
+          laravel: [config, "#protocol-options"]
+      - id: private-key-jwt
+        title: Signed assertion with a private key (private_key_jwt)
+        specs: [[rfc7523, section-2.2, "RFC 7523, section 2.2"], [rfc7521, section-4.2, "RFC 7521, section 4.2"], [core, ClientAuthentication, "Core, section 9"]]
+        library: [oauth-client, configuration-from-arrays]
+        conformance: [fapi2-security-profile-final-client-test-happy-path]
+        tests: [oauth-client/tests/ClientAuth/ClientAuthenticationTest.php, oauth-client/tests/Credential/DefaultKeyProviderTest.php]
+        support:
+          typo3: [yes, "#backend-module", "public keys shown in the module"]
+          wordpress: [yes, "#settings", "public keys shown on the settings page"]
+          symfony: [config, "#protocol-options"]
+          contao: [config, "#protocol-options"]
+          laravel: [config, "#protocol-options"]
+      - id: tls-client-auth
+        title: Client certificate (tls_client_auth, self_signed_tls_client_auth)
+        specs: [[rfc8705, section-2.1, "RFC 8705, section 2.1"], [rfc8705, section-2.2, "section 2.2"]]
+        library: [oauth-client, mutual-tls]
+        tests: [oauth-client/tests/Mtls/MtlsTest.php]
+        support:
+          typo3: [yes, "#protocol-options"]
+          wordpress: [yes, "#providers-as-code"]
+          symfony: [yes, "#protocol-options"]
+          contao: [yes, "#protocol-options"]
+          laravel: [yes, "#protocol-options"]
+      - id: public-client
+        title: Public clients (none)
+        specs: [[rfc6749, section-2.1, "RFC 6749, section 2.1"], [rfc7636, section-1, "RFC 7636, section 1"]]
+        library: [oauth-client, configuration-from-arrays]
+        tests: [oauth-client/tests/Client/ArrayConfigurationLoaderTest.php]
+        support:
+          typo3: [yes, "#protocol-options"]
+          wordpress: [yes, "#settings"]
+          symfony: [config, "#protocol-options"]
+          contao: [config, "#protocol-options"]
+          laravel: [config, "#protocol-options"]
+      - id: negotiation
+        title: Negotiation of the strongest method
+        specs: [[rfc8414, section-2, "RFC 8414, section 2"], [rfc9700, section-2.5, "RFC 9700, section 2.5"]]
+        library: [oauth-client, negotiation-and-security-assessment]
+        tests: [oauth-client/tests/Security/SecurityNegotiatorTest.php]
+        support:
+          typo3: [yes, "#protocol-options", "method auto"]
+          wordpress: [yes, "#settings", "method Automatic"]
+          symfony: [yes, "#configuration", "method auto"]
+          contao: [yes, "#configuration", "method auto"]
+          laravel: [yes, "#configuration", "method auto"]
+
+  - title: Protection of the authorization request
+    page: request-protection.md
+    features:
+      - id: par
+        title: Pushed authorization requests (PAR)
+        specs: [[rfc9126, section-2, "RFC 9126, section 2"], [rfc9126, section-4, "section 4"]]
+        library: [oauth-client, security-profiles]
+        conformance: [fapi2-security-profile-final-client-test-happy-path]
+        tests: [oauth-client/tests/Grant/PushedAuthorizationRequestTest.php]
+        support:
+          typo3: [yes, "#protocol-options"]
+          wordpress: [yes, "#providers-as-code"]
+          symfony: [yes, "#protocol-options"]
+          contao: [yes, "#protocol-options"]
+          laravel: [yes, "#protocol-options"]
+      - id: jar
+        title: Signed request objects (JAR), by value and by reference
+        specs: [[rfc9101, section-5.1, "RFC 9101, section 5.1"], [rfc9101, section-5.2, "section 5.2"], [rfc9126, section-3, "RFC 9126, section 3"], [core, JWTRequests, "Core, section 6"]]
+        library: [oauth-client, jwt-secured-authorization-requests-jar]
+        conformance: [oidcc-client-test-request-uri-signed-rs256, oidcc-client-test-request-uri-signed-none]
+        tests: [oauth-client/tests/Jar/JarTest.php]
+        support:
+          typo3: [yes, "#protocol-options"]
+          wordpress: [yes, "#providers-as-code"]
+          symfony: [yes, "#protocol-options"]
+          contao: [yes, "#protocol-options"]
+          laravel: [yes, "#protocol-options"]
+      - id: issuer-identification
+        title: Issuer identification in the authorization response
+        specs: [[rfc9207, section-2.4, "RFC 9207, section 2.4"], [rfc9700, section-4.4, "RFC 9700, section 4.4"]]
+        library: [oauth-client, security-profiles]
+        conformance: [fapi2-security-profile-final-client-test-invalid-authorization-response-iss, fapi2-security-profile-final-client-test-remove-authorization-response-iss]
+        tests: [oauth-client/tests/Grant/AuthorizationCodeFlowTest.php]
+        support:
+          typo3: [yes, "#protocol-options"]
+          wordpress: [yes, "#protocol-options"]
+          symfony: [yes, "#protocol-options"]
+          contao: [yes, "#protocol-options"]
+          laravel: [yes, "#protocol-options"]
+
+  - title: Sender-constrained tokens
+    page: sender-constrained-tokens.md
+    features:
+      - id: dpop
+        title: DPoP
+        specs: [[rfc9449, section-5, "RFC 9449, section 5"], [rfc9449, section-7, "section 7"], [rfc9449, section-8, "section 8"], [rfc9449, section-10, "section 10"]]
+        library: [oauth-client, sender-constrained-tokens-with-dpop]
+        conformance: [fapi2-security-profile-final-client-test-happy-path, fapi2-security-profile-final-client-test-happy-path-no-dpop-nonce, fapi2-security-profile-final-client-test-rs-dpop-auth-scheme-case-insensitivity]
+        tests: [oauth-client/tests/Dpop/DpopTest.php]
+        support:
+          typo3: [yes, "#protocol-options"]
+          wordpress: [yes, "#providers-as-code"]
+          symfony: [config, "#protocol-options"]
+          contao: [config, "#protocol-options"]
+          laravel: [config, "#protocol-options"]
+      - id: mtls-bound-tokens
+        title: Certificate-bound tokens (mutual TLS)
+        specs: [[rfc8705, section-3, "RFC 8705, section 3"], [rfc8705, section-5, "section 5"]]
+        library: [oauth-client, mutual-tls]
+        conformance: [fapi2-security-profile-final-client-test-happy-path-no-mtls-endpoint-aliases]
+        tests: [oauth-client/tests/Mtls/MtlsTest.php]
+        support:
+          typo3: [yes, "#protocol-options"]
+          wordpress: [yes, "#providers-as-code"]
+          symfony: [yes, "#protocol-options"]
+          contao: [yes, "#protocol-options"]
+          laravel: [yes, "#protocol-options"]
+
+  - title: ID tokens and claims
+    page: claims.md
+    features:
+      - id: id-token-validation
+        title: ID token validation
+        specs: [[core, IDTokenValidation, "Core, section 3.1.3.7"], [core, RotateSigKeys, "section 10.1.1"], [rfc8725, section-3, "RFC 8725, section 3"]]
+        library: [openid-connect, id-token-validation]
+        conformance: [oidcc-client-test-invalid-iss, oidcc-client-test-invalid-aud, oidcc-client-test-missing-aud, oidcc-client-test-missing-sub, oidcc-client-test-missing-iat, oidcc-client-test-nonce-invalid, oidcc-client-test-idtoken-sig-rs256, oidcc-client-test-idtoken-sig-none, oidcc-client-test-invalid-sig-rs256, oidcc-client-test-invalid-sig-hs256, oidcc-client-test-invalid-sig-es256, oidcc-client-test-kid-absent-single-jwks, oidcc-client-test-kid-absent-multiple-jwks, fapi2-security-profile-final-client-test-invalid-secondary-aud, fapi2-security-profile-final-client-test-valid-aud-as-array, fapi2-security-profile-final-client-test-invalid-null-alg, fapi2-security-profile-final-client-test-invalid-alternate-alg, fapi2-security-profile-final-client-test-invalid-expired-exp, fapi2-security-profile-final-client-test-invalid-missing-exp, fapi2-security-profile-final-client-test-invalid-missing-iss, fapi2-security-profile-final-client-test-invalid-missing-nonce]
+        tests: [openid-connect/tests/IdToken/IdTokenValidatorTest.php]
+        support:
+          typo3: [yes, "#frontend-login"]
+          wordpress: [yes, "#login"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#configuration"]
+      - id: encrypted-id-token
+        title: Encrypted ID tokens
+        specs: [[core, Encryption, "Core, section 10.2"], [core, SigningOrder, "section 16.14"]]
+        library: [openid-connect, configuration-from-arrays]
+        tests: [openid-connect/tests/IdToken/IdTokenValidatorTest.php]
+        support:
+          typo3: [config, "#protocol-options"]
+          wordpress: [config, "#protocol-options"]
+          symfony: [config, "#protocol-options"]
+          contao: [config, "#protocol-options"]
+          laravel: [config, "#protocol-options"]
+      - id: userinfo
+        title: UserInfo, also signed or encrypted
+        specs: [[core, UserInfo, "Core, section 5.3"], [core, UserInfoResponseValidation, "section 5.3.4"], [core, ScopeClaims, "section 5.4"]]
+        library: [openid-connect, userinfo-and-claims]
+        conformance: [oidcc-client-test-scope-userinfo-claims, oidcc-client-test-userinfo-invalid-sub, oidcc-client-test-userinfo-bearer-header, oidcc-client-test-userinfo-signed]
+        tests: [openid-connect/tests/UserInfo/UserInfoClientTest.php]
+        support:
+          typo3: [yes, "#protocol-options", "encrypted: provider configuration"]
+          wordpress: [yes, "#protocol-options", "encrypted: provider configuration"]
+          symfony: [yes, "#protocol-options", "encrypted: provider configuration"]
+          contao: [yes, "#protocol-options", "encrypted: provider configuration"]
+          laravel: [yes, "#protocol-options", "encrypted: provider configuration"]
+      - id: aggregated-claims
+        title: Aggregated and distributed claims
+        specs: [[core, AggregatedDistributedClaims, "Core, section 5.6.2"]]
+        library: [openid-connect, userinfo-and-claims]
+        conformance: [oidcc-client-test-aggregated-claims, oidcc-client-test-distributed-claims]
+        tests: [openid-connect/tests/Claims/ClaimsTest.php]
+        support: {}
+      - id: access-token-claims
+        title: Claims of JWT access tokens
+        specs: [[rfc9068, section-2.2, "RFC 9068, section 2.2"], [rfc9068, section-4, "section 4"]]
+        library: [openid-connect, userinfo-and-claims]
+        tests: [openid-connect/tests/AccessToken/JwtAccessTokenReaderTest.php, integration-kit/tests/Claims/ClaimSetTest.php]
+        support:
+          typo3: [yes, "#users"]
+          wordpress: [yes, "#users"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#claims"]
+      - id: claims-by-source
+        title: Claims by source
+        specs: [[core, StandardClaims, "Core, section 5.1"], [core, UserInfoResponse, "section 5.3.2"]]
+        library: [openid-connect, userinfo-and-claims]
+        tests: [openid-connect/tests/Claims/ClaimsTest.php, integration-kit/tests/Claims/ClaimSetTest.php]
+        support:
+          typo3: [yes, "#users"]
+          wordpress: [yes, "#users"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#claims"]
+
+  - title: Tokens and APIs
+    page: tokens.md
+    features:
+      - id: bearer
+        title: Calling APIs with access tokens
+        specs: [[rfc6750, section-2.1, "RFC 6750, section 2.1"], [rfc6750, section-3, "section 3"], [rfc9449, section-7.1, "RFC 9449, section 7.1"]]
+        library: [oauth-client, quick-start]
+        tests: [oauth-client/tests/Bearer/BearerTokenUsageTest.php, oauth-client/tests/Bearer/WwwAuthenticateTest.php]
+        conformance: [oidcc-client-test-userinfo-bearer-header, fapi2-security-profile-final-client-test-token-type-case-insensitivity]
+        support: {}
+      - id: revocation
+        title: Token revocation
+        specs: [[rfc7009, section-2.1, "RFC 7009, section 2.1"]]
+        library: [oauth-client, quick-start]
+        tests: [oauth-client/tests/Revocation/TokenRevokerTest.php]
+        support: {}
+      - id: introspection
+        title: Token introspection
+        specs: [[rfc7662, section-2.1, "RFC 7662, section 2.1"], [rfc7662, section-2.2, "section 2.2"]]
+        library: [oauth-client, quick-start]
+        tests: [oauth-client/tests/Introspection/TokenIntrospectorTest.php]
+        support: {}
+
+  - title: Grants without login
+    page: grants.md
+    features:
+      - id: client-credentials
+        title: Client credentials
+        specs: [[rfc6749, section-4.4, "RFC 6749, section 4.4"]]
+        library: [oauth-client, further-grants]
+        tests: [oauth-client/tests/Grant/ClientCredentialsGrantTest.php]
+        support: {}
+      - id: device-authorization
+        title: Device authorization
+        specs: [[rfc8628, section-3, "RFC 8628, section 3"], [rfc8628, section-3.5, "section 3.5"]]
+        library: [oauth-client, further-grants]
+        tests: [oauth-client/tests/Grant/DeviceAuthorizationFlowTest.php]
+        support: {}
+      - id: token-exchange
+        title: Token exchange
+        specs: [[rfc8693, section-2.1, "RFC 8693, section 2.1"], [rfc8693, section-2.2, "section 2.2"]]
+        library: [oauth-client, further-grants]
+        tests: [oauth-client/tests/Grant/TokenExchangeGrantTest.php]
+        support: {}
+      - id: jwt-bearer
+        title: JWT bearer grant
+        specs: [[rfc7523, section-2.1, "RFC 7523, section 2.1"], [rfc7523, section-3, "section 3"]]
+        library: [oauth-client, further-grants]
+        tests: [oauth-client/tests/Grant/JwtBearerGrantTest.php]
+        support: {}
+      - id: rar
+        title: Rich authorization requests
+        specs: [[rfc9396, section-2, "RFC 9396, section 2"], [rfc9396, section-7, "section 7"]]
+        library: [oauth-client, further-grants]
+        tests: [oauth-client/tests/AuthorizationDetails/AuthorizationDetailsTest.php]
+        support: {}
+
+  - title: Discovery and registration
+    page: discovery.md
+    features:
+      - id: discovery
+        title: Provider metadata and keys
+        specs: [[discovery, ProviderConfig, "Discovery, section 4"], [discovery, ProviderConfigurationValidation, "section 4.3"], [rfc8414, section-3.3, "RFC 8414, section 3.3"]]
+        library: [oauth-client, configuration-from-arrays]
+        conformance: [oidcc-client-test-discovery-openid-config, oidcc-client-test-discovery-jwks-uri-keys, oidcc-client-test-discovery-issuer-mismatch, oidcc-client-test-signing-key-rotation, oidcc-client-test-signing-key-rotation-just-before-signing, fapi2-security-profile-final-client-test-discovery-issuer-mismatch]
+        tests: [oauth-client/tests/Metadata/DiscoveryMetadataResolverTest.php, oauth-client/tests/Metadata/AuthorizationServerMetadataTest.php, openid-connect/tests/Discovery/ProviderMetadataTest.php, oauth-client/tests/Jwks/RemoteKeySetProviderTest.php]
+        support:
+          typo3: [yes, "#backend-module"]
+          wordpress: [yes, "#settings"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#configuration"]
+      - id: webfinger
+        title: Issuer discovery with WebFinger
+        specs: [[discovery, IssuerDiscovery, "Discovery, section 2"], [rfc7033, section-4, "RFC 7033, section 4"]]
+        library: [openid-connect, third-party-initiated-login-and-webfinger]
+        conformance: [oidcc-client-test-discovery-webfinger-acct, oidcc-client-test-discovery-webfinger-url]
+        tests: [openid-connect/tests/Discovery/WebFingerTest.php]
+        support: {}
+      - id: dynamic-registration
+        title: Dynamic client registration
+        specs: [[registration, ClientRegistration, "Dynamic Registration, section 3"], [rfc7591, section-3.1, "RFC 7591, section 3.1"]]
+        library: [openid-connect, dynamic-client-registration]
+        conformance: [oidcc-client-test-dynamic-registration]
+        tests: [oauth-client/tests/Registration/ClientRegistrationTest.php, openid-connect/tests/Registration/RegistrationTest.php]
+        support: {}
+
+  - title: Logout
+    page: logout.md
+    features:
+      - id: rp-initiated-logout
+        title: RP-initiated logout
+        specs: [[rpinitiated, RPLogout, "RP-Initiated Logout, section 2"], [rpinitiated, RedirectionAfterLogout, "section 3"]]
+        library: [openid-connect, logout]
+        conformance: [oidcc-client-test-rp-init-logout, oidcc-client-test-rp-init-logout-other-state, oidcc-client-test-rp-init-logout-no-state]
+        tests: [openid-connect/tests/Logout/LogoutTest.php]
+        support:
+          typo3: [partial, "#logout", "frontend only"]
+          wordpress: [yes, "#logout"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#features"]
+          laravel: [yes, "#logout"]
+      - id: back-channel-logout
+        title: Back-channel logout
+        specs: [[backchannel, Validation, "Back-Channel Logout, section 2.6"], [backchannel, BCActions, "section 2.7"], [backchannel, BCResponse, "section 2.8"]]
+        library: [openid-connect, logout]
+        conformance: [oidcc-client-test-rp-backchannel-rpinitlogout, oidcc-client-test-rp-backchannel-rpinitlogout-alg-none, oidcc-client-test-rp-backchannel-rpinitlogout-no-event, oidcc-client-test-rp-backchannel-rpinitlogout-with-nonce, oidcc-client-test-rp-backchannel-rpinitlogout-wrong-alg, oidcc-client-test-rp-backchannel-rpinitlogout-wrong-aud, oidcc-client-test-rp-backchannel-rpinitlogout-wrong-event, oidcc-client-test-rp-backchannel-rpinitlogout-wrong-iss]
+        tests: [openid-connect/tests/Logout/LogoutTest.php, integration-kit/tests/Logout/SessionRevocationsTest.php]
+        support:
+          typo3: [yes, "#logout"]
+          wordpress: [yes, "#logout"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#logout"]
+      - id: front-channel-logout
+        title: Front-channel logout
+        specs: [[frontchannel, RPLogout, "Front-Channel Logout, section 2"]]
+        library: [openid-connect, logout]
+        conformance: [oidcc-client-test-rp-frontchannel-rpinitlogout]
+        tests: [openid-connect/tests/Logout/LogoutTest.php, integration-kit/tests/Logout/SessionRevocationsTest.php]
+        support:
+          typo3: [yes, "#logout"]
+          wordpress: [yes, "#logout"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#logout"]
+      - id: session-management
+        title: Session management
+        specs: [[session, CreatingUpdatingSessions, "Session Management, section 2"], [session, RPiframe, "section 3.1"]]
+        library: [openid-connect, logout]
+        tests: [openid-connect/tests/Logout/LogoutTest.php]
+        support: {}
+
+  - title: Security profiles and assessment
+    page: security.md
+    features:
+      - id: baseline
+        title: Security best current practice (baseline)
+        specs: [[rfc9700, section-2, "RFC 9700, section 2"], [rfc8725, section-3, "RFC 8725, section 3"]]
+        library: [oauth-client, security-profiles]
+        tests: [oauth-client/tests/Profile/EffectivePolicyTest.php, oauth-client/tests/Profile/RuleAndRegistryTest.php]
+        support:
+          typo3: [yes, "#protocol-options"]
+          wordpress: [yes, "#protocol-options"]
+          symfony: [yes, "#protocol-options"]
+          contao: [yes, "#protocol-options"]
+          laravel: [yes, "#protocol-options"]
+      - id: oauth21
+        title: OAuth 2.1
+        specs: [[oauth21, section-4.1, "OAuth 2.1, section 4.1"], [oauth21, section-7, "section 7"]]
+        library: [oauth-client, security-profiles]
+        tests: [oauth-client/tests/Profile/RuleAndRegistryTest.php]
+        support:
+          typo3: [yes, "#protocol-options"]
+          wordpress: [yes, "#protocol-options"]
+          symfony: [config, "#protocol-options"]
+          contao: [config, "#protocol-options"]
+          laravel: [config, "#protocol-options"]
+      - id: fapi2
+        title: FAPI 2.0 Security Profile
+        specs: [[fapi2, section-5.3.3, "FAPI 2.0, section 5.3.3"], [fapi2, section-5.4, "section 5.4"]]
+        library: [oauth-client, security-profiles]
+        conformance_plans: [fapi2]
+        tests: [oauth-client/tests/Profile/Fapi2SecurityProfileTest.php]
+        support:
+          typo3: [yes, "#protocol-options"]
+          wordpress: [yes, "#protocol-options"]
+          symfony: [config, "#protocol-options"]
+          contao: [config, "#protocol-options"]
+          laravel: [config, "#protocol-options"]
+      - id: assessment
+        title: Security assessment
+        specs: [[rfc9700, section-2, "RFC 9700, section 2"]]
+        library: [oauth-client, negotiation-and-security-assessment]
+        tests: [oauth-client/tests/Security/SecurityScorerTest.php, oauth-client/tests/Security/OptionRatingsTest.php, openid-connect/tests/Security/OpenIdConnectSecurityCheckTest.php]
+        support:
+          typo3: [yes, "#backend-module", "backend module and CLI"]
+          wordpress: [yes, "#settings", "settings page"]
+          symfony: [yes, "#configuration", "console command"]
+          contao: [yes, "#configuration", "console command"]
+          laravel: [yes, "#checking-the-configuration", "artisan command"]
+
+  - title: Users in the application
+    page: users.md
+    features:
+      - id: access-conditions
+        title: Access conditions on claims
+        specs: []
+        library: [integration-kit, ""]
+        tests: [integration-kit/tests/Access/AccessRulesTest.php, integration-kit/tests/Mapping/LineFormatTest.php]
+        support:
+          typo3: [yes, "#users"]
+          wordpress: [yes, "#users"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#configuration"]
+      - id: provisioning
+        title: Linking and creating accounts
+        specs: [[core, ClaimStability, "Core, section 5.7"]]
+        library: [integration-kit, ""]
+        support:
+          typo3: [yes, "#users"]
+          wordpress: [yes, "#users"]
+          symfony: [partial, "#configuration", "your user provider or loader"]
+          contao: [yes, "#configuration"]
+          laravel: [yes, "#users"]
+      - id: role-mapping
+        title: Groups and roles from claims
+        specs: []
+        library: [integration-kit, ""]
+        support:
+          typo3: [yes, "#users"]
+          wordpress: [yes, "#users"]
+          symfony: [yes, "#configuration"]
+          contao: [yes, "#configuration"]
+          laravel: [partial, "#claims", "in a listener of the login event"]
+      - id: password-logins
+        title: Password logins next to single sign-on
+        specs: []
+        library: null
+        support:
+          typo3: [yes, "#backend-login", "backend"]
+          wordpress: [yes, "#password-logins"]
+          contao: [yes, "#password-logins"]

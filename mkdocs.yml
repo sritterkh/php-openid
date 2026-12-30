@@ -38,6 +38,9 @@ theme:
   icon:
     repo: fontawesome/brands/github
 
+extra_css:
+  - assets/features.css
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -68,6 +71,20 @@ nav:
       - APIs without a user, devices and more: guides/grants.md
       - Testing your integration: guides/testing.md
       - Building a framework integration: guides/framework-integration.md
+  - Features:
+      - Overview: features/index.md
+      - Login: features/login.md
+      - Client authentication: features/client-authentication.md
+      - Protection of the authorization request: features/request-protection.md
+      - Sender-constrained tokens: features/sender-constrained-tokens.md
+      - ID tokens and claims: features/claims.md
+      - Tokens and APIs: features/tokens.md
+      - Grants without login: features/grants.md
+      - Discovery and registration: features/discovery.md
+      - Logout: features/logout.md
+      - Security profiles and assessment: features/security.md
+      - Users in the application: features/users.md
+      - Conformance tests: features/conformance.md
   - Reference:
       - OpenID Connect: reference/openid-connect.md
       - OAuth 2.x client: reference/oauth-client.md

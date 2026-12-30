@@ -1,7 +1,8 @@
 name: Documentation site
 
-# Builds the documentation site from docs/site and the README files of the packages and examples (docs/build.py) and
-# publishes it on GitHub Pages. Pull requests only build it; broken links fail the build (mkdocs --strict).
+# Builds the documentation site from docs/site, docs/features.yml and the README files of the packages, examples and
+# conformance tests (docs/build.py) and publishes it on GitHub Pages. Pull requests only build it; broken links fail
+# the build (mkdocs --strict).
 
 on:
   push:
@@ -11,6 +12,7 @@ on:
       - 'mkdocs.yml'
       - 'packages/*/README.md'
       - 'examples/*/README.md'
+      - 'conformance/README.md'
       - '.github/workflows/pages.yml'
   pull_request:
     paths:
@@ -18,6 +20,7 @@ on:
       - 'mkdocs.yml'
       - 'packages/*/README.md'
       - 'examples/*/README.md'
+      - 'conformance/README.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 

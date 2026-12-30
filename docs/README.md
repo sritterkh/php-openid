@@ -9,6 +9,10 @@
 | [`sritterkh/openid-connect`](../packages/openid-connect/README.md) | OpenID Connect relying party: authentication requests, ID token validation, UserInfo, claims, initiated login, WebFinger |
 | [`sritterkh/oauth-test-kit`](../packages/oauth-test-kit/README.md) | In-process OpenID Provider and test doubles |
 | [Example](../examples/plain-php/README.md) | Framework-free example application with Keycloak |
+| [Feature data](features.yml) | Every feature with its specifications, conformance modules, tests and support per integration |
 
-All package documentation will later be published as a project website. Framework integrations ship their documentation in the native format of their ecosystem (see the
-concept, section 12.4).
+The website (https://sritterkh.github.io/php-openid/) is assembled by `build.py` from `site/`, the README files of the
+packages and examples, `features.yml` and `conformance/README.md`: `python3 docs/build.py && mkdocs build --strict`.
+When a feature is added or an integration starts to support one, update `features.yml`; the build fails when a
+feature has no section on its page or names an unknown conformance module. Framework integrations also ship their
+documentation in the native format of their ecosystem (see the concept, section 12.4).

@@ -25,7 +25,8 @@ project, or build an integration for a framework or CMS on top of them.
 -   :material-check-decagram: **Conformance tests**
 
     Each validation rule cites its specification section and has a test. On every change the relying party runs
-    through the OpenID Foundation conformance suite (Basic, Form Post, Config, Dynamic, FAPI 2.0, logout plans).
+    through the OpenID Foundation [conformance suite](features/conformance.md) (Basic, Form Post, Config, Dynamic,
+    FAPI 2.0, logout plans).
 
 </div>
 
@@ -67,6 +68,11 @@ $rp->assessSecurity()->grade();                                 // "A" … "F"
 | [APIs without a user, devices and more](guides/grants.md) | client credentials, device flow, token exchange, RAR |
 | [Testing your integration](guides/testing.md) | an in-process OpenID Provider for your tests |
 | [Building a framework integration](guides/framework-integration.md) | the pieces every integration needs |
+
+## Features
+
+The [features](features/index.md) list every flow and extension with the sections of the specifications, the
+conformance modules and tests that cover it, and the integrations that support it.
 
 ## Packages
 

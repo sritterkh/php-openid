@@ -5,14 +5,21 @@ files, which stay the single source: badges and the note about read-only split r
 become admonitions, and links are rewritten: to the page of another package where there is one, otherwise to the file
 on GitHub.
 
+The feature pages (docs/site/features) get their matrix and the header of every feature (specifications, support
+per integration, conformance modules and tests) from docs/features.yml; the page of the conformance tests is built
+from conformance/README.md and the modules listed there.
+
 Usage: python3 docs/build.py && mkdocs build --strict   (or: mkdocs serve)
 """
 
 from __future__ import annotations
 
+import html
 import re
 import shutil
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'docs' / 'site'
@@ -97,6 +104,172 @@ def main() -> None:
 
     text = convert(read('examples/plain-php/README.md'), 'examples/plain-php', 'examples/plain-php.md')
     write('examples/plain-php.md', replace_title(text, 'Plain PHP', f'[`examples/plain-php`]({REPOSITORY}/tree/main/examples/plain-php)'))
+
+    build_features(yaml.safe_load(read('docs/features.yml')))
+
+
+# --- feature pages -------------------------------------------------------------------------------------------------
+
+LEVELS = {'yes': 'built in', 'config': 'through the provider configuration', 'partial': 'partly'}
+
+
+def support_of(feature: dict, key: str) -> tuple[str, str, str | None] | None:
+    """The support of an integration as (level, link, note); YAML reads the levels yes and no as booleans."""
+    support = feature.get('support', {}).get(key)
+    if not support:
+        return None
+    level = {True: 'yes', False: 'no'}.get(support[0], support[0]) if isinstance(support[0], bool) else str(support[0])
+    return level, support[1] if len(support) > 1 else '', support[2] if len(support) > 2 else None
+
+
+def build_features(data: dict) -> None:
+    features = {feature['id']: (group, feature) for group in data['groups'] for feature in group['features']}
+    pages: dict[str, str] = {}
+    for path in sorted((TARGET / 'features').glob('*.md')):
+        pages[path.name] = path.read_text(encoding='utf-8')
+
+    used: set[str] = set()
+
+    def placeholder(match: re.Match[str]) -> str:
+        feature_id = match.group(1)
+        if feature_id not in features:
+            raise SystemExit(f'docs/features.yml has no feature "{feature_id}"')
+        used.add(feature_id)
+        return feature_block(data, features[feature_id][1])
+
+    for name, text in pages.items():
+        text = re.sub(r'^<!-- feature: ([a-z0-9-]+) -->$', placeholder, text, flags=re.M)
+        text = text.replace('<!-- feature-matrix -->', feature_matrix(data))
+        write(f'features/{name}', text)
+
+    missing = [feature_id for feature_id in features if feature_id not in used]
+    if missing:
+        raise SystemExit('features without a section on their page: ' + ', '.join(missing))
+    unknown = [module for _, feature in features.values() for module in feature.get('conformance', []) if module not in data['conformance_modules']]
+    if unknown:
+        raise SystemExit('unknown conformance modules: ' + ', '.join(unknown))
+
+    write('features/conformance.md', conformance_page(data, features))
+
+
+def spec_link(data: dict, spec: list[str]) -> str:
+    key, anchor, label = spec
+    if re.fullmatch(r'rfc\d+', key):
+        url = f'https://www.rfc-editor.org/rfc/{key}.html'
+    else:
+        url = data['specifications'][key]['url']
+    return f'[{label}]({url}#{anchor})'
+
+
+def test_link(path: str) -> str:
+    return f'[`{Path(path).stem}`]({REPOSITORY}/blob/main/packages/{path})'
+
+
+def badge(title: str, css: str, link: str, note: str | None = None, level: str = 'yes') -> str:
+    classes = f'.badge .{css}' + (' .config' if level == 'config' else '') + (' .partial' if level == 'partial' else '')
+    tooltip = html.escape(LEVELS.get(level, '') + (': ' + note if note else ''), quote=True)
+    return f'[{title}]({link} "{tooltip}"){{ {classes} }}'
+
+
+def integration_link(data: dict, key: str, link: str) -> str:
+    if link.startswith('http'):
+        return link
+    return '../' + data['integrations'][key]['page'] + link
+
+
+def feature_block(data: dict, feature: dict) -> str:
+    lines = ['<div class="feature-facts" markdown>', '']
+    specs = feature.get('specs') or []
+    if specs:
+        lines.append(':material-file-document-outline: **Specification:** ' + ' · '.join(spec_link(data, spec) for spec in specs))
+        lines.append('')
+
+    badges = []
+    library = feature.get('library')
+    if library:
+        package, anchor = library
+        badges.append(badge(f'sritterkh/{package}', 'library', f'../reference/{package}.md' + (f'#{anchor}' if anchor else ''), 'the library'))
+    notes = []
+    for key, integration in data['integrations'].items():
+        support = support_of(feature, key)
+        if support is None or support[0] == 'no':
+            continue
+        level, link, note = support
+        badges.append(badge(integration['title'], key, integration_link(data, key, link), note, level))
+        if level != 'yes':
+            notes.append(f'{integration["title"]}: {LEVELS[level]}' + (f' ({note})' if note else ''))
+        elif note:
+            notes.append(f'{integration["title"]}: {note}')
+    lines.append(':material-puzzle-outline: **Available in:** ' + ' '.join(badges))
+    lines.append('')
+    if notes:
+        lines.append('<small>' + '; '.join(html.escape(note) for note in notes) + '</small>')
+        lines.append('')
+
+    evidence = []
+    modules = feature.get('conformance') or []
+    plans = feature.get('conformance_plans') or []
+    if plans:
+        evidence.append('conformance plan ' + ', '.join(f'[{data["conformance_plans"][plan]}](conformance.md#plan-{plan})' for plan in plans))
+    if modules:
+        evidence.append('conformance ' + ', '.join(f'[`{module}`](conformance.md#{module})' for module in modules))
+    if feature.get('tests'):
+        evidence.append('tests ' + ', '.join(test_link(path) for path in feature['tests']))
+    if evidence:
+        lines.append(':material-check-decagram-outline: **Evidence:** ' + ' · '.join(evidence))
+        lines.append('')
+    lines.append('</div>')
+    return '\n'.join(lines)
+
+
+def feature_matrix(data: dict) -> str:
+    integrations = data['integrations']
+    out = []
+    for group in data['groups']:
+        out.append(f'### {group["title"]}\n')
+        out.append('<div class="feature-matrix" markdown>\n')
+        out.append('| Feature | Library | Conformance | ' + ' | '.join(i['title'] for i in integrations.values()) + ' |')
+        out.append('|---|' + '---|' * (2 + len(integrations)))
+        for feature in group['features']:
+            row = [f'[{feature["title"]}]({group["page"]}#{feature["id"]})']
+            row.append('✓' if feature.get('library') else '–')
+            tested = feature.get('conformance') or feature.get('conformance_plans')
+            row.append(f'[✓]({group["page"]}#{feature["id"]} "conformance suite")' if tested else '–')
+            for key in integrations:
+                support = support_of(feature, key)
+                if support is None or support[0] == 'no':
+                    note = support[2] if support else None
+                    row.append(f'<span title="{html.escape(note, quote=True)}">–</span>' if note else '–')
+                    continue
+                level, link, note = support
+                mark = {'yes': '✓', 'config': 'config', 'partial': 'partly'}[level]
+                tooltip = html.escape(LEVELS[level] + (': ' + note if note else ''), quote=True)
+                row.append(f'[{mark}]({integration_link(data, key, link)} "{tooltip}")')
+            out.append('| ' + ' | '.join(row) + ' |')
+        out.append('\n</div>\n')
+    return '\n'.join(out)
+
+
+def conformance_page(data: dict, features: dict) -> str:
+    text = convert(read('conformance/README.md'), 'conformance', 'features/conformance.md')
+    text = replace_title(text, 'Conformance tests', f'[`conformance`]({REPOSITORY}/tree/main/conformance) · [runs]({REPOSITORY}/actions/workflows/conformance.yml)')
+    evidence: dict[str, list[str]] = {}
+    for group, feature in features.values():
+        for module in feature.get('conformance', []):
+            evidence.setdefault(module, []).append(f'[{feature["title"]}]({group["page"]}#{feature["id"]})')
+    out = [text, '\n## Modules\n', 'Every module of the suite the relying party runs through, and the features it is evidence for.\n']
+    for plan, title in data['conformance_plans'].items():
+        modules = [(name, module) for name, module in data['conformance_modules'].items() if plan in module['plans']]
+        out.append(f'### {title} {{ #plan-{plan} }}\n')
+        out.append(f'Plan `{plan}` · {len(modules)} modules\n')
+        out.append('| Module | Checks | Result | Evidence for |')
+        out.append('|---|---|---|---|')
+        for name, module in modules:
+            anchor = f'<span id="{name}"></span>' if module['plans'][0] == plan else ''
+            result = html.escape(module.get('result', 'PASSED'))
+            out.append(f'| {anchor}`{name}` | {html.escape(module["checks"])} | {result} | {", ".join(evidence.get(name, [])) or "–"} |')
+        out.append('')
+    return '\n'.join(out)
 
 
 def read(path: str) -> str:

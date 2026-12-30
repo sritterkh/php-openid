@@ -1,0 +1,75 @@
+/* Badges of the feature pages: which integration supports a feature, and the evidence for it. */
+
+:root {
+  --badge-typo3: #c25400;
+  --badge-wordpress: #1d5f8a;
+  --badge-symfony: #1a1a1a;
+  --badge-contao: #b8461c;
+  --badge-laravel: #c4291c;
+  --badge-library: #3f51b5;
+  --badge-conformance: #1b7a3d;
+  --badge-tests: #5a6470;
+}
+
+[data-md-color-scheme="slate"] {
+  --badge-typo3: #ff8a3d;
+  --badge-wordpress: #5aaee0;
+  --badge-symfony: #e6e6e6;
+  --badge-contao: #f0794a;
+  --badge-laravel: #ff6b5e;
+  --badge-library: #8c9eff;
+  --badge-conformance: #4cc27a;
+  --badge-tests: #a7b0ba;
+}
+
+.md-typeset a.badge,
+.md-typeset span.badge {
+  display: inline-block;
+  margin: 0 0.25em 0.3em 0;
+  padding: 0.1em 0.6em;
+  border: 1px solid currentColor;
+  border-radius: 1em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+  vertical-align: baseline;
+}
+
+.md-typeset a.badge:hover {
+  text-decoration: underline;
+}
+
+.md-typeset .badge.typo3 { color: var(--badge-typo3); }
+.md-typeset .badge.wordpress { color: var(--badge-wordpress); }
+.md-typeset .badge.symfony { color: var(--badge-symfony); }
+.md-typeset .badge.contao { color: var(--badge-contao); }
+.md-typeset .badge.laravel { color: var(--badge-laravel); }
+.md-typeset .badge.library { color: var(--badge-library); }
+.md-typeset .badge.conformance { color: var(--badge-conformance); }
+.md-typeset .badge.tests { color: var(--badge-tests); }
+
+/* Supported through provider configuration in the array schema only: dashed outline. */
+.md-typeset .badge.config {
+  border-style: dashed;
+  font-weight: 500;
+}
+
+/* Not supported: muted and struck through, never a link. */
+.md-typeset span.badge.unsupported {
+  color: var(--md-default-fg-color--lighter);
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+/* The matrix of the overview page. */
+.md-typeset table.feature-matrix td,
+.md-typeset .feature-matrix table td {
+  vertical-align: middle;
+}
+
+.md-typeset .feature-matrix table th:not(:first-child),
+.md-typeset .feature-matrix table td:not(:first-child) {
+  text-align: center;
+}
