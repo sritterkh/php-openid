@@ -214,7 +214,11 @@ final class SettingsPage
     private function fail(array $input, string $message, string $identifier): never
     {
         $userId = get_current_user_id();
+        // Secrets and key material are never kept for the form; references (files, environment) are not secret.
         unset($input['client_secret'], $input['client_key_passphrase'], $input['tls_key_passphrase']);
+        if (!\is_string($input['client_key'] ?? null) || !ProviderForm::isReference(trim($input['client_key']))) {
+            unset($input['client_key']);
+        }
         set_transient(self::FORM_TRANSIENT . $userId, ['values' => $input, 'error' => $message], 300);
         $this->redirect(self::url(array_filter(['view' => 'edit', 'provider' => $identifier, 'type' => \is_string($input['type'] ?? null) ? $input['type'] : ''], static fn(string $value): bool => $value !== '')));
     }

@@ -34,7 +34,7 @@ final class UserProvisioner
     /**
      * @throws ProvisioningException
      */
-    public function provision(Provider $provider, AuthenticationResult $result): WP_User
+    public function provision(Provider $provider, AuthenticationResult $result): ProvisionedUser
     {
         $options = $provider->provisioning;
         $issuer = $result->idToken->issuer();
@@ -52,7 +52,7 @@ final class UserProvisioner
         if ($user instanceof WP_User) {
             $this->identities->touch($user->ID, $issuer, $subject, $now);
 
-            return $this->update($this->ensureMembership($user, $options), $options, $claims);
+            return new ProvisionedUser($this->update($this->ensureMembership($user, $options), $options, $claims), false);
         }
 
         if ($options->linkByVerifiedEmail && $options->mode !== ProvisioningMode::Create) {
@@ -61,7 +61,7 @@ final class UserProvisioner
                 $this->identities->link($user->ID, $provider->identifier, $issuer, $subject, $now);
                 $this->logger->info('Linked user {user} to an identity of provider "{provider}" by verified e-mail address.', ['user' => $user->ID, 'provider' => $provider->identifier]);
 
-                return $this->update($this->ensureMembership($user, $options), $options, $claims);
+                return new ProvisionedUser($this->update($this->ensureMembership($user, $options), $options, $claims), false);
             }
         }
 
@@ -73,7 +73,22 @@ final class UserProvisioner
         $this->identities->link($user->ID, $provider->identifier, $issuer, $subject, $now);
         $this->logger->info('Created user {user} for an identity of provider "{provider}".', ['user' => $user->ID, 'provider' => $provider->identifier]);
 
-        return $user;
+        return new ProvisionedUser($user, true);
+    }
+
+    /**
+     * Removes a user created by a login that was refused afterwards, with its linked identity (user meta).
+     */
+    public function remove(WP_User $user): void
+    {
+        if (is_multisite()) {
+            require_once ABSPATH . 'wp-admin/includes/ms.php';
+            wpmu_delete_user($user->ID);
+        } else {
+            require_once ABSPATH . 'wp-admin/includes/user.php';
+            wp_delete_user($user->ID);
+        }
+        $this->logger->info('Removed user {user}, created by a refused login.', ['user' => $user->ID]);
     }
 
     /**

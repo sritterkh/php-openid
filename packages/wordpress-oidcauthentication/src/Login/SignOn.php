@@ -19,8 +19,8 @@ use WP_User;
  * authentication state, and fires "wp_login" like a password login.
  *
  * The "authenticate" filter is not used on purpose: plugins hooked into it (CAPTCHAs, password policies) check the
- * login form, which does not take part in an OpenID Connect login. Plugins can refuse logins with the filter
- * "oidcauthentication_authenticate" instead.
+ * login form, which does not take part in an OpenID Connect login. Plugins can refuse logins with the filters
+ * "oidcauthentication_pre_provision" (before any change) and "oidcauthentication_authenticate" instead.
  */
 final class SignOn
 {
@@ -35,10 +35,29 @@ final class SignOn
      */
     public function signOn(Provider $provider, AuthenticationResult $result): WP_User
     {
-        $user = $this->provisioner->provision($provider, $result);
+        /**
+         * Filters whether a validated authentication may sign in, before a user is created or updated. Return a
+         * WP_Error to refuse the login; nothing is changed then. Decisions on claims belong here.
+         *
+         * @param true|WP_Error        $allowed
+         * @param Provider             $provider
+         * @param AuthenticationResult $result   the validated authentication (ID token, claims, tokens)
+         */
+        $allowed = apply_filters('oidcauthentication_pre_provision', true, $provider, $result);
+        if ($allowed !== true) {
+            $message = $allowed instanceof WP_Error ? $allowed->get_error_message() : 'refused by a filter';
+            $this->logger->notice('A login with provider "{provider}" was refused before provisioning: {message}', ['provider' => $provider->identifier, 'message' => $message]);
+
+            throw ProvisioningException::notAllowed(esc_html($message));
+        }
+
+        $provisioned = $this->provisioner->provision($provider, $result);
+        $user = $provisioned->user;
 
         /**
-         * Filters the user signed in with OpenID Connect. Return a WP_Error to refuse the login.
+         * Filters the user signed in with OpenID Connect. Return a WP_Error to refuse the login. A user created by
+         * this login is removed again; updates of an existing user's profile and roles remain (refuse those logins
+         * with "oidcauthentication_pre_provision").
          *
          * @param WP_User|WP_Error     $user
          * @param Provider             $provider
@@ -48,6 +67,9 @@ final class SignOn
         if (!$allowed instanceof WP_User || $allowed->ID !== $user->ID) {
             $message = $allowed instanceof WP_Error ? $allowed->get_error_message() : 'refused by a filter';
             $this->logger->notice('The login of user {user} with provider "{provider}" was refused: {message}', ['user' => $user->ID, 'provider' => $provider->identifier, 'message' => $message]);
+            if ($provisioned->created) {
+                $this->provisioner->remove($user);
+            }
 
             throw ProvisioningException::notAllowed(esc_html($message));
         }

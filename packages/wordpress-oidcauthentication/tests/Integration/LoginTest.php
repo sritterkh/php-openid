@@ -187,6 +187,42 @@ final class LoginTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function refusedLoginsLeaveNoNewUserBehind(): void
+    {
+        $this->configureProviders(['company' => self::providerConfig()]);
+        add_filter('oidcauthentication_authenticate', static fn(): WP_Error => new WP_Error('nope', 'Not today.'));
+
+        $response = $this->login('company');
+
+        self::assertStringContainsString('oidcauthentication_error=user_not_allowed', $response->getHeaderLine('Location'));
+        self::assertSame([], get_users(['search' => 'alice*']));
+        self::assertNull(Plugin::instance()->identities()->findUserId('https://op.test', 'alice'));
+    }
+
+    #[Test]
+    public function loginsCanBeRefusedBeforeUsersAreChanged(): void
+    {
+        $this->configureProviders(['company' => self::providerConfig()]);
+        $this->login('company');
+        $userId = get_current_user_id();
+        wp_update_user(['ID' => $userId, 'first_name' => 'Changed']);
+        wp_set_current_user(0);
+        $seen = null;
+        add_filter('oidcauthentication_pre_provision', static function (mixed $allowed, Provider $provider) use (&$seen): WP_Error {
+            $seen = $provider->identifier;
+
+            return new WP_Error('nope', 'Not today.');
+        }, 10, 2);
+
+        $response = $this->login('company');
+
+        self::assertStringContainsString('oidcauthentication_error=user_not_allowed', $response->getHeaderLine('Location'));
+        self::assertSame('company', $seen);
+        self::assertSame(0, get_current_user_id());
+        self::assertSame('Changed', new WP_User($userId)->first_name, 'the profile is not updated');
+    }
+
+    #[Test]
     public function deniedLoginsReturnToTheLoginPageWithAnError(): void
     {
         $this->configureProviders(['company' => self::providerConfig()]);

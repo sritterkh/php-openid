@@ -34,6 +34,9 @@ monorepository with:
 packages/wordpress-oidcauthentication/.build/build-release.sh 1.0.0
 ```
 
+With `--wordpress-org` (`build-release.sh --wordpress-org 1.0.0`), the archive leaves out the bundled translations for
+the plugin directory, which delivers them from translate.wordpress.org.
+
 The workflow *WordPress release archive* builds the archive on every change and runs the integration tests against
 it (`OIDCAUTHENTICATION_PLUGIN_DIR=<unpacked archive> vendor/bin/phpunit -c phpunit.integration.xml.dist
 --exclude-group library-types`).
@@ -120,7 +123,10 @@ All features with their specifications and conformance tests: [features](https:/
 - Errors are shown on the login page; details are logged (`WP_DEBUG_LOG`, action `oidcauthentication_log`).
 
 The login does not run through the `authenticate` filter, whose CAPTCHA and password plugins expect the login form.
-Refuse logins with the filter `oidcauthentication_authenticate` (return a `WP_Error`); `wp_login` fires as usual.
+Refuse logins with the filter `oidcauthentication_pre_provision` (return a `WP_Error`), which runs on the validated
+authentication before a user is created or updated, or with `oidcauthentication_authenticate` on the resolved user. A
+user created by a login that `oidcauthentication_authenticate` refuses is removed again; updates of existing users
+remain. `wp_login` fires as usual.
 
 ## Users
 
@@ -161,7 +167,8 @@ emergency, `define('OIDCAUTHENTICATION_ALLOW_PASSWORD_LOGIN', true);` allows pas
 | Hook | Type | Purpose |
 |---|---|---|
 | `oidcauthentication_providers` | filter | providers defined in code |
-| `oidcauthentication_authenticate` | filter | refuse a login (`WP_Error`) |
+| `oidcauthentication_pre_provision` | filter | refuse a login before any change to users (`WP_Error`) |
+| `oidcauthentication_authenticate` | filter | refuse a login of the resolved user (`WP_Error`) |
 | `oidcauthentication_remember` | filter | persistent login cookie (default: session cookie) |
 | `oidcauthentication_environment` | filter | replace HTTP client, cache, clock or logger |
 | `oidcauthentication_login` | action | after a login (user, provider, validated result) |

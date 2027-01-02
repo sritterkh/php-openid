@@ -108,6 +108,24 @@ final class AdminTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function pastedKeysOfInvalidProvidersAreNotKept(): void
+    {
+        $key = "-----BEGIN PRIVATE KEY-----\nMIIEtest\n-----END PRIVATE KEY-----";
+        $this->post('oidcauthentication_save_provider', ['original' => '', 'provider' => self::input(['identifier' => 'company', 'issuer' => 'not a url', 'authentication_method' => 'private_key_jwt', 'client_key' => $key])]);
+
+        $failed = get_transient('oidcauthentication_form_' . get_current_user_id());
+        self::assertIsArray($failed);
+        self::assertIsArray($failed['values']);
+        self::assertArrayNotHasKey('client_key', $failed['values']);
+
+        $this->post('oidcauthentication_save_provider', ['original' => '', 'provider' => self::input(['identifier' => 'company', 'issuer' => 'not a url', 'authentication_method' => 'private_key_jwt', 'client_key' => 'file:///keys/client.pem'])]);
+        $failed = get_transient('oidcauthentication_form_' . get_current_user_id());
+        self::assertIsArray($failed);
+        self::assertIsArray($failed['values']);
+        self::assertSame('file:///keys/client.pem', $failed['values']['client_key'], 'references are not secret');
+    }
+
+    #[Test]
     public function theDetailPageShowsTheUrlsAndTheAssessment(): void
     {
         $this->configureProviders(['company' => self::providerConfig()]);

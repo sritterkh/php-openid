@@ -164,6 +164,10 @@ jobs:
           name: oidcauthentication-wordpress
           path: build/wordpress
 
+      - name: Leave out the bundled translations
+        # The plugin directory delivers translations from translate.wordpress.org; the GitHub archive keeps them.
+        run: find build/wordpress/unpacked/oidcauthentication/languages -type f ! -name '*.pot' -delete
+
       - name: Deploy to the plugin directory
         uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
         env:

@@ -70,6 +70,7 @@ abstract class IntegrationTestCase extends TestCase
         remove_all_filters('oidcauthentication_environment');
         remove_all_filters('pre_http_request');
         remove_all_filters('oidcauthentication_authenticate');
+        remove_all_filters('oidcauthentication_pre_provision');
         remove_all_actions('set_logged_in_cookie');
         wp_set_current_user(0);
         $_COOKIE = [];

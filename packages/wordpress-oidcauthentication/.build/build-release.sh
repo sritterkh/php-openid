@@ -2,11 +2,19 @@
 # Builds the release archive of the plugin for installations without Composer: the plugin with a scoped vendor
 # directory (PHP-Scoper), so its dependencies cannot conflict with other plugins.
 #
-#   packages/wordpress-oidcauthentication/.build/build-release.sh <version> [output directory]
+#   packages/wordpress-oidcauthentication/.build/build-release.sh [--wordpress-org] <version> [output directory]
+#
+# --wordpress-org leaves out the bundled translations (only the .pot remains): the plugin directory delivers them from
+# translate.wordpress.org. The archive is then named oidcauthentication-<version>-wordpress-org.zip.
 #
 # The libraries of the monorepository are taken from the working tree (path repositories) with the given version.
 set -euo pipefail
 
+wordpress_org=false
+if [ "${1:-}" = "--wordpress-org" ]; then
+    wordpress_org=true
+    shift
+fi
 version=${1:?"Usage: $0 <version> [output directory]"}
 build=$(cd "$(dirname "$0")" && pwd)
 plugin=$(dirname "$build")
@@ -80,6 +88,10 @@ done
 # 3. The archive: one folder named after the plugin slug, as WordPress expects.
 mv "$work/scoped" "$work/oidcauthentication"
 archive="$output/oidcauthentication-$version.zip"
+if [ "$wordpress_org" = true ]; then
+    find "$work/oidcauthentication/languages" -type f ! -name '*.pot' -delete
+    archive="$output/oidcauthentication-$version-wordpress-org.zip"
+fi
 rm -f "$archive"
 (cd "$work" && find oidcauthentication -exec touch -t 202601010000 {} + && find oidcauthentication -type f | LC_ALL=C sort | zip -qX "$archive" -@)
 echo "$archive"
