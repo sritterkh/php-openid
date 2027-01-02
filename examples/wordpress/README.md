@@ -1,6 +1,6 @@
 # Local WordPress installation
 
-WordPress 7 with the OpenID Connect Authentication plugin from this monorepository, MariaDB and a preconfigured
+WordPress 7 with the Chevalier SSO plugin (Chevalier SSO for OpenID Connect) from this monorepository, MariaDB and a preconfigured
 Keycloak, to try logins, role mapping and logout by hand. The ports differ from `examples/typo3`, so both can run at the
 same time.
 

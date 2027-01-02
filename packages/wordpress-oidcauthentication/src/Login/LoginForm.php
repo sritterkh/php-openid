@@ -68,7 +68,7 @@ final class LoginForm
             return;
         }
         if (!$this->passwordLogin->hidesPasswordForm()) {
-            echo '<p class="oidcauthentication-separator"><span>' . esc_html__('or', 'oidcauthentication') . '</span></p>';
+            echo '<p class="oidcauthentication-separator"><span>' . esc_html__('or', 'chevalier-sso') . '</span></p>';
         }
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in buttons()
         echo $buttons;
@@ -134,14 +134,14 @@ final class LoginForm
     public static function message(string $code): string
     {
         return match ($code) {
-            ProvisioningException::ACCESS_DENIED => __('Your account at the login provider does not have access to this site. Please contact the site administrator if you need access.', 'oidcauthentication'),
-            ProvisioningException::USER_NOT_LINKED => __('Your account at the login provider is not linked to a user of this site. Please contact the site administrator.', 'oidcauthentication'),
-            ProvisioningException::USER_NOT_ALLOWED => __('You are not allowed to sign in to this site.', 'oidcauthentication'),
-            ProvisioningException::USER_NOT_CREATED => __('No user account could be created for you. Please contact the site administrator.', 'oidcauthentication'),
-            'protocol.access_denied' => __('The sign-in was cancelled.', 'oidcauthentication'),
-            'transaction.not_found', 'transaction.expired' => __('The sign-in took too long or was started in another browser. Please try again.', 'oidcauthentication'),
+            ProvisioningException::ACCESS_DENIED => __('Your account at the login provider does not have access to this site. Please contact the site administrator if you need access.', 'chevalier-sso'),
+            ProvisioningException::USER_NOT_LINKED => __('Your account at the login provider is not linked to a user of this site. Please contact the site administrator.', 'chevalier-sso'),
+            ProvisioningException::USER_NOT_ALLOWED => __('You are not allowed to sign in to this site.', 'chevalier-sso'),
+            ProvisioningException::USER_NOT_CREATED => __('No user account could be created for you. Please contact the site administrator.', 'chevalier-sso'),
+            'protocol.access_denied' => __('The sign-in was cancelled.', 'chevalier-sso'),
+            'transaction.not_found', 'transaction.expired' => __('The sign-in took too long or was started in another browser. Please try again.', 'chevalier-sso'),
             /* translators: %s: error code, for the site administrator */
-            default => \sprintf(__('Signing in with the login provider failed. Please try again. (%s)', 'oidcauthentication'), $code),
+            default => \sprintf(__('Signing in with the login provider failed. Please try again. (%s)', 'chevalier-sso'), $code),
         };
     }
 

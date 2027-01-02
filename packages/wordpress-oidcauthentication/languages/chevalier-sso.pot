@@ -1,14 +1,14 @@
-# Translations of OpenID Connect Authentication.
+# Translations of Chevalier SSO for OpenID Connect.
 # Copyright (C) 2026 Steffen Ritter
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: OpenID Connect Authentication\n"
+"Project-Id-Version: Chevalier SSO for OpenID Connect\n"
 "Report-Msgid-Bugs-To: https://github.com/sritterkh/php-openid/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Domain: oidcauthentication\n"
+"X-Domain: chevalier-sso\n"
 
 msgid "Single sign-on"
 msgstr ""
@@ -668,5 +668,5 @@ msgstr ""
 msgid "Delete provider"
 msgstr ""
 
-msgid "OpenID Connect Authentication is incomplete: its dependencies are missing. Install the release archive or run \"composer install\"."
+msgid "Chevalier SSO is incomplete: its dependencies are missing. Install the release archive or run \"composer install\"."
 msgstr ""

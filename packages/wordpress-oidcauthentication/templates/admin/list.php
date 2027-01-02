@@ -15,8 +15,8 @@ use Sritterkh\WordPressOidcAuthentication\Configuration\PasswordLogin;
 defined('ABSPATH') || exit;
 ?>
 <div class="wrap oidcauthentication-admin">
-    <h1 class="wp-heading-inline"><?php esc_html_e('OpenID Connect', 'oidcauthentication'); ?></h1>
-    <a href="<?php echo esc_url(SettingsPage::url(['view' => 'new'])); ?>" class="page-title-action"><?php esc_html_e('Add provider', 'oidcauthentication'); ?></a>
+    <h1 class="wp-heading-inline"><?php esc_html_e('OpenID Connect', 'chevalier-sso'); ?></h1>
+    <a href="<?php echo esc_url(SettingsPage::url(['view' => 'new'])); ?>" class="page-title-action"><?php esc_html_e('Add provider', 'chevalier-sso'); ?></a>
     <hr class="wp-header-end">
     <?php require __DIR__ . '/_notices.php'; ?>
 
@@ -25,7 +25,7 @@ defined('ABSPATH') || exit;
             <p>
                 <?php
                 /* translators: %s: identifier of the provider */
-                echo esc_html(sprintf(__('The provider "%s" is invalid and not offered:', 'oidcauthentication'), $oidcauthentication_identifier));
+                echo esc_html(sprintf(__('The provider "%s" is invalid and not offered:', 'chevalier-sso'), $oidcauthentication_identifier));
         ?>
                 <?php echo esc_html($oidcauthentication_message); ?>
             </p>
@@ -34,18 +34,18 @@ defined('ABSPATH') || exit;
 
     <?php if ($providers === []) : ?>
         <div class="oidcauthentication-empty">
-            <h2><?php esc_html_e('No login provider yet', 'oidcauthentication'); ?></h2>
-            <p><?php esc_html_e('Add your identity provider to let users sign in with their account there.', 'oidcauthentication'); ?></p>
-            <p><a href="<?php echo esc_url(SettingsPage::url(['view' => 'new'])); ?>" class="button button-primary"><?php esc_html_e('Add provider', 'oidcauthentication'); ?></a></p>
+            <h2><?php esc_html_e('No login provider yet', 'chevalier-sso'); ?></h2>
+            <p><?php esc_html_e('Add your identity provider to let users sign in with their account there.', 'chevalier-sso'); ?></p>
+            <p><a href="<?php echo esc_url(SettingsPage::url(['view' => 'new'])); ?>" class="button button-primary"><?php esc_html_e('Add provider', 'chevalier-sso'); ?></a></p>
         </div>
     <?php else : ?>
         <table class="wp-list-table widefat fixed striped" id="oidcauthentication-providers">
             <thead>
                 <tr>
-                    <th scope="col" class="column-primary"><?php esc_html_e('Provider', 'oidcauthentication'); ?></th>
-                    <th scope="col"><?php esc_html_e('Identifier', 'oidcauthentication'); ?></th>
-                    <th scope="col"><?php esc_html_e('Source', 'oidcauthentication'); ?></th>
-                    <th scope="col"><?php esc_html_e('Status', 'oidcauthentication'); ?></th>
+                    <th scope="col" class="column-primary"><?php esc_html_e('Provider', 'chevalier-sso'); ?></th>
+                    <th scope="col"><?php esc_html_e('Identifier', 'chevalier-sso'); ?></th>
+                    <th scope="col"><?php esc_html_e('Source', 'chevalier-sso'); ?></th>
+                    <th scope="col"><?php esc_html_e('Status', 'chevalier-sso'); ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -55,19 +55,19 @@ defined('ABSPATH') || exit;
                             <img src="<?php echo esc_url($assetsUrl . 'icons/' . $oidcauthentication_provider->type->icon()); ?>" alt="" width="20" height="20" class="oidcauthentication-icon">
                             <strong><a href="<?php echo esc_url(SettingsPage::url(['view' => 'show', 'provider' => $oidcauthentication_provider->identifier])); ?>"><?php echo esc_html($oidcauthentication_provider->title); ?></a></strong>
                             <div class="row-actions">
-                                <span><a href="<?php echo esc_url(SettingsPage::url(['view' => 'show', 'provider' => $oidcauthentication_provider->identifier])); ?>"><?php esc_html_e('Test and assess', 'oidcauthentication'); ?></a></span>
+                                <span><a href="<?php echo esc_url(SettingsPage::url(['view' => 'show', 'provider' => $oidcauthentication_provider->identifier])); ?>"><?php esc_html_e('Test and assess', 'chevalier-sso'); ?></a></span>
                                 <?php if (!$oidcauthentication_provider->isReadOnly()) : ?>
-                                    | <span><a href="<?php echo esc_url(SettingsPage::url(['view' => 'edit', 'provider' => $oidcauthentication_provider->identifier])); ?>"><?php esc_html_e('Edit', 'oidcauthentication'); ?></a></span>
+                                    | <span><a href="<?php echo esc_url(SettingsPage::url(['view' => 'edit', 'provider' => $oidcauthentication_provider->identifier])); ?>"><?php esc_html_e('Edit', 'chevalier-sso'); ?></a></span>
                                 <?php endif; ?>
                             </div>
                         </td>
                         <td><code><?php echo esc_html($oidcauthentication_provider->identifier); ?></code></td>
-                        <td><?php $oidcauthentication_provider->isReadOnly() ? esc_html_e('Code (read-only)', 'oidcauthentication') : esc_html_e('Settings', 'oidcauthentication'); ?></td>
+                        <td><?php $oidcauthentication_provider->isReadOnly() ? esc_html_e('Code (read-only)', 'chevalier-sso') : esc_html_e('Settings', 'chevalier-sso'); ?></td>
                         <td>
                             <?php if ($oidcauthentication_provider->enabled) : ?>
-                                <span class="oidcauthentication-badge oidcauthentication-badge--success"><?php esc_html_e('Active', 'oidcauthentication'); ?></span>
+                                <span class="oidcauthentication-badge oidcauthentication-badge--success"><?php esc_html_e('Active', 'chevalier-sso'); ?></span>
                             <?php else : ?>
-                                <span class="oidcauthentication-badge"><?php esc_html_e('Disabled', 'oidcauthentication'); ?></span>
+                                <span class="oidcauthentication-badge"><?php esc_html_e('Disabled', 'chevalier-sso'); ?></span>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -75,34 +75,34 @@ defined('ABSPATH') || exit;
             </tbody>
         </table>
     <?php endif; ?>
-    <p class="description"><?php esc_html_e('Providers can also be defined in code (constant OIDCAUTHENTICATION_CONFIG or the filter oidcauthentication_providers); they appear here read-only.', 'oidcauthentication'); ?></p>
+    <p class="description"><?php esc_html_e('Providers can also be defined in code (constant OIDCAUTHENTICATION_CONFIG or the filter oidcauthentication_providers); they appear here read-only.', 'chevalier-sso'); ?></p>
 
-    <h2><?php esc_html_e('Password logins', 'oidcauthentication'); ?></h2>
+    <h2><?php esc_html_e('Password logins', 'chevalier-sso'); ?></h2>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="oidcauthentication_save_settings">
         <?php wp_nonce_field('oidcauthentication_save_settings'); ?>
         <table class="form-table" role="presentation">
             <tr>
-                <th scope="row"><?php esc_html_e('Who may sign in with a password', 'oidcauthentication'); ?></th>
+                <th scope="row"><?php esc_html_e('Who may sign in with a password', 'chevalier-sso'); ?></th>
                 <td>
                     <fieldset>
                         <?php
                 $oidcauthentication_modes = [
-                    PasswordLogin::Allowed->value => __('Everybody', 'oidcauthentication'),
-                    PasswordLogin::DisabledForLinkedUsers->value => __('Users not linked to a login provider', 'oidcauthentication'),
-                    PasswordLogin::DisabledForRoles->value => __('Users without the roles selected below', 'oidcauthentication'),
-                    PasswordLogin::Disabled->value => __('Nobody: only login providers', 'oidcauthentication'),
+                    PasswordLogin::Allowed->value => __('Everybody', 'chevalier-sso'),
+                    PasswordLogin::DisabledForLinkedUsers->value => __('Users not linked to a login provider', 'chevalier-sso'),
+                    PasswordLogin::DisabledForRoles->value => __('Users without the roles selected below', 'chevalier-sso'),
+                    PasswordLogin::Disabled->value => __('Nobody: only login providers', 'chevalier-sso'),
                 ];
 foreach ($oidcauthentication_modes as $oidcauthentication_value => $oidcauthentication_label) :
     ?>
                             <label><input type="radio" name="password_login" value="<?php echo esc_attr($oidcauthentication_value); ?>" <?php checked($settings->passwordLogin->value, $oidcauthentication_value); ?>> <?php echo esc_html($oidcauthentication_label); ?></label><br>
                         <?php endforeach; ?>
                     </fieldset>
-                    <p class="description"><?php esc_html_e('Application passwords are not affected. In an emergency, define OIDCAUTHENTICATION_ALLOW_PASSWORD_LOGIN in wp-config.php to allow password logins again.', 'oidcauthentication'); ?></p>
+                    <p class="description"><?php esc_html_e('Application passwords are not affected. In an emergency, define OIDCAUTHENTICATION_ALLOW_PASSWORD_LOGIN in wp-config.php to allow password logins again.', 'chevalier-sso'); ?></p>
                 </td>
             </tr>
             <tr>
-                <th scope="row"><?php esc_html_e('Roles that must use a login provider', 'oidcauthentication'); ?></th>
+                <th scope="row"><?php esc_html_e('Roles that must use a login provider', 'chevalier-sso'); ?></th>
                 <td>
                     <fieldset>
                         <?php foreach ($roles as $oidcauthentication_role => $oidcauthentication_name) : ?>
@@ -112,6 +112,6 @@ foreach ($oidcauthentication_modes as $oidcauthentication_value => $oidcauthenti
                 </td>
             </tr>
         </table>
-        <?php submit_button(__('Save settings', 'oidcauthentication')); ?>
+        <?php submit_button(__('Save settings', 'chevalier-sso')); ?>
     </form>
 </div>

@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Plugin Name:       OpenID Connect Authentication
+ * Plugin Name:       Chevalier SSO for OpenID Connect
  * Plugin URI:        https://github.com/sritterkh/php-openid/tree/main/packages/wordpress-oidcauthentication
- * Description:       OpenID Connect login for WordPress: secure by default, with pushed authorization requests, security profiles, several providers, user provisioning and single logout.
+ * Description:       Complete, secure-by-default single sign-on for OpenID Connect: PKCE, PAR, DPoP, logout and provisioning, with a security grade per provider.
  * Version:           1.0.0-dev
  * Requires at least: 6.8
  * Requires PHP:      8.4
@@ -11,7 +11,7 @@
  * Author URI:        https://github.com/sritterkh
  * License:           MIT
  * License URI:       https://opensource.org/license/mit
- * Text Domain:       oidcauthentication
+ * Text Domain:       chevalier-sso
  * Domain Path:       /languages
  */
 
@@ -35,7 +35,7 @@ if (!class_exists(Plugin::class)) {
 if (!class_exists(Plugin::class)) {
     add_action('admin_notices', static function (): void {
         echo '<div class="notice notice-error"><p>'
-            . esc_html__('OpenID Connect Authentication is incomplete: its dependencies are missing. Install the release archive or run "composer install".', 'oidcauthentication')
+            . esc_html__('Chevalier SSO is incomplete: its dependencies are missing. Install the release archive or run "composer install".', 'chevalier-sso')
             . '</p></div>';
     });
 

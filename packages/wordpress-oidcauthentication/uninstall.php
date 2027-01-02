@@ -10,7 +10,7 @@ use Sritterkh\WordPressOidcAuthentication\Plugin;
 
 defined('WP_UNINSTALL_PLUGIN') || exit;
 
-require_once __DIR__ . '/oidcauthentication.php';
+require_once __DIR__ . '/chevalier-sso.php';
 
 if (class_exists(Plugin::class)) {
     Plugin::uninstall();

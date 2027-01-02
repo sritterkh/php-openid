@@ -5,6 +5,17 @@ All notable changes to this plugin are documented in this file. The format follo
 
 ## [Unreleased]
 
+### Changed
+
+- Renamed to *Chevalier SSO for OpenID Connect* for the plugin directory of wordpress.org: slug and text domain
+  `chevalier-sso`, main file `chevalier-sso.php`, release archive `chevalier-sso-<version>.zip` with the folder
+  `chevalier-sso`. Options, linked identities, hooks, constants and the shortcode keep the prefix `oidcauthentication`,
+  so settings and users are kept. Installations from the release archive: deactivate the plugin, remove the old folder
+  `wp-content/plugins/oidcauthentication` from the file system (not with *Delete* on the plugins page, which runs the
+  uninstall routine and removes the settings and linked identities), install the new archive and activate it.
+- The requests of the plugin's endpoints carry only the parameters and cookies the endpoints read, sanitized; the URI
+  is built from the home URL instead of the Host header.
+
 ### Added
 
 - Filter `oidcauthentication_pre_provision`: refuses a login on the validated authentication before a user is created
@@ -16,11 +27,6 @@ All notable changes to this plugin are documented in this file. The format follo
 
 - A user created by a login that `oidcauthentication_authenticate` refuses is removed again.
 - A pasted client key is no longer kept in the form values of a failed save (references still are).
-
-### Changed
-
-- The requests of the plugin's endpoints carry only the parameters and cookies the endpoints read, sanitized; the URI
-  is built from the home URL instead of the Host header.
 
 ## [1.3.0] - 2026-12-30
 

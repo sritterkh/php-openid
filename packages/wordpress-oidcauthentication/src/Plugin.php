@@ -42,7 +42,7 @@ use wpdb;
 final class Plugin
 {
     public const VERSION = '1.0.0-dev';
-    public const TEXT_DOMAIN = 'oidcauthentication';
+    public const TEXT_DOMAIN = 'chevalier-sso';
 
     private static ?self $instance = null;
 

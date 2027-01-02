@@ -8,7 +8,7 @@ tested package you can install as it is. It also shows how to use the library in
 |---|---|---|
 | [Plain PHP](plain-php.md) | login, registration, claims, refresh, assessment in ~120 lines | http://localhost:8080 |
 | [TYPO3 extension](typo3.md) | frontend and backend users, provider records, step-up, back-channel logout | http://localhost:8080 |
-| [WordPress plugin](wordpress.md) | settings page, provisioning with roles and user meta, single logout | http://localhost:8090 |
+| [WordPress plugin (Chevalier SSO)](wordpress.md) | settings page, provisioning with roles and user meta, single logout | http://localhost:8090 |
 | [Symfony bundle](symfony.md) | security authenticator, users from claims or your provider, RP-initiated logout | http://localhost:8092 |
 | [Contao bundle](contao.md) | members and backend users on top of the Symfony bundle, login buttons, group mapping | http://localhost:8094 |
 | [Laravel package](laravel.md) | session guard, Eloquent users linked by issuer and subject | no local installation |

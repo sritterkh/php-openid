@@ -33,7 +33,7 @@ file_put_contents($directory . '/content/db.php', strtr((string) file_get_conten
     '{SQLITE_IMPLEMENTATION_FOLDER_PATH}' => $sqlite,
     '{SQLITE_PLUGIN}' => 'sqlite-database-integration/load.php',
 ]));
-file_put_contents($directory . '/content/mu-plugins/oidcauthentication.php', "<?php\nrequire " . var_export($plugin . '/oidcauthentication.php', true) . ";\n");
+file_put_contents($directory . '/content/mu-plugins/chevalier-sso.php', "<?php\nrequire " . var_export($plugin . '/chevalier-sso.php', true) . ";\n");
 register_shutdown_function(static function () use ($directory): void {
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
     foreach ($files as $file) {

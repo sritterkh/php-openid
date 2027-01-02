@@ -1,4 +1,4 @@
-=== OpenID Connect Authentication ===
+=== Chevalier SSO for OpenID Connect ===
 Contributors: sritterkh
 Tags: openid connect, oidc, sso, login, keycloak
 Requires at least: 6.8
@@ -8,21 +8,41 @@ Stable tag: trunk
 License: MIT
 License URI: https://opensource.org/license/mit
 
-Sign in with Keycloak, Microsoft Entra ID, Google or any other OpenID Provider. Several providers, user provisioning and single logout.
+Complete, secure-by-default single sign-on for OpenID Connect: PKCE, PAR, DPoP, logout and provisioning, with a security grade per provider.
 
 == Description ==
 
-Sign in to WordPress with any OpenID Provider: Keycloak, Bare.ID, Microsoft Entra ID, AD FS, Google, Auth0 and others.
+Chevalier SSO signs users in to WordPress with any OpenID Provider: Keycloak, Microsoft Entra ID, Google, AD FS, Auth0, Bare.ID, Okta, Zitadel, Authentik and others. It is built around three promises.
 
-* PKCE, issuer identification (RFC 9207), pushed authorization requests and full ID token validation are always on. OAuth 2.1 and FAPI 2.0 profiles, signed request objects, DPoP and mutual TLS are optional.
-* Several providers, set up from presets on the settings page or defined in code, with connection test and security grade.
-* Access conditions on claims; users are created and/or linked, profile fields and roles are mapped from claims.
-* Claims from the ID token, the UserInfo response or the access token (JWT access tokens, e.g. Keycloak roles).
+= Complete =
+
+* Several providers at once, set up from presets on the settings page or defined in code (YAML or PHP).
+* User provisioning: users are created and/or linked at the first login; profile fields, user meta and roles are mapped from claims of the ID token, the UserInfo response or JWT access tokens (e.g. Keycloak roles).
+* Access conditions on claims decide who may sign in at all.
+* Single logout in every variant: RP-initiated, back-channel and front-channel logout.
+* Third-party initiated login, registration links and a shortcode for login buttons on any page.
+* Password logins can be disabled for linked users, for roles or for everybody, with a break-glass constant.
+* All client authentication methods: client secret (basic, post, JWT), private key JWT and mutual TLS.
 * English and German.
-* Single logout: RP-initiated, back-channel and front-channel logout.
-* Password logins can be disabled for linked users, for roles or for everybody.
 
-The plugin is open source and developed at [github.com/sritterkh/php-openid](https://github.com/sritterkh/php-openid), together with the OpenID Connect libraries it is built on. The release archive contains the libraries (in `vendor/`, prefixed to avoid conflicts with other plugins); `composer.json` lists them.
+= Secure by default =
+
+* PKCE, issuer identification (RFC 9207), pushed authorization requests (when the provider supports them) and full ID token validation are always on; nothing has to be hardened by hand.
+* Each provider page tests the connection and shows a security grade with findings and recommendations, so weak configurations are visible before users sign in.
+* Users are matched by issuer and subject, never by a changeable attribute; linking by e-mail address is off by default and only uses addresses the provider marks as verified.
+* Administrator privileges are never assigned without an explicit role mapping rule.
+* Client secrets and pasted keys are stored encrypted with the keys and salts of `wp-config.php`, or referenced from environment variables and files.
+
+= Modern =
+
+* Follows the current best practice of OAuth 2.1 and RFC 9700 (OAuth 2.0 Security Best Current Practice).
+* Optional security profiles for the highest requirements, including the FAPI 2.0 security profile.
+* Sender-constrained tokens with DPoP or mutual TLS, signed request objects (by value or by reference).
+* Built on a standalone, tested OpenID Connect library; the release archive contains it prefixed, so it cannot conflict with other plugins.
+
+The plugin is open source and developed at [github.com/sritterkh/php-openid](https://github.com/sritterkh/php-openid), together with the libraries it is built on. The release archive contains them (in `vendor/`, prefixed to avoid conflicts with other plugins); `composer.json` lists them.
+
+Chevalier SSO is an independent project and not affiliated with or endorsed by the OpenID Foundation. "OpenID" and "OpenID Connect" are trademarks of the OpenID Foundation; other product names are trademarks of their respective owners.
 
 == Installation ==
 
@@ -76,6 +96,10 @@ This plugin connects to the OpenID Providers (identity providers) that an admini
 Which data the provider processes, and under which terms, is decided by the provider you configure; see its terms of service and privacy policy (for example [Microsoft](https://www.microsoft.com/en-us/privacy/privacystatement), [Google](https://policies.google.com/privacy); self-hosted providers such as Keycloak are operated by you).
 
 == Changelog ==
+
+= Unreleased =
+* Renamed to Chevalier SSO for OpenID Connect (slug and text domain `chevalier-sso`). Settings, linked identities, hooks and constants are kept. If you installed the earlier archive `oidcauthentication`, deactivate it and remove its folder from the file system instead of deleting it on the plugins page, which would remove the settings.
+* New filter `oidcauthentication_pre_provision` to refuse logins before users are created or updated.
 
 = 1.3.0 =
 * Requires the current releases of the php-openid libraries; no changes of its own.

@@ -59,7 +59,7 @@ final class PasswordLoginPolicy
     public function authenticate(mixed $user): mixed
     {
         if ($user instanceof WP_User && $this->isDisabledFor($user)) {
-            return new WP_Error('oidcauthentication_password_login_disabled', __('Please sign in with your organisation’s login provider; signing in with a password is disabled for your account.', 'oidcauthentication'));
+            return new WP_Error('oidcauthentication_password_login_disabled', __('Please sign in with your organisation’s login provider; signing in with a password is disabled for your account.', 'chevalier-sso'));
         }
 
         return $user;

@@ -1,14 +1,16 @@
-# OpenID Connect Authentication for WordPress
+# Chevalier SSO for OpenID Connect
 
-OpenID Connect login for WordPress: several providers, user provisioning, single logout, pushed authorization requests
-and security profiles.
+Complete, secure-by-default single sign-on for WordPress with any OpenID Provider: several providers, user
+provisioning, single logout, pushed authorization requests, DPoP, mutual TLS and security profiles up to FAPI 2.0, with
+a security grade per provider.
 
 [![CI](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sritterkh/php-openid/actions/workflows/ci.yml)
 [![WordPress](https://img.shields.io/badge/WordPress-6.8%20%E2%80%93%207.2-blue.svg?logo=wordpress)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%208.4-777bb4.svg?logo=php)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-Part of [php-openid](https://github.com/sritterkh/php-openid). Plugin slug and text domain: `oidcauthentication`.
+Part of [php-openid](https://github.com/sritterkh/php-openid). Plugin slug and text domain: `chevalier-sso`; the
+prefix of options, hooks, constants and the shortcode is `oidcauthentication`.
 
 > [!NOTE]
 > Submitted to the plugin directory of wordpress.org; until it is approved, install the release archive from the
@@ -25,7 +27,7 @@ Part of [php-openid](https://github.com/sritterkh/php-openid). Plugin slug and t
 composer require sritterkh/wordpress-oidcauthentication
 ```
 
-Without Composer, install the release archive `oidcauthentication-<version>.zip` (*Plugins › Add New › Upload
+Without Composer, install the release archive `chevalier-sso-<version>.zip` (*Plugins › Add New › Upload
 Plugin*). Its dependencies are scoped into the namespace `OidcAuthenticationVendor` with
 [PHP-Scoper](https://github.com/humbug/php-scoper), so other plugins can use other versions of them. Build it from the
 monorepository with:
@@ -185,6 +187,9 @@ The integration tests install WordPress (`roots/wordpress-no-content`) with the 
 temporary directory and run the complete flows against the in-process OpenID Provider of `sritterkh/oauth-test-kit`.
 
 ## Trademarks
+
+Chevalier SSO is an independent project and not affiliated with or endorsed by the OpenID Foundation. "OpenID" and
+"OpenID Connect" are trademarks of the OpenID Foundation.
 
 The provider logos in `assets/icons/` are trademarks of their respective owners and are not covered by the MIT license
 of this plugin. They are used only to identify the providers.

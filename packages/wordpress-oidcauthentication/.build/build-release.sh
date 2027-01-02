@@ -5,11 +5,13 @@
 #   packages/wordpress-oidcauthentication/.build/build-release.sh [--wordpress-org] <version> [output directory]
 #
 # --wordpress-org leaves out the bundled translations (only the .pot remains): the plugin directory delivers them from
-# translate.wordpress.org. The archive is then named oidcauthentication-<version>-wordpress-org.zip.
+# translate.wordpress.org. The archive is then named chevalier-sso-<version>-wordpress-org.zip.
 #
 # The libraries of the monorepository are taken from the working tree (path repositories) with the given version.
 set -euo pipefail
 
+# The plugin slug in the plugin directory: the folder in the archive and the text domain.
+slug=chevalier-sso
 wordpress_org=false
 if [ "${1:-}" = "--wordpress-org" ]; then
     wordpress_org=true
@@ -27,10 +29,10 @@ composer install --working-dir="$build/tools" --no-interaction --no-progress --q
 
 # 1. The plugin files and its dependencies, without development files.
 mkdir -p "$work/source"
-for file in oidcauthentication.php uninstall.php readme.txt LICENSE CHANGELOG.md README.md composer.json src templates assets languages; do
+for file in chevalier-sso.php uninstall.php readme.txt LICENSE CHANGELOG.md README.md composer.json src templates assets languages; do
     cp -R "$plugin/$file" "$work/source/"
 done
-sed -i.bak "s/^ \* Version: .*/ * Version:           $version/" "$work/source/oidcauthentication.php" && rm "$work/source/oidcauthentication.php.bak"
+sed -i.bak "s/^ \* Version: .*/ * Version:           $version/" "$work/source/chevalier-sso.php" && rm "$work/source/chevalier-sso.php.bak"
 sed -i.bak "s/^Stable tag: .*/Stable tag: $version/" "$work/source/readme.txt" && rm "$work/source/readme.txt.bak"
 sed -i.bak "s/public const VERSION = '[^']*';/public const VERSION = '$version';/" "$work/source/src/Plugin.php" && rm "$work/source/src/Plugin.php.bak"
 php -r '
@@ -78,7 +80,7 @@ php -r '
 ' "$plugin/composer.json" "$work/scoped/composer.json" "$version"
 
 # The version appears in the plugin header, in readme.txt and in Plugin::VERSION (versions of stylesheets and scripts).
-for check in "oidcauthentication.php: \* Version: *$version\$" "readme.txt:^Stable tag: $version\$" "src/Plugin.php:public const VERSION = '$version';"; do
+for check in "chevalier-sso.php: \* Version: *$version\$" "readme.txt:^Stable tag: $version\$" "src/Plugin.php:public const VERSION = '$version';"; do
     if ! grep -Eq "${check#*:}" "$work/scoped/${check%%:*}"; then
         echo "The version $version is missing in ${check%%:*}." >&2
         exit 1
@@ -86,12 +88,12 @@ for check in "oidcauthentication.php: \* Version: *$version\$" "readme.txt:^Stab
 done
 
 # 3. The archive: one folder named after the plugin slug, as WordPress expects.
-mv "$work/scoped" "$work/oidcauthentication"
-archive="$output/oidcauthentication-$version.zip"
+mv "$work/scoped" "$work/$slug"
+archive="$output/$slug-$version.zip"
 if [ "$wordpress_org" = true ]; then
-    find "$work/oidcauthentication/languages" -type f ! -name '*.pot' -delete
-    archive="$output/oidcauthentication-$version-wordpress-org.zip"
+    find "$work/$slug/languages" -type f ! -name '*.pot' -delete
+    archive="$output/$slug-$version-wordpress-org.zip"
 fi
 rm -f "$archive"
-(cd "$work" && find oidcauthentication -exec touch -t 202601010000 {} + && find oidcauthentication -type f | LC_ALL=C sort | zip -qX "$archive" -@)
+(cd "$work" && find "$slug" -exec touch -t 202601010000 {} + && find "$slug" -type f | LC_ALL=C sort | zip -qX "$archive" -@)
 echo "$archive"

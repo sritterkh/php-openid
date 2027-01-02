@@ -11,7 +11,7 @@
     <circle cx="128" cy="116" r="22" fill="#ffffff"/>
     <path d="M117 128 H139 L146 172 H110 Z" fill="#ffffff"/>
   </g>
-  <text x="250" y="118" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#ffffff">OpenID Connect</text>
-  <text x="250" y="164" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#ffffff">Authentication</text>
-  <text x="252" y="200" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#c7d2fe">Secure by default · several providers · single logout</text>
+  <text x="250" y="116" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#ffffff">Chevalier SSO</text>
+  <text x="252" y="156" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="26" fill="#e0e7ff">for OpenID Connect</text>
+  <text x="252" y="200" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#c7d2fe">Complete · secure by default · modern</text>
 </svg>

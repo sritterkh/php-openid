@@ -182,12 +182,12 @@ final class AdminTest extends IntegrationTestCase
     public function everyTextHasAGermanTranslation(): void
     {
         $root = \dirname(__DIR__, 2);
-        $translations = require $root . '/languages/oidcauthentication-de_DE.l10n.php';
+        $translations = require $root . '/languages/chevalier-sso-de_DE.l10n.php';
         self::assertIsArray($translations);
         $messages = $translations['messages'] ?? null;
         self::assertIsArray($messages);
 
-        $files = [$root . '/oidcauthentication.php'];
+        $files = [$root . '/chevalier-sso.php'];
         foreach (['src', 'templates'] as $directory) {
             $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/' . $directory, FilesystemIterator::SKIP_DOTS));
             foreach ($iterator as $file) {
@@ -198,7 +198,7 @@ final class AdminTest extends IntegrationTestCase
         }
         $missing = [];
         foreach ($files as $file) {
-            preg_match_all("/(?:__|esc_html__|esc_attr__|esc_html_e|esc_attr_e|_e)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'\\s*,\\s*'oidcauthentication'\\s*\\)/", (string) file_get_contents($file), $matches);
+            preg_match_all("/(?:__|esc_html__|esc_attr__|esc_html_e|esc_attr_e|_e)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'\\s*,\\s*'chevalier-sso'\\s*\\)/", (string) file_get_contents($file), $matches);
             foreach ($matches[1] as $text) {
                 $text = str_replace("\\'", "'", $text);
                 if (!isset($messages[$text])) {

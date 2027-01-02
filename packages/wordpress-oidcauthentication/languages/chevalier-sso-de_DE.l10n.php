@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-// Generated from oidcauthentication-de_DE.po.
-return ['project-id-version' => 'OpenID Connect Authentication', 'language' => 'de_DE', 'plural-forms' => 'nplurals=2; plural=(n != 1);', 'x-domain' => 'oidcauthentication', 'messages' => [
+// Generated from chevalier-sso-de_DE.po.
+return ['project-id-version' => 'Chevalier SSO for OpenID Connect', 'language' => 'de_DE', 'plural-forms' => 'nplurals=2; plural=(n != 1);', 'x-domain' => 'chevalier-sso', 'messages' => [
     'Single sign-on' => 'Single Sign-on',
     'Identities at login providers that sign in as this user. They are linked at the first login; unlink an identity to make the next login with it a first login again.' => 'Identitäten bei Login-Anbietern, die sich als dieser Benutzer anmelden. Sie werden bei der ersten Anmeldung verknüpft; trennen Sie eine Identität, damit die nächste Anmeldung damit wieder eine erste Anmeldung ist.',
     'Provider' => 'Anbieter',
@@ -218,5 +218,5 @@ return ['project-id-version' => 'OpenID Connect Authentication', 'language' => '
     'Save provider' => 'Anbieter speichern',
     'Delete this provider? Users linked to it can no longer sign in with it.' => 'Diesen Anbieter löschen? Damit verknüpfte Benutzer können sich darüber nicht mehr anmelden.',
     'Delete provider' => 'Anbieter löschen',
-    'OpenID Connect Authentication is incomplete: its dependencies are missing. Install the release archive or run "composer install".' => 'OpenID Connect Authentication ist unvollständig: Die Abhängigkeiten fehlen. Installieren Sie das Release-Archiv oder führen Sie „composer install“ aus.',
+    'Chevalier SSO is incomplete: its dependencies are missing. Install the release archive or run "composer install".' => 'Chevalier SSO ist unvollständig: Die Abhängigkeiten fehlen. Installieren Sie das Release-Archiv oder führen Sie „composer install“ aus.',
 ]];

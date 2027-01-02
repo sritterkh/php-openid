@@ -12,10 +12,10 @@ fi
 
 if ! wp core is-installed 2>/dev/null; then
     echo "Setting up WordPress …"
-    wp core install --url=http://localhost:8090 --title='OpenID Connect Authentication (local)' \
+    wp core install --url=http://localhost:8090 --title='Chevalier SSO (local)' \
         --admin_user=admin --admin_password='Admin123!local' --admin_email=admin@example.org --skip-email
     wp rewrite structure '/%postname%/' --hard
-    wp plugin activate oidcauthentication
+    wp plugin activate chevalier-sso
     wp post create --post_type=page --post_status=publish --post_title='Members' --post_name=members \
         --post_content='<!-- wp:shortcode -->[oidcauthentication_login redirect_to="/members/"]<!-- /wp:shortcode -->'
 fi

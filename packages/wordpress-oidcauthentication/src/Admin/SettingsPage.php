@@ -33,7 +33,7 @@ final class SettingsPage
     public function register(): void
     {
         add_action('admin_menu', function (): void {
-            $hook = add_options_page(__('OpenID Connect', 'oidcauthentication'), __('OpenID Connect', 'oidcauthentication'), self::CAPABILITY, self::SLUG, $this->render(...));
+            $hook = add_options_page(__('OpenID Connect', 'chevalier-sso'), __('OpenID Connect', 'chevalier-sso'), self::CAPABILITY, self::SLUG, $this->render(...));
             $this->hook = \is_string($hook) ? $hook : '';
         });
         add_action('admin_enqueue_scripts', function (string $hook): void {
@@ -46,7 +46,7 @@ final class SettingsPage
         add_action('admin_post_oidcauthentication_delete_provider', $this->deleteProvider(...));
         add_action('admin_post_oidcauthentication_save_settings', $this->saveSettings(...));
         add_filter('plugin_action_links_' . plugin_basename($this->plugin->file), fn(array $links): array => [
-            '<a href="' . esc_url(self::url()) . '">' . esc_html__('Settings', 'oidcauthentication') . '</a>',
+            '<a href="' . esc_url(self::url()) . '">' . esc_html__('Settings', 'chevalier-sso') . '</a>',
             ...$links,
         ]);
     }
@@ -62,7 +62,7 @@ final class SettingsPage
     public function render(): void
     {
         if (!current_user_can(self::CAPABILITY)) {
-            wp_die(esc_html__('You are not allowed to manage the login providers.', 'oidcauthentication'), 403);
+            wp_die(esc_html__('You are not allowed to manage the login providers.', 'chevalier-sso'), 403);
         }
         $view = self::query('view');
         $identifier = self::query('provider');
@@ -102,7 +102,7 @@ final class SettingsPage
 
         $stored = self::storedProviders();
         if ($original === '' && (isset($stored[$identifier]) || $this->plugin->providers()->find($identifier) !== null)) {
-            $this->fail($input, __('A provider with this identifier exists already.', 'oidcauthentication'), $identifier);
+            $this->fail($input, __('A provider with this identifier exists already.', 'chevalier-sso'), $identifier);
         }
         $existing = \is_array($stored[$identifier] ?? null) ? $stored[$identifier] : [];
         $encryption = new SecretEncryption();
@@ -204,7 +204,7 @@ final class SettingsPage
     private function authorize(): void
     {
         if (!current_user_can(self::CAPABILITY)) {
-            wp_die(esc_html__('You are not allowed to manage the login providers.', 'oidcauthentication'), 403);
+            wp_die(esc_html__('You are not allowed to manage the login providers.', 'chevalier-sso'), 403);
         }
     }
 

@@ -1,6 +1,6 @@
 {
     "name": "sritterkh/wordpress-oidcauthentication-local",
-    "description": "Local WordPress installation for trying out the OpenID Connect Authentication plugin of this monorepository.",
+    "description": "Local WordPress installation for trying out the Chevalier SSO plugin of this monorepository.",
     "license": "MIT",
     "type": "project",
     "require": {
@@ -23,7 +23,7 @@
     "extra": {
         "wordpress-install-dir": "wordpress",
         "installer-paths": {
-            "wordpress/wp-content/plugins/oidcauthentication/": ["sritterkh/wordpress-oidcauthentication"]
+            "wordpress/wp-content/plugins/chevalier-sso/": ["sritterkh/wordpress-oidcauthentication"]
         }
     },
     "config": {

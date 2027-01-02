@@ -37,21 +37,21 @@ final class UserProfile
         $providers = $this->plugin->providers()->all();
         $action = admin_url('admin-post.php');
         ?>
-        <h2 id="oidcauthentication-identities"><?php esc_html_e('Single sign-on', 'oidcauthentication'); ?></h2>
-        <p class="description"><?php esc_html_e('Identities at login providers that sign in as this user. They are linked at the first login; unlink an identity to make the next login with it a first login again.', 'oidcauthentication'); ?></p>
+        <h2 id="oidcauthentication-identities"><?php esc_html_e('Single sign-on', 'chevalier-sso'); ?></h2>
+        <p class="description"><?php esc_html_e('Identities at login providers that sign in as this user. They are linked at the first login; unlink an identity to make the next login with it a first login again.', 'chevalier-sso'); ?></p>
         <table class="widefat striped" style="max-width: 60rem">
             <thead>
                 <tr>
-                    <th><?php esc_html_e('Provider', 'oidcauthentication'); ?></th>
-                    <th><?php esc_html_e('Subject', 'oidcauthentication'); ?></th>
-                    <th><?php esc_html_e('Issuer', 'oidcauthentication'); ?></th>
-                    <th><?php esc_html_e('Last login', 'oidcauthentication'); ?></th>
+                    <th><?php esc_html_e('Provider', 'chevalier-sso'); ?></th>
+                    <th><?php esc_html_e('Subject', 'chevalier-sso'); ?></th>
+                    <th><?php esc_html_e('Issuer', 'chevalier-sso'); ?></th>
+                    <th><?php esc_html_e('Last login', 'chevalier-sso'); ?></th>
                     <th></th>
                 </tr>
             </thead>
             <tbody>
                 <?php if ($identities === []) : ?>
-                    <tr><td colspan="5"><?php esc_html_e('No linked identity.', 'oidcauthentication'); ?></td></tr>
+                    <tr><td colspan="5"><?php esc_html_e('No linked identity.', 'chevalier-sso'); ?></td></tr>
                 <?php endif; ?>
                 <?php foreach ($identities as $hash => $identity) : ?>
                     <tr>
@@ -60,7 +60,7 @@ final class UserProfile
                         <td><code><?php echo esc_html($identity['iss']); ?></code></td>
                         <td><?php echo esc_html(self::date($identity['last_login'])); ?></td>
                         <td>
-                            <button type="submit" form="oidcauthentication-unlink-<?php echo esc_attr($hash); ?>" class="button-link button-link-delete"><?php esc_html_e('Unlink', 'oidcauthentication'); ?></button>
+                            <button type="submit" form="oidcauthentication-unlink-<?php echo esc_attr($hash); ?>" class="button-link button-link-delete"><?php esc_html_e('Unlink', 'chevalier-sso'); ?></button>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -68,15 +68,15 @@ final class UserProfile
         </table>
         <?php if ($providers !== []) : ?>
             <p>
-                <label for="oidcauthentication-link-provider" class="screen-reader-text"><?php esc_html_e('Provider', 'oidcauthentication'); ?></label>
+                <label for="oidcauthentication-link-provider" class="screen-reader-text"><?php esc_html_e('Provider', 'chevalier-sso'); ?></label>
                 <select id="oidcauthentication-link-provider" name="oidcauthentication_provider" form="oidcauthentication-link">
                     <?php foreach ($providers as $provider) : ?>
                         <option value="<?php echo esc_attr($provider->identifier); ?>"><?php echo esc_html($provider->title); ?></option>
                     <?php endforeach; ?>
                 </select>
-                <label for="oidcauthentication-link-subject" class="screen-reader-text"><?php esc_html_e('Subject', 'oidcauthentication'); ?></label>
-                <input type="text" id="oidcauthentication-link-subject" name="oidcauthentication_subject" form="oidcauthentication-link" class="regular-text code" placeholder="<?php esc_attr_e('Subject ("sub") at the provider', 'oidcauthentication'); ?>">
-                <button type="submit" form="oidcauthentication-link" class="button"><?php esc_html_e('Link identity', 'oidcauthentication'); ?></button>
+                <label for="oidcauthentication-link-subject" class="screen-reader-text"><?php esc_html_e('Subject', 'chevalier-sso'); ?></label>
+                <input type="text" id="oidcauthentication-link-subject" name="oidcauthentication_subject" form="oidcauthentication-link" class="regular-text code" placeholder="<?php esc_attr_e('Subject ("sub") at the provider', 'chevalier-sso'); ?>">
+                <button type="submit" form="oidcauthentication-link" class="button"><?php esc_html_e('Link identity', 'chevalier-sso'); ?></button>
             </p>
         <?php endif; ?>
         <?php
@@ -137,10 +137,10 @@ final class UserProfile
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- selects a message only
         $notice = isset($_GET['oidcauthentication_notice']) && \is_string($_GET['oidcauthentication_notice']) ? sanitize_key(wp_unslash($_GET['oidcauthentication_notice'])) : '';
         $messages = [
-            'linked' => ['success', __('The identity was linked.', 'oidcauthentication')],
-            'unlinked' => ['success', __('The identity was unlinked.', 'oidcauthentication')],
-            'link_invalid' => ['error', __('Select a provider and enter the subject of the user at the provider.', 'oidcauthentication')],
-            'link_taken' => ['error', __('This identity is already linked to another user.', 'oidcauthentication')],
+            'linked' => ['success', __('The identity was linked.', 'chevalier-sso')],
+            'unlinked' => ['success', __('The identity was unlinked.', 'chevalier-sso')],
+            'link_invalid' => ['error', __('Select a provider and enter the subject of the user at the provider.', 'chevalier-sso')],
+            'link_taken' => ['error', __('This identity is already linked to another user.', 'chevalier-sso')],
         ];
         if (isset($messages[$notice])) {
             printf('<div class="notice notice-%s is-dismissible"><p>%s</p></div>', esc_attr($messages[$notice][0]), esc_html($messages[$notice][1]));
@@ -167,7 +167,7 @@ final class UserProfile
     private function authorize(int $userId): void
     {
         if (!current_user_can(SettingsPage::CAPABILITY) || !current_user_can('edit_user', $userId)) {
-            wp_die(esc_html__('You are not allowed to change the linked identities.', 'oidcauthentication'), 403);
+            wp_die(esc_html__('You are not allowed to change the linked identities.', 'chevalier-sso'), 403);
         }
     }
 

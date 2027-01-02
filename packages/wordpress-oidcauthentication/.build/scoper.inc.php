@@ -25,7 +25,7 @@ return [
             ->notPath('#^bin/#')
             ->notName(['*.md', 'phpunit.xml*', 'Makefile', '.editorconfig', 'psalm.xml', 'phpstan*.neon*', 'infection.json*'])
             ->exclude(['doc', 'docs', 'test', 'tests', 'Tests']),
-        Finder::create()->append(['oidcauthentication.php', 'uninstall.php', 'composer.json']),
+        Finder::create()->append(['chevalier-sso.php', 'uninstall.php', 'composer.json']),
     ],
     'exclude-namespaces' => ['Sritterkh\\WordPressOidcAuthentication'],
     'exclude-classes' => [...$excludes('classes'), ...$excludes('interfaces'), ...$excludes('traits'), 'WP_CLI'],
