@@ -270,7 +270,7 @@ final class AuthenticationRequest
     public function toAuthorizationRequest(): AuthorizationRequest
     {
         $parameters = array_filter([
-            'prompt' => $this->prompt === [] ? null : implode(' ', array_map(static fn(Prompt $prompt): string => $prompt->value, $this->prompt)),
+            'prompt' => $this->prompt === [] ? null : implode(' ', \array_map(static fn(Prompt $prompt): string => $prompt->value, $this->prompt)),
             'max_age' => $this->maxAge === null ? null : (string) $this->maxAge,
             'login_hint' => $this->loginHint,
             'id_token_hint' => $this->idTokenHint,

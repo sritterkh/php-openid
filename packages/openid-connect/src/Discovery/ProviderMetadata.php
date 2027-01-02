@@ -42,7 +42,7 @@ final class ProviderMetadata
         }
         foreach (self::STRING_LISTS as $member) {
             $value = $metadata->get($member);
-            if ($value !== null && (!\is_array($value) || !array_is_list($value) || array_filter($value, is_string(...)) !== $value)) {
+            if ($value !== null && (!\is_array($value) || !array_is_list($value) || array_filter($value, \is_string(...)) !== $value)) {
                 $violations[] = \sprintf('The provider metadata member "%s" must be an array of strings.', $member);
             }
         }
@@ -142,6 +142,6 @@ final class ProviderMetadata
             return null;
         }
 
-        return array_values(array_filter($value, is_string(...)));
+        return array_values(array_filter($value, \is_string(...)));
     }
 }

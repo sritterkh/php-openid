@@ -72,7 +72,7 @@ final class Jwk
 
         if (\array_key_exists('key_ops', $parameters)) {
             $ops = $parameters['key_ops'];
-            if (!\is_array($ops) || !array_is_list($ops) || array_filter($ops, is_string(...)) !== $ops) {
+            if (!\is_array($ops) || !array_is_list($ops) || array_filter($ops, \is_string(...)) !== $ops) {
                 throw new InvalidKeyException('The JWK member "key_ops" must be a list of strings.');
             }
         }

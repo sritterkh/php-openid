@@ -155,7 +155,7 @@ final class EndToEndTest extends TestCase
         self::assertTrue($rp->oauth->context->negotiated()->issuerParameterRequired);
 
         $report = new SecurityScorer()->assessClient($rp->oauth->context);
-        self::assertSame('A', $report->grade(), implode("\n", array_map(static fn($f): string => $f->id, $report->issues())));
+        self::assertSame('A', $report->grade(), implode("\n", \array_map(static fn($f): string => $f->id, $report->issues())));
     }
 
     #[Test]
@@ -297,7 +297,7 @@ final class EndToEndTest extends TestCase
 
         self::assertSame('Alice', $result->userInfo?->claims['name'] ?? null);
         self::assertSame($this->provider->issuer . '/mtls/userinfo', $rp->providerMetadata()->userInfoEndpoint());
-        $paths = array_map(static fn($request): string => $request->getUri()->getPath(), $this->provider->requests);
+        $paths = \array_map(static fn($request): string => $request->getUri()->getPath(), $this->provider->requests);
         self::assertContains('/mtls/par', $paths);
         self::assertContains('/mtls/token', $paths);
 
@@ -334,7 +334,7 @@ final class EndToEndTest extends TestCase
         self::assertSame('ES256', $this->provider->requestObjects[0]['header']['alg'] ?? null);
         self::assertArrayHasKey('dpop_jkt', $this->provider->requestObjects[0]['claims']);
         $report = $rp->assessSecurity();
-        self::assertSame('A', $report->grade(), implode("\n", array_map(static fn($f): string => $f->id, $report->issues())));
+        self::assertSame('A', $report->grade(), implode("\n", \array_map(static fn($f): string => $f->id, $report->issues())));
     }
 
     private function relyingParty(AutomaticClientAuthentication $authentication, bool $oauth21 = false, ?Jar $jar = null, ?\Sritterkh\OAuth\Extension\Extension $extension = null): RelyingParty

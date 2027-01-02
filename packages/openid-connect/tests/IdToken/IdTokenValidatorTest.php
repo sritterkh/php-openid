@@ -343,7 +343,7 @@ final class IdTokenValidatorTest extends TestCase
             maxAge: $maxAge,
             requireAuthTime: ($overrides['requireAuthTime'] ?? false) === true,
             accessToken: $accessToken,
-            trustedAudiences: array_values(array_filter($trusted, is_string(...))),
+            trustedAudiences: array_values(array_filter($trusted, \is_string(...))),
         );
     }
 

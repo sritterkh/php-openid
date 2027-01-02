@@ -199,7 +199,7 @@ final class RelyingParty
      */
     public function initiateLogin(ServerRequestInterface $request, ?array $allowedTargetPrefixes = null): InitiatedLogin
     {
-        $allowedTargetPrefixes ??= array_values(array_unique(array_map(
+        $allowedTargetPrefixes ??= array_values(array_unique(\array_map(
             static fn(string $uri): string => (string) parse_url($uri, \PHP_URL_SCHEME) . '://' . (string) parse_url($uri, \PHP_URL_HOST) . (parse_url($uri, \PHP_URL_PORT) === null ? '' : ':' . parse_url($uri, \PHP_URL_PORT)),
             $this->configuration->client->redirectUris,
         )));

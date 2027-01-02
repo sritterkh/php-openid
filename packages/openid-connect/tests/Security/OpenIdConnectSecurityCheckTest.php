@@ -33,7 +33,7 @@ final class OpenIdConnectSecurityCheckTest extends TestCase
 
         self::assertSame(
             ['id_token.algorithm_pinned' => 'excellent', 'id_token.additional_audiences' => 'acceptable', 'id_token.encrypted' => 'excellent', 'userinfo.signing_available' => 'good'],
-            array_combine(array_map(static fn(Finding $f): string => $f->id, $findings), array_map(static fn(Finding $f): string => $f->rating->value, $findings)),
+            array_combine(\array_map(static fn(Finding $f): string => $f->id, $findings), \array_map(static fn(Finding $f): string => $f->rating->value, $findings)),
         );
     }
 

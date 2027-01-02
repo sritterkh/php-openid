@@ -115,7 +115,7 @@ final class RegistrationTest extends TestCase
         self::assertArrayNotHasKey('request_object_signing_alg', RegistrationMetadata::fromConfiguration($negotiated));
 
         $rp = RelyingParty::create($fixed, new TestEnvironment(new FakeOpenIdProvider())->environment);
-        self::assertSame(['jar'], array_map(static fn(array $jwk): mixed => $jwk['kid'] ?? null, $rp->publicJwks()['keys']));
+        self::assertSame(['jar'], \array_map(static fn(array $jwk): mixed => $jwk['kid'] ?? null, $rp->publicJwks()['keys']));
         self::assertArrayNotHasKey('d', $rp->publicJwks()['keys'][0] ?? []);
     }
 

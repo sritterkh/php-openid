@@ -66,7 +66,7 @@ final class PemImporter
                     throw new InvalidKeyException('The private key does not match the certificate.');
                 }
             }
-            $parameters['x5c'] = array_map(base64_encode(...), $certificates);
+            $parameters['x5c'] = \array_map(base64_encode(...), $certificates);
             $parameters['x5t'] = Base64Url::encode(sha1($certificates[0], true));
             $parameters['x5t#S256'] = Base64Url::encode(hash('sha256', $certificates[0], true));
         }
@@ -90,7 +90,7 @@ final class PemImporter
             $rsa = $details['rsa'];
             $members = ['n' => 'n', 'e' => 'e'] + ($private ? ['d' => 'd', 'p' => 'p', 'q' => 'q', 'dp' => 'dmp1', 'dq' => 'dmq1', 'qi' => 'iqmp'] : []);
 
-            return ['kty' => 'RSA'] + array_map(static fn(string $source): string => Base64Url::encode(self::binary($rsa, $source)), $members);
+            return ['kty' => 'RSA'] + \array_map(static fn(string $source): string => Base64Url::encode(self::binary($rsa, $source)), $members);
         }
 
         if ($type === \OPENSSL_KEYTYPE_EC && \is_array($details['ec'] ?? null)) {

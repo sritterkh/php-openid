@@ -34,13 +34,13 @@ abstract class AbstractJweDecrypter implements JweDecrypter
         if (!\in_array($algorithm, $allowedAlgorithms, true)) {
             throw AlgorithmNotAllowedException::create(
                 $algorithm->value,
-                array_map(static fn(KeyEncryptionAlgorithm $allowed): string => $allowed->value, $allowedAlgorithms),
+                \array_map(static fn(KeyEncryptionAlgorithm $allowed): string => $allowed->value, $allowedAlgorithms),
             );
         }
         if (!\in_array($contentAlgorithm, $allowedContentAlgorithms, true)) {
             throw AlgorithmNotAllowedException::create(
                 $contentAlgorithm->value,
-                array_map(static fn(ContentEncryptionAlgorithm $allowed): string => $allowed->value, $allowedContentAlgorithms),
+                \array_map(static fn(ContentEncryptionAlgorithm $allowed): string => $allowed->value, $allowedContentAlgorithms),
             );
         }
 

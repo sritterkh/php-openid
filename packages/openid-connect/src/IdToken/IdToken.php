@@ -38,7 +38,7 @@ final class IdToken
     {
         $aud = $this->claims['aud'] ?? null;
 
-        return \is_string($aud) ? [$aud] : (\is_array($aud) ? array_values(array_filter($aud, is_string(...))) : []);
+        return \is_string($aud) ? [$aud] : (\is_array($aud) ? array_values(array_filter($aud, \is_string(...))) : []);
     }
 
     public function expiresAt(): DateTimeImmutable
@@ -75,7 +75,7 @@ final class IdToken
     {
         $amr = $this->claims['amr'] ?? null;
 
-        return \is_array($amr) ? array_values(array_filter($amr, is_string(...))) : [];
+        return \is_array($amr) ? array_values(array_filter($amr, \is_string(...))) : [];
     }
 
     public function authorizedParty(): ?string

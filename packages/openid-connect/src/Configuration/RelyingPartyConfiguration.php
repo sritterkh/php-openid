@@ -97,11 +97,11 @@ final class RelyingPartyConfiguration
         }
 
         $trusted = $options['trusted_audiences'] ?? [];
-        if (!\is_array($trusted) || !array_is_list($trusted) || array_filter($trusted, is_string(...)) !== $trusted) {
+        if (!\is_array($trusted) || !array_is_list($trusted) || array_filter($trusted, \is_string(...)) !== $trusted) {
             throw ConfigurationException::invalid('"openid_connect.trusted_audiences" must be a list of strings.');
         }
         $postLogout = $options['post_logout_redirect_uris'] ?? [];
-        if (!\is_array($postLogout) || !array_is_list($postLogout) || array_filter($postLogout, is_string(...)) !== $postLogout) {
+        if (!\is_array($postLogout) || !array_is_list($postLogout) || array_filter($postLogout, \is_string(...)) !== $postLogout) {
             throw ConfigurationException::invalid('"openid_connect.post_logout_redirect_uris" must be a list of URIs.');
         }
         $maxAge = $options['default_max_age'] ?? null;

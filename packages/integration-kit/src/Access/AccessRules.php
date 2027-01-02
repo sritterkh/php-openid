@@ -74,7 +74,7 @@ final class AccessRules
             return true;
         }
         $claims = $claims instanceof ClaimSet ? $claims : ClaimSet::fromArray($claims);
-        $matches = array_map(static fn(AccessCondition $condition): bool => $condition->matches($claims), $this->conditions);
+        $matches = \array_map(static fn(AccessCondition $condition): bool => $condition->matches($claims), $this->conditions);
 
         return $this->match === self::MATCH_ALL ? !\in_array(false, $matches, true) : \in_array(true, $matches, true);
     }
@@ -86,7 +86,7 @@ final class AccessRules
      */
     public function references(): array
     {
-        return array_map(static fn(AccessCondition $condition): string => $condition->claim, $this->conditions);
+        return \array_map(static fn(AccessCondition $condition): string => $condition->claim, $this->conditions);
     }
 
     public function isRestricted(): bool

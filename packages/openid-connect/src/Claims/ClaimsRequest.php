@@ -98,7 +98,7 @@ final class ClaimsRequest
 
         $values = \is_array($acr['values'] ?? null) ? $acr['values'] : (isset($acr['value']) ? [$acr['value']] : []);
 
-        return array_values(array_filter($values, is_string(...)));
+        return array_values(array_filter($values, \is_string(...)));
     }
 
     /**

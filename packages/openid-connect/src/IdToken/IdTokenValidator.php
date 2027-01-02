@@ -85,7 +85,7 @@ final class IdTokenValidator
         $this->validateAuthentication($claims, $expected, $now);
         $this->validateAccessTokenHash($claims, $verified->algorithm, $expected);
 
-        if (\array_key_exists('amr', $claims) && (!\is_array($claims['amr']) || array_filter($claims['amr'], is_string(...)) !== $claims['amr'])) {
+        if (\array_key_exists('amr', $claims) && (!\is_array($claims['amr']) || array_filter($claims['amr'], \is_string(...)) !== $claims['amr'])) {
             throw InvalidIdTokenException::because('"amr" is not a list of strings');
         }
 
@@ -150,7 +150,7 @@ final class IdTokenValidator
     {
         $aud = $claims['aud'] ?? null;
         $audiences = \is_string($aud) ? [$aud] : (\is_array($aud) && array_is_list($aud) ? $aud : null);
-        if ($audiences === null || $audiences === [] || array_filter($audiences, is_string(...)) !== $audiences) {
+        if ($audiences === null || $audiences === [] || array_filter($audiences, \is_string(...)) !== $audiences) {
             throw InvalidIdTokenException::because('"aud" is missing or invalid');
         }
         if (!\in_array($expected->clientId, $audiences, true)) {

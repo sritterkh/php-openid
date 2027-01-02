@@ -34,7 +34,7 @@ abstract class AbstractJwsVerifier implements JwsVerifier
         if (!\in_array($algorithm, $allowedAlgorithms, true)) {
             throw AlgorithmNotAllowedException::create(
                 $algorithm->value,
-                array_map(static fn(SignatureAlgorithm $allowed): string => $allowed->value, $allowedAlgorithms),
+                \array_map(static fn(SignatureAlgorithm $allowed): string => $allowed->value, $allowedAlgorithms),
             );
         }
 

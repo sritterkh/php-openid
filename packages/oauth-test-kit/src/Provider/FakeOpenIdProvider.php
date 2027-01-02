@@ -715,7 +715,7 @@ final class FakeOpenIdProvider implements ClientInterface
         }
         $metadata = json_decode((string) $request->getBody(), true);
         $redirectUris = \is_array($metadata) ? ($metadata['redirect_uris'] ?? null) : null;
-        if (!\is_array($metadata) || !\is_array($redirectUris) || $redirectUris === [] || array_filter($redirectUris, is_string(...)) !== $redirectUris) {
+        if (!\is_array($metadata) || !\is_array($redirectUris) || $redirectUris === [] || array_filter($redirectUris, \is_string(...)) !== $redirectUris) {
             return self::error(400, 'invalid_redirect_uri');
         }
 
@@ -723,7 +723,7 @@ final class FakeOpenIdProvider implements ClientInterface
         $method = \is_string($metadata['token_endpoint_auth_method'] ?? null) ? $metadata['token_endpoint_auth_method'] : 'client_secret_basic';
         $secret = \in_array($method, ['client_secret_basic', 'client_secret_post', 'client_secret_jwt'], true) ? bin2hex(random_bytes(24)) : null;
         $jwks = $metadata['jwks'] ?? null;
-        $keys = \is_array($jwks) ? JwkSet::fromArray(array_filter($jwks, is_string(...), \ARRAY_FILTER_USE_KEY)) : null;
+        $keys = \is_array($jwks) ? JwkSet::fromArray(array_filter($jwks, \is_string(...), \ARRAY_FILTER_USE_KEY)) : null;
         $this->registerClient($clientId, $secret, array_values($redirectUris), $keys);
         foreach (\is_array($metadata['post_logout_redirect_uris'] ?? null) ? $metadata['post_logout_redirect_uris'] : [] as $uri) {
             if (\is_string($uri)) {

@@ -117,7 +117,7 @@ final class JwkSet implements IteratorAggregate, Countable
      */
     public function toArray(): array
     {
-        return ['keys' => array_map(static fn(Jwk $key): array => $key->toArray(), $this->keys)];
+        return ['keys' => \array_map(static fn(Jwk $key): array => $key->toArray(), $this->keys)];
     }
 
     public function count(): int
