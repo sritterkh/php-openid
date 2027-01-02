@@ -19,6 +19,8 @@ use Sritterkh\WordPressOidcAuthentication\Environment\SecretEncryption;
 use Sritterkh\WordPressOidcAuthentication\Environment\TransientCache;
 use Sritterkh\WordPressOidcAuthentication\Environment\WordPressHttpClient;
 use Sritterkh\WordPressOidcAuthentication\Environment\WordPressKeyProvider;
+use Sritterkh\WordPressOidcAuthentication\Http\CookieTransactionStore;
+use Sritterkh\WordPressOidcAuthentication\Http\ServerRequestFactory;
 use WP_Error;
 
 #[CoversClass(WordPressHttpClient::class)]
@@ -27,6 +29,7 @@ use WP_Error;
 #[CoversClass(SecretEncryption::class)]
 #[CoversClass(WordPressKeyProvider::class)]
 #[CoversClass(Logger::class)]
+#[CoversClass(ServerRequestFactory::class)]
 final class EnvironmentTest extends IntegrationTestCase
 {
     protected function tearDown(): void
@@ -34,6 +37,27 @@ final class EnvironmentTest extends IntegrationTestCase
         remove_all_filters('pre_http_request');
         remove_all_actions('oidcauthentication_log');
         parent::tearDown();
+    }
+
+    #[Test]
+    public function requestsCarryOnlyTheSanitizedValuesOfTheEndpoints(): void
+    {
+        $saved = $_SERVER;
+        $_SERVER['HTTP_HOST'] = 'attacker.example';
+        $_SERVER['HTTP_X_SECRET'] = 'header';
+        try {
+            $request = self::serverRequest('POST', '/wp-login.php', ['action' => 'oidcauthentication-callback', 'provider' => 'Company<', 'other' => 'x'], [CookieTransactionStore::COOKIE => "abc%41\x01", 'wordpress_logged_in_x' => 'session'], ['code' => "c%2Fd\n", 'error_description' => '<b>No</b>', 'unrelated' => 'y']);
+        } finally {
+            $_SERVER = $saved;
+        }
+
+        self::assertSame(['action' => 'oidcauthentication-callback', 'provider' => 'company'], $request->getQueryParams());
+        self::assertSame(['code' => 'c%2Fd', 'error_description' => 'No'], $request->getParsedBody());
+        self::assertSame([CookieTransactionStore::COOKIE => 'abc%41'], $request->getCookieParams());
+        self::assertSame('example.org', $request->getUri()->getHost(), 'the host comes from the home URL');
+        self::assertSame('/wp-login.php', $request->getUri()->getPath());
+        self::assertSame([], $request->getHeader('x-secret'));
+        self::assertSame(['REQUEST_METHOD' => 'POST'], $request->getServerParams());
     }
 
     #[Test]

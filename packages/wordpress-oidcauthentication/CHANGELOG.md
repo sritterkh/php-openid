@@ -17,6 +17,11 @@ All notable changes to this plugin are documented in this file. The format follo
 - A user created by a login that `oidcauthentication_authenticate` refuses is removed again.
 - A pasted client key is no longer kept in the form values of a failed save (references still are).
 
+### Changed
+
+- The requests of the plugin's endpoints carry only the parameters and cookies the endpoints read, sanitized; the URI
+  is built from the home URL instead of the Host header.
+
 ## [1.3.0] - 2026-12-30
 
 Released because `sritterkh/oauth-client` 1.3.0 and `sritterkh/integration-kit` 1.3.0 are required; no changes of
