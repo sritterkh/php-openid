@@ -19,10 +19,10 @@ parameters:
         - packages/typo3-oidcauthentication/Classes
         - packages/typo3-oidcauthentication/Configuration
         - packages/typo3-oidcauthentication/Tests
-        - packages/wordpress-oidcauthentication/src
-        - packages/wordpress-oidcauthentication/tests
-        - packages/wordpress-oidcauthentication/chevalier-sso.php
-        - packages/wordpress-oidcauthentication/uninstall.php
+        - packages/wordpress-chevalier-sso/src
+        - packages/wordpress-chevalier-sso/tests
+        - packages/wordpress-chevalier-sso/chevalier-sso.php
+        - packages/wordpress-chevalier-sso/uninstall.php
     tmpDir: build/phpstan
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true

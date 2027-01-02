@@ -23,12 +23,12 @@
 /packages/typo3-oidcauthentication/composer.lock
 
 # WordPress plugin (isolated installation)
-/packages/wordpress-oidcauthentication/vendor/
-/packages/wordpress-oidcauthentication/composer.lock
-/packages/wordpress-oidcauthentication/.phpunit.cache/
-/packages/wordpress-oidcauthentication/.build/tools/vendor/
-/packages/wordpress-oidcauthentication/.build/tools/composer.lock
-/packages/wordpress-oidcauthentication/dist/
+/packages/wordpress-chevalier-sso/vendor/
+/packages/wordpress-chevalier-sso/composer.lock
+/packages/wordpress-chevalier-sso/.phpunit.cache/
+/packages/wordpress-chevalier-sso/.build/tools/vendor/
+/packages/wordpress-chevalier-sso/.build/tools/composer.lock
+/packages/wordpress-chevalier-sso/dist/
 
 # Conformance harness
 /conformance/vendor/

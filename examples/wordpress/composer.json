@@ -1,5 +1,5 @@
 {
-    "name": "sritterkh/wordpress-oidcauthentication-local",
+    "name": "sritterkh/wordpress-chevalier-sso-local",
     "description": "Local WordPress installation for trying out the Chevalier SSO plugin of this monorepository.",
     "license": "MIT",
     "type": "project",
@@ -7,7 +7,7 @@
         "php": ">=8.4",
         "composer/installers": "^2.3",
         "roots/wordpress": "^7.2",
-        "sritterkh/wordpress-oidcauthentication": "dev-main"
+        "sritterkh/wordpress-chevalier-sso": "dev-main"
     },
     "repositories": [
         {
@@ -23,7 +23,7 @@
     "extra": {
         "wordpress-install-dir": "wordpress",
         "installer-paths": {
-            "wordpress/wp-content/plugins/chevalier-sso/": ["sritterkh/wordpress-oidcauthentication"]
+            "wordpress/wp-content/plugins/chevalier-sso/": ["sritterkh/wordpress-chevalier-sso"]
         }
     },
     "config": {

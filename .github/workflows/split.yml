@@ -46,7 +46,7 @@ jobs:
           - { package: oauth-test-kit, key: OAUTH_TEST_KIT }
           - { package: integration-kit, key: INTEGRATION_KIT }
           - { package: typo3-oidcauthentication, key: TYPO3_OIDCAUTHENTICATION }
-          - { package: wordpress-oidcauthentication, key: WORDPRESS_OIDCAUTHENTICATION }
+          - { package: wordpress-chevalier-sso, key: WORDPRESS_CHEVALIER_SSO }
           - { package: symfony-bundle, key: SYMFONY_BUNDLE }
           - { package: laravel-openid, key: LARAVEL_OPENID }
           - { package: contao-oidcauthentication, key: CONTAO_OIDCAUTHENTICATION }
@@ -77,7 +77,7 @@ jobs:
         if: ${{ github.ref_type != 'tag' || steps.release.outputs.released == 'true' }}
         env:
           # Explicit references: an indexed access (secrets[...]) would hand all secrets to the runner.
-          DEPLOY_KEY: ${{ matrix.key == 'JOSE' && secrets.SPLIT_DEPLOY_KEY_JOSE || matrix.key == 'JOSE_WEB_TOKEN' && secrets.SPLIT_DEPLOY_KEY_JOSE_WEB_TOKEN || matrix.key == 'OAUTH_CLIENT' && secrets.SPLIT_DEPLOY_KEY_OAUTH_CLIENT || matrix.key == 'OPENID_CONNECT' && secrets.SPLIT_DEPLOY_KEY_OPENID_CONNECT || matrix.key == 'OAUTH_TEST_KIT' && secrets.SPLIT_DEPLOY_KEY_OAUTH_TEST_KIT || matrix.key == 'INTEGRATION_KIT' && secrets.SPLIT_DEPLOY_KEY_INTEGRATION_KIT || matrix.key == 'TYPO3_OIDCAUTHENTICATION' && secrets.SPLIT_DEPLOY_KEY_TYPO3_OIDCAUTHENTICATION || matrix.key == 'LARAVEL_OPENID' && secrets.SPLIT_DEPLOY_KEY_LARAVEL_OPENID || matrix.key == 'CONTAO_OIDCAUTHENTICATION' && secrets.SPLIT_DEPLOY_KEY_CONTAO_OIDCAUTHENTICATION || matrix.key == 'SYMFONY_BUNDLE' && secrets.SPLIT_DEPLOY_KEY_SYMFONY_BUNDLE || matrix.key == 'WORDPRESS_OIDCAUTHENTICATION' && secrets.SPLIT_DEPLOY_KEY_WORDPRESS_OIDCAUTHENTICATION || '' }}
+          DEPLOY_KEY: ${{ matrix.key == 'JOSE' && secrets.SPLIT_DEPLOY_KEY_JOSE || matrix.key == 'JOSE_WEB_TOKEN' && secrets.SPLIT_DEPLOY_KEY_JOSE_WEB_TOKEN || matrix.key == 'OAUTH_CLIENT' && secrets.SPLIT_DEPLOY_KEY_OAUTH_CLIENT || matrix.key == 'OPENID_CONNECT' && secrets.SPLIT_DEPLOY_KEY_OPENID_CONNECT || matrix.key == 'OAUTH_TEST_KIT' && secrets.SPLIT_DEPLOY_KEY_OAUTH_TEST_KIT || matrix.key == 'INTEGRATION_KIT' && secrets.SPLIT_DEPLOY_KEY_INTEGRATION_KIT || matrix.key == 'TYPO3_OIDCAUTHENTICATION' && secrets.SPLIT_DEPLOY_KEY_TYPO3_OIDCAUTHENTICATION || matrix.key == 'LARAVEL_OPENID' && secrets.SPLIT_DEPLOY_KEY_LARAVEL_OPENID || matrix.key == 'CONTAO_OIDCAUTHENTICATION' && secrets.SPLIT_DEPLOY_KEY_CONTAO_OIDCAUTHENTICATION || matrix.key == 'SYMFONY_BUNDLE' && secrets.SPLIT_DEPLOY_KEY_SYMFONY_BUNDLE || matrix.key == 'WORDPRESS_CHEVALIER_SSO' && secrets.SPLIT_DEPLOY_KEY_WORDPRESS_CHEVALIER_SSO || '' }}
           REPOSITORY: ${{ vars.SPLIT_ORGANIZATION }}/php-openid-${{ matrix.package }}
           SHA: ${{ steps.split.outputs.sha }}
           REF_TYPE: ${{ github.ref_type }}

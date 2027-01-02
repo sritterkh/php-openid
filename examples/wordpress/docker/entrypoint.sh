@@ -17,7 +17,7 @@ if ! wp core is-installed 2>/dev/null; then
     wp rewrite structure '/%postname%/' --hard
     wp plugin activate chevalier-sso
     wp post create --post_type=page --post_status=publish --post_title='Members' --post_name=members \
-        --post_content='<!-- wp:shortcode -->[oidcauthentication_login redirect_to="/members/"]<!-- /wp:shortcode -->'
+        --post_content='<!-- wp:shortcode -->[chevalier_sso_login redirect_to="/members/"]<!-- /wp:shortcode -->'
 fi
 
 mkdir -p wordpress/wp-content/uploads

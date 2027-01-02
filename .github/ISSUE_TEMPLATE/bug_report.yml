@@ -22,7 +22,7 @@ body:
         - sritterkh/symfony-bundle (Symfony bundle)
         - sritterkh/laravel-openid (Laravel package)
         - sritterkh/contao-oidcauthentication (Contao bundle)
-        - sritterkh/wordpress-oidcauthentication (WordPress plugin)
+        - sritterkh/wordpress-chevalier-sso (WordPress plugin)
         - conformance test harness
         - examples
         - documentation

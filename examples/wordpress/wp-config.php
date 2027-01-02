@@ -28,10 +28,10 @@ define('WP_DEBUG_LOG', true);
 define('WP_DEBUG_DISPLAY', false);
 define('DISALLOW_FILE_EDIT', true);
 
-// Providers as code (read-only on the settings page). Set OIDCAUTHENTICATION_AS_CODE=0 in docker-compose.yml to
+// Providers as code (read-only on the settings page). Set CHEVALIER_SSO_AS_CODE=0 in docker-compose.yml to
 // maintain providers under Settings › OpenID Connect instead.
-if (getenv('OIDCAUTHENTICATION_AS_CODE') !== '0') {
-    define('OIDCAUTHENTICATION_CONFIG', __DIR__ . '/oidcauthentication.yaml');
+if (getenv('CHEVALIER_SSO_AS_CODE') !== '0') {
+    define('CHEVALIER_SSO_CONFIG', __DIR__ . '/chevalier-sso.yaml');
 }
 
 if (!defined('ABSPATH')) {

@@ -46,7 +46,7 @@ INTEGRATIONS = {
         'Step-up with required `acr` for the backend, back-channel logout with a session registry',
         'The security assessment in the backend module',
     ]),
-    'wordpress-oidcauthentication': ('examples/wordpress.md', 'WordPress plugin', 'wordpress', [
+    'wordpress-chevalier-sso': ('examples/wordpress.md', 'WordPress plugin', 'wordpress', [
         'A PSR-18 adapter for `wp_remote_request()` and transients as PSR-16 cache',
         'Providers from the settings page or code; secrets encrypted with the keys of `wp-config.php`',
         'Transactions in an encrypted cookie; endpoints as `wp-login.php` actions',

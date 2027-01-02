@@ -39,9 +39,9 @@ flag_management:
     - name: typo3-oidcauthentication
       paths:
         - packages/typo3-oidcauthentication/Classes/
-    - name: wordpress-oidcauthentication
+    - name: wordpress-chevalier-sso
       paths:
-        - packages/wordpress-oidcauthentication/src/
+        - packages/wordpress-chevalier-sso/src/
 
 comment:
   layout: "condensed_header, diff, flags, files"

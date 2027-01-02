@@ -100,7 +100,7 @@ php-openid/
 │   ├── oauth-test-kit/                sritterkh/oauth-test-kit                Fake OpenID Provider und Test-Doubles für Integrations-Tests
 │   ├── integration-kit/               sritterkh/integration-kit               Gemeinsame Bausteine der Integrationen
 │   ├── typo3-oidcauthentication/      sritterkh/typo3-oidcauthentication      TYPO3-Extension (Extension Key: oidcauthentication)
-│   └── wordpress-oidcauthentication/  sritterkh/wordpress-oidcauthentication  WordPress-Plugin (in Entwicklung)
+│   └── wordpress-chevalier-sso/  sritterkh/wordpress-chevalier-sso  WordPress-Plugin (in Entwicklung)
 ├── examples/
 │   ├── plain-php/                     Minimalbeispiel ohne Framework mit Keycloak
 │   └── typo3/                         Lokale TYPO3-Installation mit Keycloak für manuelle Tests
@@ -119,7 +119,7 @@ graph TD
     t3[typo3-oidcauthentication] --> oidc
     t3 --> ikit
     t3 --> jwt
-    wp[wordpress-oidcauthentication] --> oidc
+    wp[wordpress-chevalier-sso] --> oidc
     wp --> ikit
     wp --> jwt
 ```
@@ -682,7 +682,7 @@ Rückkehr vom Logout und Request Objects per Referenz, Transaktionen im verschl�
 eigenen `OpenIdUserLoader` oder rein aus Claims mit Rollen-Mapping, RP-initiierter Logout und der Befehl
 `sritterkh:openid:assess`. Offen: Back- und Front-Channel-Logout (Session-Registry), Flex-Recipe.
 
-### 11.5 WordPress-Plugin (`sritterkh/wordpress-oidcauthentication`)
+### 11.5 WordPress-Plugin (`sritterkh/wordpress-chevalier-sso`)
 
 Aufbau nach dem *WordPress Plugin Handbook*: Haupt-Plugin-Datei mit Header, `readme.txt` im wordpress.org-Format
 (zusätzlich `README.md` für GitHub), `uninstall.php`, `languages/` mit Text-Domain, Einstellungsseite über die

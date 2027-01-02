@@ -97,7 +97,7 @@
             "Sritterkh\\OpenIdConnect\\": "packages/openid-connect/src/",
             "Sritterkh\\OAuthTestKit\\": "packages/oauth-test-kit/src/",
             "Sritterkh\\OidcAuthentication\\": "packages/typo3-oidcauthentication/Classes/",
-            "Sritterkh\\WordPressOidcAuthentication\\": "packages/wordpress-oidcauthentication/src/",
+            "Sritterkh\\WordPressChevalierSso\\": "packages/wordpress-chevalier-sso/src/",
             "Sritterkh\\IntegrationKit\\": "packages/integration-kit/src/",
             "Sritterkh\\OpenIdBundle\\": "packages/symfony-bundle/src/"
         }
@@ -110,7 +110,7 @@
             "Sritterkh\\OpenIdConnect\\Tests\\": "packages/openid-connect/tests/",
             "Sritterkh\\OAuthTestKit\\Tests\\": "packages/oauth-test-kit/tests/",
             "Sritterkh\\OidcAuthentication\\Tests\\": "packages/typo3-oidcauthentication/Tests/",
-            "Sritterkh\\WordPressOidcAuthentication\\Tests\\": "packages/wordpress-oidcauthentication/tests/",
+            "Sritterkh\\WordPressChevalierSso\\Tests\\": "packages/wordpress-chevalier-sso/tests/",
             "Sritterkh\\IntegrationKit\\Tests\\": "packages/integration-kit/tests/",
             "Sritterkh\\OpenIdBundle\\Tests\\": "packages/symfony-bundle/tests/"
         }

@@ -23,8 +23,8 @@ docker compose logs -f wordpress     # the first start installs and sets up Word
 - WordPress (`roots/wordpress`), the plugin and the libraries are installed with Composer; the plugin and the libraries
   come from `packages/` as path repositories (symlinks), so changes in the monorepository are effective immediately.
   `wp-config.php` loads `vendor/autoload.php`, like on a Composer-managed site.
-- The provider `keycloak` is defined as code in `oidcauthentication.yaml` (constant `OIDCAUTHENTICATION_CONFIG` in
-  `wp-config.php`), with the profile `oauth21`. With `OIDCAUTHENTICATION_AS_CODE: "0"` in `docker-compose.yml`
+- The provider `keycloak` is defined as code in `chevalier-sso.yaml` (constant `CHEVALIER_SSO_CONFIG` in
+  `wp-config.php`), with the profile `oauth21`. With `CHEVALIER_SSO_AS_CODE: "0"` in `docker-compose.yml`
   (and `docker compose up -d`), providers are maintained on the settings page instead.
 - Keycloak realm `wordpress` (`keycloak/realm-wordpress.json`): client `wordpress` with `client_secret_jwt`, PAR and
   back-channel logout to WordPress. Keycloak puts realm roles only into the access token, so the provider refers to

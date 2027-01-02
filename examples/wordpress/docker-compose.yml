@@ -4,7 +4,7 @@
 # URL (http://localhost:8091/realms/wordpress) — the issuer must match exactly. The ports differ from examples/typo3, so
 # both can run at the same time. All data stays in this directory: the WordPress project (vendor/, wordpress/) and the
 # database (.data/mariadb/).
-name: oidcauthentication-wordpress
+name: chevalier-sso-wordpress
 
 services:
   keycloak:
@@ -49,5 +49,5 @@ services:
     environment:
       COMPOSER_ROOT_VERSION: dev-main
       OIDC_CLIENT_SECRET: wordpress-client-secret-0123456789abcdefghij
-      # 0: providers are maintained under Settings › OpenID Connect instead of oidcauthentication.yaml
-      OIDCAUTHENTICATION_AS_CODE: "1"
+      # 0: providers are maintained under Settings › OpenID Connect instead of chevalier-sso.yaml
+      CHEVALIER_SSO_AS_CODE: "1"

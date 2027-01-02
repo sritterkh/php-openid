@@ -5,7 +5,7 @@ name: WordPress release archive
 # archive is kept as workflow artifact.
 #
 # For release tags vX.Y.Z, the archive is also attached to the GitHub release and deployed to the plugin directory of
-# wordpress.org (SVN trunk and tags/X.Y.Z, assets from packages/wordpress-oidcauthentication/.wordpress-org).
+# wordpress.org (SVN trunk and tags/X.Y.Z, assets from packages/wordpress-chevalier-sso/.wordpress-org).
 #
 # Required configuration for the deployment (repository settings):
 #   - variable WORDPRESS_ORG_DEPLOY: "true" to enable it (once the plugin has been approved on wordpress.org)
@@ -73,7 +73,7 @@ jobs:
             fi
             echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
             # Only tags that change the plugin or the libraries it requires release it.
-            released=$(php .github/scripts/released-packages.php "$TAG" wordpress-oidcauthentication)
+            released=$(php .github/scripts/released-packages.php "$TAG" wordpress-chevalier-sso)
             if [ "$released" != "true" ]; then
               echo "::notice::$TAG does not change the plugin or its dependencies; the archive is built and tested, not released."
             fi
@@ -87,14 +87,14 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          archive=$(packages/wordpress-oidcauthentication/.build/build-release.sh "$VERSION" build/wordpress)
+          archive=$(packages/wordpress-chevalier-sso/.build/build-release.sh "$VERSION" build/wordpress)
           unzip -q "$archive" -d build/wordpress/unpacked
 
       - name: Run the integration tests against the archive
         env:
-          OIDCAUTHENTICATION_PLUGIN_DIR: build/wordpress/unpacked/chevalier-sso
+          CHEVALIER_SSO_PLUGIN_DIR: build/wordpress/unpacked/chevalier-sso
         # Tests of internal classes with the library types cannot run against scoped code.
-        run: vendor/bin/phpunit -c packages/wordpress-oidcauthentication/phpunit.integration.xml.dist --exclude-group library-types --no-coverage
+        run: vendor/bin/phpunit -c packages/wordpress-chevalier-sso/phpunit.integration.xml.dist --exclude-group library-types --no-coverage
 
       - name: Use PHP 8.4 in the WordPress environment of the Plugin Check
         # The action writes its own .wp-env.json (PHP 8.3 by default); wp-env merges this override into it. The plugin
@@ -176,4 +176,4 @@ jobs:
           SLUG: chevalier-sso
           VERSION: ${{ needs.archive.outputs.version }}
           BUILD_DIR: build/wordpress/unpacked/chevalier-sso
-          ASSETS_DIR: packages/wordpress-oidcauthentication/.wordpress-org
+          ASSETS_DIR: packages/wordpress-chevalier-sso/.wordpress-org

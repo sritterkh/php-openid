@@ -71,7 +71,7 @@ mechanism: a Symfony authenticator, Laravel's session guard, `wp_set_auth_cookie
 |---|---|
 | Symfony | [`OpenIdAuthenticator`](https://github.com/sritterkh/php-openid/blob/main/packages/symfony-bundle/src/Security/OpenIdAuthenticator.php) |
 | Laravel | [`OpenIdController`](https://github.com/sritterkh/php-openid/blob/main/packages/laravel-openid/src/Http/Controllers/OpenIdController.php), [`EloquentUserResolver`](https://github.com/sritterkh/php-openid/blob/main/packages/laravel-openid/src/Auth/EloquentUserResolver.php) |
-| WordPress | [`UserProvisioner`](https://github.com/sritterkh/php-openid/blob/main/packages/wordpress-oidcauthentication/src/Login/UserProvisioner.php) |
+| WordPress | [`UserProvisioner`](https://github.com/sritterkh/php-openid/blob/main/packages/wordpress-chevalier-sso/src/Login/UserProvisioner.php) |
 | TYPO3 | [`UserProvisioner`](https://github.com/sritterkh/php-openid/blob/main/packages/typo3-oidcauthentication/Classes/Provisioning/UserProvisioner.php) |
 
 ## 5. Logout and sessions
